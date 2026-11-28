@@ -4,7 +4,7 @@ from copy import deepcopy
 import json
 import logging
 from typing import Any
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 import pytest
 
@@ -2293,6 +2293,28 @@ async def test_node_removed(client, multisensor_6, multisensor_6_state):
     assert event.data["node"].node_id == 52
     assert event.data["node"].client is None
     assert 52 not in client.driver.controller.nodes
+
+
+async def test_node_removed_unknown_node(client, multisensor_6, multisensor_6_state):
+    """Test node removed event for a node that was never added."""
+    controller = client.driver.controller
+    assert 52 in controller.nodes
+    nodes_before = dict(controller.nodes)
+    listener = MagicMock()
+    controller.on("node removed", listener)
+    # A failed SmartStart inclusion is removed without a prior "node added" event
+    event = Event(
+        "node removed",
+        {
+            "source": "controller",
+            "event": "node removed",
+            "node": {**multisensor_6_state, "nodeId": 273},
+            "reason": 6,
+        },
+    )
+    controller.receive_event(event)
+    listener.assert_not_called()
+    assert controller.nodes == nodes_before
 
 
 async def test_inclusion_aborted(controller):
