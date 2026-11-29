@@ -1035,6 +1035,16 @@ class Controller(EventBase):
             return
 
         CONTROLLER_EVENT_MODEL_MAP[event_type].from_dict(event.data)
+
+        # The driver removes a node whose SmartStart inclusion failed without
+        # ever emitting "node added", so this client never knew about it.
+        if (
+            event_type == "node removed"
+            and (node_id := event.data["node"]["nodeId"]) not in self.nodes
+        ):
+            _LOGGER.debug("Ignoring node removed event for unknown node %s", node_id)
+            return
+
         self._handle_event_protocol(event)
 
         event.data["controller"] = self
