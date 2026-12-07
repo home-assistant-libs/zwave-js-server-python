@@ -13,9 +13,9 @@ PACKAGE_NAME = "zwave-js-server-python"
 __version__ = "0.75.0"
 
 # minimal server schema version we can handle
-MIN_SERVER_SCHEMA_VERSION = 52
+MIN_SERVER_SCHEMA_VERSION = 53
 # max server schema version we can handle (and our code is compatible with)
-MAX_SERVER_SCHEMA_VERSION = 52
+MAX_SERVER_SCHEMA_VERSION = 53
 
 VALUE_UNKNOWN = "unknown"
 
