@@ -588,6 +588,23 @@ async def test_schema_47_driver_state_properties(
     assert bare.config_version is None
 
 
+async def test_schema_53_driver_serial_port(
+    client: Client, controller_state: dict[str, Any], log_config: dict[str, Any]
+) -> None:
+    """Schema 53+ serial port read from state["driver"]."""
+
+    state = {
+        **controller_state,
+        "driver": {"serialPort": "/dev/serial/by-id/usb-0658_0200-if00"},
+    }
+    driver = Driver(client, state, log_config)
+    assert driver.serial_port == "/dev/serial/by-id/usb-0658_0200-if00"
+
+    # Missing with a custom serial port implementation.
+    bare = Driver(client, controller_state, log_config)
+    assert bare.serial_port is None
+
+
 async def test_driver_update_replaces_data(driver: Driver) -> None:
     """`Driver.update()` replaces the data dict, mirroring Controller.update()."""
     driver.update({"ready": True, "allNodesReady": True, "configVersion": "2026.4.0"})

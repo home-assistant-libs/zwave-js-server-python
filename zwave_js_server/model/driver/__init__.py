@@ -176,6 +176,8 @@ class DriverDataType(TypedDict, total=False):
     ready: bool
     allNodesReady: bool
     configVersion: str
+    # Schema 53+ fields
+    serialPort: str
 
 
 class CheckConfigUpdates:
@@ -232,6 +234,11 @@ class Driver(EventBase):
     def config_version(self) -> str | None:
         """Return the device-config files version."""
         return self.data.get("configVersion")
+
+    @property
+    def serial_port(self) -> str | None:
+        """Return the serial port path or URL the driver was created with."""
+        return self.data.get("serialPort")
 
     def receive_event(self, event: Event) -> None:
         """Receive an event."""
