@@ -152,6 +152,8 @@ class QRProvisioningInformation(ProvisioningEntry, QRProvisioningInformationMixi
             data["supportedProtocols"] = [
                 protocol.value for protocol in self.supported_protocols
             ]
+        if self.protocol is not None:
+            data["protocol"] = self.protocol.value
         return data
 
     @classmethod
@@ -200,6 +202,7 @@ class QRProvisioningInformation(ProvisioningEntry, QRProvisioningInformationMixi
                 "uuid",
                 "supportedProtocols",
                 "status",
+                "protocol",
             )
         }:
             object.__setattr__(
@@ -218,4 +221,6 @@ class QRProvisioningInformation(ProvisioningEntry, QRProvisioningInformationMixi
             object.__setattr__(
                 cls_instance, "status", ProvisioningEntryStatus(data["status"])
             )
+        if "protocol" in data:
+            object.__setattr__(cls_instance, "protocol", Protocols(data["protocol"]))
         return cls_instance
