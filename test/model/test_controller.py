@@ -673,6 +673,54 @@ async def test_provision_smart_start_node_qr_info(controller, uuid4, mock_comman
     with pytest.raises(ValueError):
         await controller.async_provision_smart_start_node(provisioning_entry)
 
+    ack_commands.clear()
+
+    provisioning_entry = controller_pkg.QRProvisioningInformation(
+        dsk="test1",
+        security_classes=[SecurityClass.S2_UNAUTHENTICATED],
+        version=QRCodeVersion.SMART_START,
+        generic_device_class=1,
+        specific_device_class=2,
+        installer_icon_type=3,
+        manufacturer_id=4,
+        product_type=5,
+        product_id=6,
+        application_version="test2",
+        max_inclusion_request_interval=None,
+        uuid=None,
+        supported_protocols=[Protocols.ZWAVE, Protocols.ZWAVE_LONG_RANGE],
+        protocol=Protocols.ZWAVE_LONG_RANGE,
+    )
+    await controller.async_provision_smart_start_node(provisioning_entry)
+
+    qr_entry = {
+        "version": 1,
+        "securityClasses": [0],
+        "status": 0,
+        "dsk": "test1",
+        "genericDeviceClass": 1,
+        "specificDeviceClass": 2,
+        "installerIconType": 3,
+        "manufacturerId": 4,
+        "productType": 5,
+        "productId": 6,
+        "applicationVersion": "test2",
+        "supportedProtocols": [0, 1],
+        "protocol": 1,
+    }
+
+    assert len(ack_commands) == 1
+    assert ack_commands[0] == {
+        "command": "controller.provision_smart_start_node",
+        "entry": qr_entry,
+        "messageId": uuid4,
+    }
+
+    assert (
+        controller_pkg.QRProvisioningInformation.from_dict(qr_entry)
+        == provisioning_entry
+    )
+
 
 async def test_unprovision_smart_start_node(controller, uuid4, mock_command):
     """Test unprovision smart start node."""
