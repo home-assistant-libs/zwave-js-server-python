@@ -8,7 +8,7 @@ from enum import IntEnum
 class EnergyProductionParameter(IntEnum):
     """Energy Production CC parameter."""
 
-    # https://github.com/zwave-js/node-zwave-js/blob/master/packages/cc/src/lib/_Types.ts#L508
+    # https://github.com/zwave-js/zwave-js/blob/b3c5c21c8624b6e233115301c1c4e520ce5d7a0e/packages/cc/src/lib/_Types.ts#L532-L537
     POWER = 0
     TOTAL_PRODUCTION = 1
     TODAYS_PRODUCTION = 2
@@ -19,7 +19,7 @@ CC_SPECIFIC_PARAMETER = "parameter"
 CC_SPECIFIC_SCALE = "scale"
 
 
-# https://github.com/zwave-js/node-zwave-js/blob/master/packages/cc/src/lib/_Types.ts#L520
+# https://github.com/zwave-js/zwave-js/blob/b3c5c21c8624b6e233115301c1c4e520ce5d7a0e/packages/cc/src/lib/_Types.ts#L544-L547
 class EnergyProductionScaleType(IntEnum):
     """Common base class for Energy Production scale enums."""
 

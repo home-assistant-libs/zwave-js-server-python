@@ -1,7 +1,7 @@
 """
 Model for a Zwave Node's device class.
 
-https://zwave-js.github.io/node-zwave-js/#/api/node?id=deviceclass
+https://zwave-js.github.io/zwave-js/#/api/node?id=deviceclass
 """
 
 from __future__ import annotations

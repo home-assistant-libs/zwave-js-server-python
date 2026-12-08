@@ -22,7 +22,7 @@ THERMOSTAT_FAN_STATE_PROPERTY = "state"
 class ThermostatMode(IntEnum):
     """Enum with all (known/used) Z-Wave ThermostatModes."""
 
-    # https://github.com/zwave-js/node-zwave-js/blob/master/packages/zwave-js/src/lib/commandclass/ThermostatModeCC.ts#L53-L70
+    # https://github.com/zwave-js/zwave-js/blob/b3c5c21c8624b6e233115301c1c4e520ce5d7a0e/packages/cc/src/lib/_Types.ts#L1445-L1462
     OFF = 0
     HEAT = 1
     COOL = 2
@@ -44,7 +44,7 @@ class ThermostatMode(IntEnum):
 class ThermostatOperatingState(IntEnum):
     """Enum with all (known/used) Z-Wave Thermostat OperatingStates."""
 
-    # https://github.com/zwave-js/node-zwave-js/blob/master/packages/zwave-js/src/lib/commandclass/ThermostatOperatingStateCC.ts#L38-L51
+    # https://github.com/zwave-js/zwave-js/blob/b3c5c21c8624b6e233115301c1c4e520ce5d7a0e/packages/cc/src/lib/_Types.ts#L1473-L1486
     IDLE = 0
     HEATING = 1
     COOLING = 2
@@ -62,7 +62,7 @@ class ThermostatOperatingState(IntEnum):
 class ThermostatSetpointType(IntEnum):
     """Enum with all (known/used) Z-Wave Thermostat Setpoint Types."""
 
-    # https://github.com/zwave-js/node-zwave-js/blob/master/packages/zwave-js/src/lib/commandclass/ThermostatSetpointCC.ts#L53-L66
+    # https://github.com/zwave-js/zwave-js/blob/b3c5c21c8624b6e233115301c1c4e520ce5d7a0e/packages/cc/src/lib/_Types.ts#L1530-L1544
     NA = 0
     HEATING = 1
     COOLING = 2

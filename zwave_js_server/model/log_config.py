@@ -22,7 +22,7 @@ class LogConfigDataType(TypedDict, total=False):
 class LogConfig:
     """Represent a log config dict type."""
 
-    # https://github.com/zwave-js/node-zwave-js/blob/master/packages/core/src/log/shared.ts#L85
+    # https://github.com/zwave-js/zwave-js/blob/b3c5c21c8624b6e233115301c1c4e520ce5d7a0e/packages/core/src/log/shared.ts#L132-L143
     # Must include at least one key
     enabled: bool | None = None
     level: LogLevel | None = None

@@ -19,7 +19,7 @@ if TYPE_CHECKING:
 class NodeStatisticsDataType(TypedDict, total=False):
     """Represent a node statistics data dict type."""
 
-    # https://github.com/zwave-js/node-zwave-js/blob/master/packages/zwave-js/src/lib/node/NodeStatistics.ts#L21-L33
+    # https://github.com/zwave-js/zwave-js/blob/b3c5c21c8624b6e233115301c1c4e520ce5d7a0e/packages/zwave-js/src/lib/node/NodeStatistics.ts#L46-L78
     commandsTX: int  # required
     commandsRX: int  # required
     commandsDroppedTX: int  # required

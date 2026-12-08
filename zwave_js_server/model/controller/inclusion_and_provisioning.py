@@ -11,7 +11,7 @@ from ...const import Protocols, ProvisioningEntryStatus, QRCodeVersion, Security
 class InclusionGrantDataType(TypedDict):
     """Representation of an inclusion grant data dict type."""
 
-    # https://github.com/zwave-js/node-zwave-js/blob/master/packages/zwave-js/src/lib/controller/Inclusion.ts#L48-L56
+    # https://github.com/zwave-js/zwave-js/blob/b3c5c21c8624b6e233115301c1c4e520ce5d7a0e/packages/zwave-js/src/lib/controller/Inclusion.ts#L88-L96
     securityClasses: list[int]
     clientSideAuth: bool
 

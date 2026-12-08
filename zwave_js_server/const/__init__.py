@@ -44,7 +44,7 @@ class CommandStatus(StrEnum):
 class LogLevel(StrEnum):
     """Enum for log levels used by node-zwave-js."""
 
-    # https://github.com/zwave-js/node-zwave-js/blob/master/packages/core/src/log/shared.ts#L12
+    # https://github.com/zwave-js/zwave-js/blob/b3c5c21c8624b6e233115301c1c4e520ce5d7a0e/packages/core/src/bindings/log/node.ts#L31
     # https://github.com/winstonjs/triple-beam/blame/master/config/npm.js#L14
     ERROR = "error"
     WARN = "warn"
@@ -238,7 +238,7 @@ class CommandClass(IntEnum):
 class ProtocolVersion(IntEnum):
     """Protocol version."""
 
-    # https://github.com/zwave-js/node-zwave-js/blob/master/packages/zwave-js/src/lib/node/Types.ts#L149
+    # https://github.com/zwave-js/zwave-js/blob/b3c5c21c8624b6e233115301c1c4e520ce5d7a0e/packages/core/src/definitions/Protocol.ts#L128-L133
     UNKNOWN = 0
     VERSION_2_0 = 1
     VERSION_4_2X_OR_5_0X = 2
@@ -248,7 +248,7 @@ class ProtocolVersion(IntEnum):
 class NodeStatus(IntEnum):
     """Enum with all Node status values."""
 
-    # https://zwave-js.github.io/node-zwave-js/#/api/node?id=status
+    # https://zwave-js.github.io/zwave-js/#/api/node?id=status
     UNKNOWN = 0
     ASLEEP = 1
     AWAKE = 2
@@ -269,7 +269,7 @@ class ConfigurationValueType(StrEnum):
 class NodeType(IntEnum):
     """Enum with all Node types."""
 
-    # https://github.com/zwave-js/node-zwave-js/blob/master/packages/core/src/capabilities/NodeInfo.ts#L151-L156
+    # https://github.com/zwave-js/zwave-js/blob/b3c5c21c8624b6e233115301c1c4e520ce5d7a0e/packages/core/src/definitions/NodeInfo.ts#L192-L195
     CONTROLLER = 0
     END_NODE = 1
 
@@ -278,7 +278,7 @@ class NodeType(IntEnum):
 class ExclusionStrategy(IntEnum):
     """Enum with all exclusion strategies."""
 
-    # https://github.com/zwave-js/node-zwave-js/blob/master/packages/zwave-js/src/lib/controller/Inclusion.ts#L49-L56
+    # https://github.com/zwave-js/zwave-js/blob/b3c5c21c8624b6e233115301c1c4e520ce5d7a0e/packages/zwave-js/src/lib/controller/Inclusion.ts#L79-L86
     EXCLUDE_ONLY = 0
     DISABLE_PROVISIONING_ENTRY = 1
     UNPROVISION = 2
@@ -288,7 +288,7 @@ class ExclusionStrategy(IntEnum):
 class InclusionStrategy(IntEnum):
     """Enum for all known inclusion strategies."""
 
-    # https://github.com/zwave-js/node-zwave-js/blob/master/packages/zwave-js/src/lib/controller/Inclusion.ts#L9-L46
+    # https://github.com/zwave-js/zwave-js/blob/b3c5c21c8624b6e233115301c1c4e520ce5d7a0e/packages/zwave-js/src/lib/controller/Inclusion.ts#L40-L77
     DEFAULT = 0
     SMART_START = 1
     INSECURE = 2
@@ -299,7 +299,7 @@ class InclusionStrategy(IntEnum):
 class SecurityClass(IntEnum):
     """Enum for all known security classes."""
 
-    # https://github.com/zwave-js/node-zwave-js/blob/master/packages/core/src/security/SecurityClass.ts#L3-L17
+    # https://github.com/zwave-js/zwave-js/blob/b3c5c21c8624b6e233115301c1c4e520ce5d7a0e/packages/core/src/definitions/SecurityClass.ts#L1-L15
     NONE = -1
     S2_UNAUTHENTICATED = 0
     S2_AUTHENTICATED = 1
@@ -310,7 +310,7 @@ class SecurityClass(IntEnum):
 class QRCodeVersion(IntEnum):
     """Enum for all known QR Code versions."""
 
-    # https://github.com/zwave-js/node-zwave-js/blob/master/packages/core/src/security/QR.ts#L43-L46
+    # https://github.com/zwave-js/zwave-js/blob/b3c5c21c8624b6e233115301c1c4e520ce5d7a0e/packages/core/src/qr/definitions.ts#L6-L9
     S2 = 0
     SMART_START = 1
 
@@ -318,26 +318,26 @@ class QRCodeVersion(IntEnum):
 class Protocols(IntEnum):
     """Enum for all known protocols."""
 
-    # https://github.com/zwave-js/node-zwave-js/blob/master/packages/core/src/capabilities/Protocols.ts#L1-L4
+    # https://github.com/zwave-js/zwave-js/blob/b3c5c21c8624b6e233115301c1c4e520ce5d7a0e/packages/core/src/definitions/Protocol.ts#L5-L8
     ZWAVE = 0
     ZWAVE_LONG_RANGE = 1
 
 
-# https://github.com/zwave-js/node-zwave-js/blob/master/packages/core/src/security/QR.ts#L41
+# https://github.com/zwave-js/zwave-js/blob/b3c5c21c8624b6e233115301c1c4e520ce5d7a0e/packages/core/src/qr/definitions.ts#L4-L9
 MINIMUM_QR_STRING_LENGTH = 52
 
 
 class ZwaveFeature(IntEnum):
     """Enum for all known Zwave features."""
 
-    # https://github.com/zwave-js/node-zwave-js/blob/master/packages/zwave-js/src/lib/controller/Features.ts#L4
+    # https://github.com/zwave-js/zwave-js/blob/b3c5c21c8624b6e233115301c1c4e520ce5d7a0e/packages/zwave-js/src/lib/controller/Features.ts#L4-L7
     SMART_START = 0
 
 
 class PowerLevel(IntEnum):
     """Enum for all known power levels."""
 
-    # https://github.com/zwave-js/node-zwave-js/blob/master/packages/zwave-js/src/lib/commandclass/PowerlevelCC.ts#L38
+    # https://github.com/zwave-js/zwave-js/blob/b3c5c21c8624b6e233115301c1c4e520ce5d7a0e/packages/cc/src/lib/_Types.ts#L1202-L1213
     NORMAL_POWER = 0
     DBM_MINUS_1 = 1
     DBM_MINUS_2 = 2
@@ -353,7 +353,7 @@ class PowerLevel(IntEnum):
 class InclusionState(IntEnum):
     """Enum for all known inclusion states."""
 
-    # https://github.com/zwave-js/node-zwave-js/blob/master/packages/zwave-js/src/lib/controller/Inclusion.ts#L154
+    # https://github.com/zwave-js/zwave-js/blob/b3c5c21c8624b6e233115301c1c4e520ce5d7a0e/packages/zwave-js/src/lib/controller/Inclusion.ts#L253-L264
     IDLE = 0
     INCLUDING = 1
     EXCLUDING = 2
@@ -364,7 +364,7 @@ class InclusionState(IntEnum):
 class RFRegion(IntEnum):
     """Enum for all known RF regions."""
 
-    # https://github.com/zwave-js/node-zwave-js/blob/master/packages/core/src/definitions/RFRegion.ts#L1
+    # https://github.com/zwave-js/zwave-js/blob/b3c5c21c8624b6e233115301c1c4e520ce5d7a0e/packages/core/src/definitions/RFRegion.ts#L1-L18
     EUROPE = 0
     USA = 1
     AUSTRALIA_AND_NEW_ZEALAND = 2
@@ -384,7 +384,7 @@ class RFRegion(IntEnum):
 class ProtocolDataRate(IntEnum):
     """Enum for all known protocol data rates."""
 
-    # https://github.com/zwave-js/node-zwave-js/blob/master/packages/core/src/capabilities/Protocols.ts#L6
+    # https://github.com/zwave-js/zwave-js/blob/b3c5c21c8624b6e233115301c1c4e520ce5d7a0e/packages/core/src/definitions/Protocol.ts#L28-L33
 
     ZWAVE_9K6 = 1
     ZWAVE_40K = 2
@@ -395,7 +395,7 @@ class ProtocolDataRate(IntEnum):
 class RssiError(IntEnum):
     """Enum for all known RSSI errors."""
 
-    # https://github.com/zwave-js/node-zwave-js/blob/master/packages/zwave-js/src/lib/controller/SendDataShared.ts#L79
+    # https://github.com/zwave-js/zwave-js/blob/b3c5c21c8624b6e233115301c1c4e520ce5d7a0e/packages/core/src/definitions/RSSI.ts#L6-L10
     NOT_AVAILABLE = 127
     RECEIVER_SATURATED = 126
     NO_SIGNAL_DETECTED = 125
@@ -404,7 +404,7 @@ class RssiError(IntEnum):
 class ProvisioningEntryStatus(IntEnum):
     """Enum for all known provisioning entry statuses."""
 
-    # https://github.com/zwave-js/node-zwave-js/blob/master/packages/zwave-js/src/lib/controller/Inclusion.ts#L136
+    # https://github.com/zwave-js/zwave-js/blob/b3c5c21c8624b6e233115301c1c4e520ce5d7a0e/packages/zwave-js/src/lib/controller/Inclusion.ts#L208-L211
     ACTIVE = 0
     INACTIVE = 1
 
@@ -412,7 +412,7 @@ class ProvisioningEntryStatus(IntEnum):
 class SecurityBootstrapFailure(IntEnum):
     """Enum with all security bootstrap failure reasons."""
 
-    # https://github.com/zwave-js/node-zwave-js/blob/master/packages/zwave-js/src/lib/controller/Inclusion.ts#L16
+    # https://github.com/zwave-js/zwave-js/blob/b3c5c21c8624b6e233115301c1c4e520ce5d7a0e/packages/zwave-js/src/lib/controller/Inclusion.ts#L17-L38
     USER_CANCELED = 0
     NO_KEYS_CONFIGURED = 1
     S2_NO_USER_CALLBACKS = 2
@@ -427,7 +427,7 @@ class SecurityBootstrapFailure(IntEnum):
 class SetValueStatus(IntEnum):
     """Enum for all known setValue statuses."""
 
-    # https://github.com/zwave-js/node-zwave-js/blob/master/packages/cc/src/lib/API.ts#L83
+    # https://github.com/zwave-js/zwave-js/blob/b3c5c21c8624b6e233115301c1c4e520ce5d7a0e/packages/cc/src/lib/SetValueResult.ts#L7-L24
     # The device reports no support for this command
     NO_DEVICE_SUPPORT = 0
     # The device has accepted the command and is working on it
@@ -457,7 +457,7 @@ SET_VALUE_SUCCESS = (
 class RemoveNodeReason(IntEnum):
     """Enum for all known reasons why a node was removed."""
 
-    # https://github.com/zwave-js/node-zwave-js/blob/master/packages/zwave-js/src/lib/controller/Inclusion.ts#L266
+    # https://github.com/zwave-js/zwave-js/blob/b3c5c21c8624b6e233115301c1c4e520ce5d7a0e/packages/zwave-js/src/lib/controller/Inclusion.ts#L275-L290
     # The node was excluded by the user or an inclusion controller
     EXCLUDED = 0
     # The node was excluded by an inclusion controller
@@ -533,7 +533,7 @@ class DateAndTime:
 class ControllerStatus(IntEnum):
     """Enum for all known controller statuses."""
 
-    # https://github.com/zwave-js/node-zwave-js/blob/master/packages/core/src/consts/ControllerStatus.TS
+    # https://github.com/zwave-js/zwave-js/blob/b3c5c21c8624b6e233115301c1c4e520ce5d7a0e/packages/core/src/definitions/ControllerStatus.ts#L1-L8
     # The controller is ready to accept commands and transmit
     READY = 0
     # The controller is unresponsive
@@ -545,7 +545,7 @@ class ControllerStatus(IntEnum):
 class SupervisionStatus(IntEnum):
     """Enum for all known supervision statuses."""
 
-    # https://github.com/zwave-js/node-zwave-js/blob/cc_api_options/packages/core/src/consts/Transmission.ts#L304
+    # https://github.com/zwave-js/zwave-js/blob/b3c5c21c8624b6e233115301c1c4e520ce5d7a0e/packages/core/src/definitions/Supervision.ts#L5-L10
     NO_SUPPORT = 0
     WORKING = 1
     FAIL = 2
@@ -555,7 +555,7 @@ class SupervisionStatus(IntEnum):
 class AssociationCheckResult(IntEnum):
     """Enum for all known association check results."""
 
-    # https://github.com/zwave-js/node-zwave-js/blob/master/packages/cc/src/lib/_Types.ts#L47
+    # https://github.com/zwave-js/zwave-js/blob/b3c5c21c8624b6e233115301c1c4e520ce5d7a0e/packages/cc/src/lib/_Types.ts#L59-L73
     OK = 1
     FORBIDDEN_DESTINATION_IS_LONG_RANGE = 2
     FORBIDDEN_SOURCE_IS_LONG_RANGE = 3

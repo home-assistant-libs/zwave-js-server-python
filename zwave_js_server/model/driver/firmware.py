@@ -27,7 +27,7 @@ class DriverFirmwareUpdateData(FirmwareUpdateData):
 class DriverFirmwareUpdateStatus(IntEnum):
     """Enum with all driver firmware update status values.
 
-    https://zwave-js.github.io/node-zwave-js/#/api/driver?id=quotfirmware-update-finishedquot
+    https://zwave-js.github.io/zwave-js/#/api/driver?id=quotfirmware-update-finishedquot
     """
 
     ERROR_TIMEOUT = 0

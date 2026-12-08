@@ -11,7 +11,7 @@ from ...const import PowerLevel
 class LifelineHealthCheckResultDataType(TypedDict, total=False):
     """Represent a lifeline health check result data dict type."""
 
-    # https://github.com/zwave-js/node-zwave-js/blob/master/packages/zwave-js/src/lib/node/Types.ts#L171
+    # https://github.com/zwave-js/zwave-js/blob/b3c5c21c8624b6e233115301c1c4e520ce5d7a0e/packages/zwave-js/src/lib/node/_Types.ts#L353-L400
     latency: int  # required
     numNeighbors: int  # required
     failedPingsNode: int  # required
@@ -25,7 +25,7 @@ class LifelineHealthCheckResultDataType(TypedDict, total=False):
 class LifelineHealthCheckSummaryDataType(TypedDict):
     """Represent a lifeline health check summary data dict type."""
 
-    # https://github.com/zwave-js/node-zwave-js/blob/master/packages/zwave-js/src/lib/node/_Types.ts#L254
+    # https://github.com/zwave-js/zwave-js/blob/b3c5c21c8624b6e233115301c1c4e520ce5d7a0e/packages/zwave-js/src/lib/node/_Types.ts#L402-L431
     results: list[LifelineHealthCheckResultDataType]
     rating: int
 
@@ -80,7 +80,7 @@ class LifelineHealthCheckSummary:
 class RouteHealthCheckResultDataType(TypedDict, total=False):
     """Represent a route health check result data dict type."""
 
-    # https://github.com/zwave-js/node-zwave-js/blob/master/packages/zwave-js/src/lib/node/_Types.ts#L285
+    # https://github.com/zwave-js/zwave-js/blob/b3c5c21c8624b6e233115301c1c4e520ce5d7a0e/packages/zwave-js/src/lib/node/_Types.ts#L434-L464
     numNeighbors: int  # required
     rating: int  # required
     failedPingsToTarget: int
@@ -92,7 +92,7 @@ class RouteHealthCheckResultDataType(TypedDict, total=False):
 class RouteHealthCheckSummaryDataType(TypedDict):
     """Represent a route health check summary data dict type."""
 
-    # https://github.com/zwave-js/node-zwave-js/blob/master/packages/zwave-js/src/lib/node/_Types.ts#L317
+    # https://github.com/zwave-js/zwave-js/blob/b3c5c21c8624b6e233115301c1c4e520ce5d7a0e/packages/zwave-js/src/lib/node/_Types.ts#L466-L490
     results: list[RouteHealthCheckResultDataType]
     rating: int
 

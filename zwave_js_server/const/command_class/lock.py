@@ -16,7 +16,7 @@ from .. import CommandClass
 class DoorLockMode(IntEnum):
     """Enum with all (known/used) Z-Wave lock states for CommandClass.DOOR_LOCK."""
 
-    # https://github.com/zwave-js/node-zwave-js/blob/master/packages/zwave-js/src/lib/commandclass/DoorLockCC.ts#L56-L65
+    # https://github.com/zwave-js/zwave-js/blob/b3c5c21c8624b6e233115301c1c4e520ce5d7a0e/packages/cc/src/lib/_Types.ts#L509-L518
     UNSECURED = 0
     UNSECURED_WITH_TIMEOUT = 1
     INSIDE_UNSECURED = 2
@@ -30,7 +30,7 @@ class DoorLockMode(IntEnum):
 class OperationType(IntEnum):
     """Enum with all (known/used) Z-Wave lock operation types."""
 
-    # https://github.com/zwave-js/node-zwave-js/blob/master/packages/cc/src/lib/_Types.ts#L496
+    # https://github.com/zwave-js/zwave-js/blob/b3c5c21c8624b6e233115301c1c4e520ce5d7a0e/packages/cc/src/lib/_Types.ts#L520-L523
     CONSTANT = 1
     TIMED = 2
 
@@ -52,7 +52,7 @@ DOOR_LOCK_CC_UNSECURED_MAP = {
 class LatchStatus(StrEnum):
     """Enum with all (known/used) Z-Wave latch statuses."""
 
-    # https://github.com/zwave-js/node-zwave-js/blob/master/packages/cc/src/cc/DoorLockCC.ts#L854
+    # https://github.com/zwave-js/zwave-js/blob/b3c5c21c8624b6e233115301c1c4e520ce5d7a0e/packages/cc/src/cc/DoorLockCC.ts#L977
     OPEN = "open"
     CLOSED = "closed"
 
@@ -60,7 +60,7 @@ class LatchStatus(StrEnum):
 class BoltStatus(StrEnum):
     """Enum with all (known/used) Z-Wave bolt statuses."""
 
-    # https://github.com/zwave-js/node-zwave-js/blob/master/packages/cc/src/cc/DoorLockCC.ts#L854
+    # https://github.com/zwave-js/zwave-js/blob/b3c5c21c8624b6e233115301c1c4e520ce5d7a0e/packages/cc/src/cc/DoorLockCC.ts#L976
     LOCKED = "locked"
     UNLOCKED = "unlocked"
 
@@ -68,7 +68,7 @@ class BoltStatus(StrEnum):
 class DoorStatus(StrEnum):
     """Enum with all (known/used) Z-Wave door statuses."""
 
-    # https://github.com/zwave-js/node-zwave-js/blob/master/packages/cc/src/cc/DoorLockCC.ts#L854
+    # https://github.com/zwave-js/zwave-js/blob/b3c5c21c8624b6e233115301c1c4e520ce5d7a0e/packages/cc/src/cc/DoorLockCC.ts#L975
     OPEN = "open"
     CLOSED = "closed"
 
@@ -137,7 +137,7 @@ LOCK_CMD_CLASS_TO_PROPERTY_MAP = {
 class DoorLockCCConfigurationSetOptionsDataType(TypedDict, total=False):
     """Door Lock CC Configuration Set command options."""
 
-    # https://github.com/zwave-js/node-zwave-js/blob/master/packages/cc/src/cc/DoorLockCC.ts#L1156
+    # https://github.com/zwave-js/zwave-js/blob/b3c5c21c8624b6e233115301c1c4e520ce5d7a0e/packages/cc/src/cc/DoorLockCC.ts#L1446-L1455
     operationType: int  # required
     lockTimeoutConfiguration: int
     outsideHandlesCanOpenDoorConfiguration: list[bool]  # required when from device

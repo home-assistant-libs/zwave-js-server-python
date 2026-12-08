@@ -48,7 +48,7 @@ class ChannelRSSIDataType(TypedDict):
 class BackgroundRSSIDataType(TypedDict, total=False):
     """Represent a background RSSI data dict type."""
 
-    # https://github.com/zwave-js/node-zwave-js/blob/master/packages/zwave-js/src/lib/controller/ControllerStatistics.ts#L40
+    # https://github.com/zwave-js/zwave-js/blob/b3c5c21c8624b6e233115301c1c4e520ce5d7a0e/packages/zwave-js/src/lib/controller/ControllerStatistics.ts#L77-L95
     timestamp: int  # required
     channel0: ChannelRSSIDataType  # required
     channel1: ChannelRSSIDataType  # required
@@ -59,7 +59,7 @@ class BackgroundRSSIDataType(TypedDict, total=False):
 class ControllerStatisticsDataType(TypedDict, total=False):
     """Represent a controller statistics data dict type."""
 
-    # https://github.com/zwave-js/node-zwave-js/blob/master/packages/zwave-js/src/lib/controller/ControllerStatistics.ts#L20-L39
+    # https://github.com/zwave-js/zwave-js/blob/b3c5c21c8624b6e233115301c1c4e520ce5d7a0e/packages/zwave-js/src/lib/controller/ControllerStatistics.ts#L50-L96
     messagesTX: int  # required
     messagesRX: int  # required
     messagesDroppedTX: int  # required
