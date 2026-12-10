@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from contextlib import suppress
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING, TypedDict
+from typing import TYPE_CHECKING, NotRequired, TypedDict
 
 from ..statistics import RouteStatistics, RouteStatisticsDataType
 
@@ -15,8 +15,8 @@ if TYPE_CHECKING:
 class ControllerLifelineRoutesDataType(TypedDict):
     """Represent a controller lifeline routes data dict type."""
 
-    lwr: RouteStatisticsDataType
-    nlwr: RouteStatisticsDataType
+    lwr: NotRequired[RouteStatisticsDataType]
+    nlwr: NotRequired[RouteStatisticsDataType]
 
 
 @dataclass(frozen=True)
@@ -45,31 +45,31 @@ class ChannelRSSIDataType(TypedDict):
     current: int
 
 
-class BackgroundRSSIDataType(TypedDict, total=False):
+class BackgroundRSSIDataType(TypedDict):
     """Represent a background RSSI data dict type."""
 
     # https://github.com/zwave-js/zwave-js/blob/b3c5c21c8624b6e233115301c1c4e520ce5d7a0e/packages/zwave-js/src/lib/controller/ControllerStatistics.ts#L77-L95
-    timestamp: int  # required
-    channel0: ChannelRSSIDataType  # required
-    channel1: ChannelRSSIDataType  # required
-    channel2: ChannelRSSIDataType
-    channel3: ChannelRSSIDataType
+    timestamp: int
+    channel0: ChannelRSSIDataType
+    channel1: ChannelRSSIDataType
+    channel2: NotRequired[ChannelRSSIDataType]
+    channel3: NotRequired[ChannelRSSIDataType]
 
 
-class ControllerStatisticsDataType(TypedDict, total=False):
+class ControllerStatisticsDataType(TypedDict):
     """Represent a controller statistics data dict type."""
 
     # https://github.com/zwave-js/zwave-js/blob/b3c5c21c8624b6e233115301c1c4e520ce5d7a0e/packages/zwave-js/src/lib/controller/ControllerStatistics.ts#L50-L96
-    messagesTX: int  # required
-    messagesRX: int  # required
-    messagesDroppedTX: int  # required
-    messagesDroppedRX: int  # required
-    NAK: int  # required
-    CAN: int  # required
-    timeoutACK: int  # required
-    timeoutResponse: int  # required
-    timeoutCallback: int  # required
-    backgroundRSSI: BackgroundRSSIDataType
+    messagesTX: int
+    messagesRX: int
+    messagesDroppedTX: int
+    messagesDroppedRX: int
+    NAK: int
+    CAN: int
+    timeoutACK: int
+    timeoutResponse: int
+    timeoutCallback: int
+    backgroundRSSI: NotRequired[BackgroundRSSIDataType]
 
 
 @dataclass(frozen=True)

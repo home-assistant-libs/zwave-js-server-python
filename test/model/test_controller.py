@@ -2089,6 +2089,33 @@ async def test_get_known_lifeline_routes_bad_protocol_data_rates(
     }
 
 
+async def test_get_known_lifeline_routes_optional_fields(
+    multisensor_6, uuid4, mock_command
+):
+    """Test get known lifeline routes when optional fields are omitted."""
+    mock_command(
+        {"command": "controller.get_known_lifeline_routes"},
+        {"routes": {f"{multisensor_6.node_id}": {"lwr": {"repeaters": []}}}},
+    )
+    routes = (
+        await multisensor_6.client.driver.controller.async_get_known_lifeline_routes()
+    )
+    lifeline_routes = routes[multisensor_6]
+    assert lifeline_routes.nlwr is None
+    assert lifeline_routes.lwr
+    assert lifeline_routes.lwr.protocol_data_rate is None
+    assert lifeline_routes.lwr.rssi is None
+    assert lifeline_routes.lwr.repeater_rssi == []
+    assert lifeline_routes.lwr.route_failed_between is None
+    assert lifeline_routes.lwr.as_dict() == {
+        "protocol_data_rate": None,
+        "repeaters": [],
+        "rssi": None,
+        "repeater_rssi": [],
+        "route_failed_between": None,
+    }
+
+
 async def test_is_any_ota_firmware_update_in_progress(
     multisensor_6, uuid4, mock_command
 ):

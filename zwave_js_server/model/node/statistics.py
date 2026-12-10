@@ -5,7 +5,7 @@ from __future__ import annotations
 from contextlib import suppress
 from dataclasses import dataclass, field
 from datetime import datetime
-from typing import TYPE_CHECKING, TypedDict
+from typing import TYPE_CHECKING, NotRequired, TypedDict
 
 from zwave_js_server.exceptions import RssiErrorReceived
 
@@ -16,20 +16,20 @@ if TYPE_CHECKING:
     from ...client import Client
 
 
-class NodeStatisticsDataType(TypedDict, total=False):
+class NodeStatisticsDataType(TypedDict):
     """Represent a node statistics data dict type."""
 
     # https://github.com/zwave-js/zwave-js/blob/b3c5c21c8624b6e233115301c1c4e520ce5d7a0e/packages/zwave-js/src/lib/node/NodeStatistics.ts#L46-L78
-    commandsTX: int  # required
-    commandsRX: int  # required
-    commandsDroppedTX: int  # required
-    commandsDroppedRX: int  # required
-    timeoutResponse: int  # required
-    rtt: float
-    rssi: int
-    lwr: RouteStatisticsDataType
-    nlwr: RouteStatisticsDataType
-    lastSeen: str
+    commandsTX: int
+    commandsRX: int
+    commandsDroppedTX: int
+    commandsDroppedRX: int
+    timeoutResponse: int
+    rtt: NotRequired[float]
+    rssi: NotRequired[int]
+    lwr: NotRequired[RouteStatisticsDataType]
+    nlwr: NotRequired[RouteStatisticsDataType]
+    lastSeen: NotRequired[str]
 
 
 @dataclass(frozen=True)
