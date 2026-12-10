@@ -5,6 +5,8 @@
     "userIcon": 1536,
     "status": 4,
     "ready": true,
+    "protocol": 0,
+    "hasSUCReturnRoute": false,
     "isListening": true,
     "isRouting": true,
     "isSecure": true,

@@ -2268,7 +2268,7 @@ async def test_nvm_events(controller):
 async def test_node_found(controller):
     """Test node found event."""
     found_node = {
-        "id": 1,
+        "nodeId": 1,
         "deviceClass": {
             "basic": {"key": 2, "label": "1"},
             "generic": {"key": 3, "label": "2"},

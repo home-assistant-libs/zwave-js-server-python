@@ -53,7 +53,9 @@ from zwave_js_server.model.node.firmware import (
     NodeFirmwareUpdateStatus,
 )
 from zwave_js_server.model.node.health_check import (
+    LifelineHealthCheckResult,
     LifelineHealthCheckResultDataType,
+    RouteHealthCheckResult,
     RouteHealthCheckResultDataType,
 )
 from zwave_js_server.model.node.statistics import NodeStatistics
@@ -125,7 +127,7 @@ def test_from_state(client):
     assert node.max_data_rate == 100000
     assert node.supported_data_rates == [40000, 100000]
     assert node.is_secure is False
-    assert node.protocol is None
+    assert node.protocol is Protocols.ZWAVE
     assert node.protocol_version == ProtocolVersion.VERSION_4_5X_OR_6_0X
     assert node.supports_beaming is True
     assert node.supports_security is False
@@ -779,7 +781,14 @@ def test_node_inclusion(multisensor_6_state):
         }
     )
     new_state["endpoints"].append(
-        {"nodeId": 52, "index": 1, "installerIcon": 3079, "userIcon": 3079}
+        {
+            "nodeId": 52,
+            "index": 1,
+            "deviceClass": new_state["deviceClass"],
+            "installerIcon": 3079,
+            "userIcon": 3079,
+            "commandClasses": [],
+        }
     )
 
     event = Event(
@@ -1568,7 +1577,7 @@ async def test_entry_control_notification_missing_event_type_label(
 async def test_interview_events(multisensor_6, caplog):
     """Test Node interview events."""
     node = multisensor_6
-    assert node.interview_stage is None
+    assert node.interview_stage == "Complete"
     assert node.ready
     assert not node.in_interview
 
@@ -2453,6 +2462,38 @@ async def test_check_route_health(
     }
 
 
+def test_lifeline_health_check_result_optional_fields() -> None:
+    """Test a lifeline health check result with only the required fields."""
+    # numNeighbors, routeChanges, minPowerlevel, failedPingsController and
+    # snrMargin are optional in a lifeline health check result
+    lifeline_result = LifelineHealthCheckResult(
+        LifelineHealthCheckResultDataType(latency=1, failedPingsNode=0, rating=10)
+    )
+    assert lifeline_result.latency == 1
+    assert lifeline_result.failed_pings_node == 0
+    assert lifeline_result.rating == 10
+    assert lifeline_result.num_neighbors is None
+    assert lifeline_result.route_changes is None
+    assert lifeline_result.min_power_level is None
+    assert lifeline_result.failed_pings_controller is None
+    assert lifeline_result.snr_margin is None
+
+
+def test_route_health_check_result_optional_fields() -> None:
+    """Test a route health check result with only the required fields."""
+    # failedPingsToTarget, failedPingsToSource, minPowerlevelSource and
+    # minPowerlevelTarget are optional in a route health check result
+    route_result = RouteHealthCheckResult(
+        RouteHealthCheckResultDataType(numNeighbors=1, rating=10)
+    )
+    assert route_result.num_neighbors == 1
+    assert route_result.rating == 10
+    assert route_result.failed_pings_to_target is None
+    assert route_result.failed_pings_to_source is None
+    assert route_result.min_power_level_source is None
+    assert route_result.min_power_level_target is None
+
+
 async def test_check_route_health_progress_event(
     multisensor_6: node_pkg.Node, uuid4, mock_command
 ):
@@ -3268,6 +3309,83 @@ async def test_node_info_received_event(multisensor_6: node_pkg.Node):
     node.receive_event(event)
 
 
+def test_node_without_optional_fields(client: Client) -> None:
+    """Test a node whose data only contains the fields that are always present."""
+    # Every key here is required in NodeDataType and EndpointDataType; all other
+    # node and endpoint keys are optional and left out
+    state: node_pkg.NodeDataType = {
+        "nodeId": 2,
+        "index": 0,
+        "deviceClass": None,
+        "status": 0,
+        "ready": False,
+        "keepAwake": False,
+        "interviewAttempts": 0,
+        "interviewStage": "None",
+        "statistics": {
+            "commandsTX": 0,
+            "commandsRX": 0,
+            "commandsDroppedTX": 0,
+            "commandsDroppedRX": 0,
+            "timeoutResponse": 0,
+        },
+        "isControllerNode": False,
+        "protocol": 0,
+        "hasSUCReturnRoute": False,
+        "endpoints": [
+            {"nodeId": 2, "index": 0, "deviceClass": None, "commandClasses": []}
+        ],
+        "values": [],
+    }
+    node = node_pkg.Node(client, state)
+
+    assert node.node_id == 2
+    assert node.protocol is Protocols.ZWAVE
+    assert node.device_class is None
+    assert node.device_config.manufacturer is None
+    assert node.last_seen is None
+    assert node.endpoint_groups == {}
+    assert node.supported_data_rates == []
+    assert node.installer_icon is None
+    assert node.user_icon is None
+    assert node.is_listening is None
+    assert node.is_frequent_listening is None
+    assert node.is_routing is None
+    assert node.max_data_rate is None
+    assert node.is_secure is None
+    assert node.protocol_version is None
+    assert node.supports_beaming is None
+    assert node.supports_security is None
+    assert node.manufacturer_id is None
+    assert node.product_id is None
+    assert node.product_type is None
+    assert node.firmware_version is None
+    assert node.zwave_plus_version is None
+    assert node.zwave_plus_node_type is None
+    assert node.zwave_plus_role_type is None
+    assert node.name is None
+    assert node.location is None
+    assert node.label is None
+    assert node.device_database_url is None
+    assert node.endpoint_count_is_dynamic is None
+    assert node.endpoints_have_identical_capabilities is None
+    assert node.individual_endpoint_count is None
+    assert node.aggregated_endpoint_count is None
+    assert node.highest_security_class is None
+    assert node.can_sleep is None
+    assert node.supports_wake_up_on_demand is None
+    assert node.hardware_version is None
+    assert node.manufacturer is None
+    assert node.dsk is None
+    assert node.default_volume is None
+    assert node.default_transition_duration is None
+
+    endpoint = node.endpoints[0]
+    assert endpoint.installer_icon is None
+    assert endpoint.user_icon is None
+    assert endpoint.endpoint_label is None
+
+
 async def test_schema_47_node_state_properties(
     client: Client, multisensor_6_state: dict[str, Any]
 ) -> None:
@@ -3294,7 +3412,6 @@ async def test_schema_47_node_state_properties(
     assert bare.can_sleep is None
     assert bare.supports_wake_up_on_demand is None
     assert bare.hardware_version is None
-    assert bare.has_suc_return_route is None
     assert bare.manufacturer is None
     assert bare.dsk is None
 

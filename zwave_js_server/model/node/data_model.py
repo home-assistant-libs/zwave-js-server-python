@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import TypedDict
+from typing import NotRequired, TypedDict
 
 from ..device_class import DeviceClassDataType
 from ..device_config import DeviceConfigDataType
@@ -12,69 +12,78 @@ from .endpoint_group import EndpointGroupDataType
 from .statistics import NodeStatisticsDataType
 
 
-class FoundNodeDataType(TypedDict, total=False):
+class FoundNodeDataType(TypedDict):
     """Represent a found node data dict type."""
 
     nodeId: int
     deviceClass: DeviceClassDataType | None
-    supportedCCs: list[int]
-    controlledCCs: list[int]
+    supportedCCs: NotRequired[list[int]]
+    controlledCCs: NotRequired[list[int]]
 
 
-class NodeDataType(TypedDict, total=False):
-    """Represent a node data dict type."""
+class NodeBaseDataType(TypedDict):
+    """Represent node data without the values and endpoints.
 
-    nodeId: int  # required
-    index: int  # required
+    This is the shape of `Node.data`: the node keeps its values and endpoints as
+    objects instead of in its data dict.
+    """
+
+    nodeId: int
+    index: int
     deviceClass: DeviceClassDataType | None
-    installerIcon: int
-    userIcon: int
-    name: str
-    location: str
-    status: int  # 0-4  # required
-    zwavePlusVersion: int
-    zwavePlusNodeType: int
-    zwavePlusRoleType: int
-    isListening: bool
-    isFrequentListening: bool | str
-    isRouting: bool
-    maxDataRate: int
-    supportedDataRates: list[int]
-    isSecure: bool
-    supportsBeaming: bool
-    supportsSecurity: bool
-    protocolVersion: int
-    firmwareVersion: str
-    manufacturerId: int
-    productId: int
-    productType: int
-    deviceConfig: DeviceConfigDataType
-    deviceDatabaseUrl: str
+    status: int  # 0-4
     keepAwake: bool
     ready: bool
-    label: str
-    endpoints: list[EndpointDataType]
-    endpointCountIsDynamic: bool
-    endpointsHaveIdenticalCapabilities: bool
-    individualEndpointCount: int
-    aggregatedEndpointCount: int
     interviewAttempts: int
     interviewStage: int | str | None
-    values: list[ValueDataType]
     statistics: NodeStatisticsDataType
-    highestSecurityClass: int
     isControllerNode: bool
-    lastSeen: str
-    defaultVolume: int | float | None
-    defaultTransitionDuration: int | float | None
     protocol: int
-    sdkVersion: str | None
+    hasSUCReturnRoute: bool  # Schema 47+
+    installerIcon: NotRequired[int]
+    userIcon: NotRequired[int]
+    name: NotRequired[str]
+    location: NotRequired[str]
+    zwavePlusVersion: NotRequired[int]
+    zwavePlusNodeType: NotRequired[int]
+    zwavePlusRoleType: NotRequired[int]
+    isListening: NotRequired[bool]
+    isFrequentListening: NotRequired[bool | str]
+    isRouting: NotRequired[bool]
+    maxDataRate: NotRequired[int]
+    supportedDataRates: NotRequired[list[int]]
+    isSecure: NotRequired[bool]
+    supportsBeaming: NotRequired[bool]
+    supportsSecurity: NotRequired[bool]
+    protocolVersion: NotRequired[int]
+    firmwareVersion: NotRequired[str]
+    manufacturerId: NotRequired[int]
+    productId: NotRequired[int]
+    productType: NotRequired[int]
+    deviceConfig: NotRequired[DeviceConfigDataType]
+    deviceDatabaseUrl: NotRequired[str]
+    label: NotRequired[str]
+    endpointCountIsDynamic: NotRequired[bool]
+    endpointsHaveIdenticalCapabilities: NotRequired[bool]
+    individualEndpointCount: NotRequired[int]
+    aggregatedEndpointCount: NotRequired[int]
+    highestSecurityClass: NotRequired[int]
+    lastSeen: NotRequired[str]
+    defaultVolume: NotRequired[int | float | None]
+    defaultTransitionDuration: NotRequired[int | float | None]
+    sdkVersion: NotRequired[str | None]
     # Schema 47+ properties
-    canSleep: bool
-    supportsWakeUpOnDemand: bool
-    hardwareVersion: int
-    hasSUCReturnRoute: bool
-    manufacturer: str
-    dsk: str
+    canSleep: NotRequired[bool]
+    supportsWakeUpOnDemand: NotRequired[bool]
+    hardwareVersion: NotRequired[int]
+    manufacturer: NotRequired[str]
+    dsk: NotRequired[str]
     # Schema 51+ properties
-    endpointGroups: list[EndpointGroupDataType]
+    endpointGroups: NotRequired[list[EndpointGroupDataType]]
+
+
+class NodeDataType(NodeBaseDataType):
+    """Represent a node data dict type."""
+
+    endpoints: list[EndpointDataType]
+    values: list[ValueDataType]

@@ -5,6 +5,17 @@
   "userIcon": 3079,
   "status": 1,
   "ready": true,
+  "interviewStage": "Complete",
+  "statistics": {
+    "commandsTX": 0,
+    "commandsRX": 0,
+    "commandsDroppedTX": 0,
+    "commandsDroppedRX": 0,
+    "timeoutResponse": 0
+  },
+  "isControllerNode": false,
+  "protocol": 0,
+  "hasSUCReturnRoute": false,
   "deviceClass": {
     "basic": { "key": 1, "label": "Static Controller" },
     "generic": { "key": 2, "label": "Multilevel Sensor" },
@@ -61,6 +72,23 @@
     {
       "nodeId": 52,
       "index": 0,
+      "deviceClass": {
+        "basic": {
+          "key": 1,
+          "label": "Static Controller"
+        },
+        "generic": {
+          "key": 2,
+          "label": "Multilevel Sensor"
+        },
+        "specific": {
+          "key": 3,
+          "label": "Routing Multilevel Sensor"
+        },
+        "mandatorySupportedCCs": [],
+        "mandatoryControlledCCs": []
+      },
+      "commandClasses": [],
       "installerIcon": 3079,
       "userIcon": 3079
     }
