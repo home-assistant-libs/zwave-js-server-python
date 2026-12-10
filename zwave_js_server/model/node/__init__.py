@@ -18,7 +18,7 @@ from ...const import (
     Protocols,
     SecurityClass,
 )
-from ...event import Event, EventBase
+from ...event import Event, EventBase, validate_event_data
 from ...exceptions import NotFoundError, UnparseableValue, UnwriteableValue
 from ..access_control import (
     AccessControlAPI,
@@ -543,7 +543,7 @@ class Node(EventBase):
             _LOGGER.info("Unhandled node event: %s", event_type)
             return
 
-        NODE_EVENT_MODEL_MAP[event_type].from_dict(event.data)
+        validate_event_data(NODE_EVENT_MODEL_MAP[event_type], event, _LOGGER)
         self._handle_event_protocol(event)
         event.data["node"] = self
 

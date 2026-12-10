@@ -3337,3 +3337,24 @@ async def test_endpoint_groups(
     node.receive_event(event)
     assert node.endpoint_groups == {}
     assert node.endpoints[1].endpoint_group is None
+
+
+def test_invalid_event_data_does_not_raise(
+    multisensor_6: node_pkg.Node, caplog: pytest.LogCaptureFixture
+) -> None:
+    """Test that event data failing validation is logged and still processed."""
+    node = multisensor_6
+    events: list[dict] = []
+    node.on("interview stage completed", events.append)
+    event = Event(
+        "interview stage completed",
+        {
+            "source": "node",
+            "event": "interview stage completed",
+            "nodeId": node.node_id,
+            "stageName": 123,
+        },
+    )
+    node.receive_event(event)
+    assert len(events) == 1
+    assert "interview stage completed" in caplog.text

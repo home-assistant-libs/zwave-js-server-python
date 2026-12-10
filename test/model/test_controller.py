@@ -2681,3 +2681,29 @@ async def test_schema_47_joining_network_dsk_and_done_events(
         )
     )
     assert received == ["joining network show dsk", "joining network done"]
+
+
+@pytest.mark.parametrize(
+    ("extra_data", "log_message"),
+    [
+        ({"strategy": 99}, "does not match the expected schema"),
+        ({}, "missing required key 'strategy'"),
+    ],
+)
+def test_invalid_event_data_does_not_raise(
+    controller: Controller,
+    caplog: pytest.LogCaptureFixture,
+    extra_data: dict[str, Any],
+    log_message: str,
+) -> None:
+    """Test that event data failing validation is logged and still processed."""
+    events: list[dict] = []
+    controller.on("inclusion started", events.append)
+    event = Event(
+        "inclusion started",
+        {"source": "controller", "event": "inclusion started", **extra_data},
+    )
+    controller.receive_event(event)
+    assert len(events) == 1
+    assert "Received inclusion started event data" in caplog.text
+    assert log_message in caplog.text
