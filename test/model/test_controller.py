@@ -2687,8 +2687,18 @@ async def test_schema_47_joining_network_dsk_and_done_events(
 @pytest.mark.parametrize(
     ("extra_data", "log_message"),
     [
-        ({"strategy": 99}, "does not match the expected schema"),
-        ({}, "missing required key 'strategy'"),
+        pytest.param(
+            # 99 is not a valid InclusionStrategy value
+            {"strategy": 99},
+            "does not match the expected schema",
+            id="invalid_strategy",
+        ),
+        pytest.param(
+            # strategy is a required key
+            {},
+            "missing required key 'strategy'",
+            id="missing_strategy",
+        ),
     ],
 )
 def test_invalid_event_data_does_not_raise(

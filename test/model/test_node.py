@@ -3347,15 +3347,21 @@ def test_invalid_event_data_does_not_raise(
     node = multisensor_6
     events: list[dict] = []
     node.on("interview stage completed", events.append)
+    # The event model requires stageName to be a string, so an int fails validation
+    invalid_stage_name = 123
     event = Event(
         "interview stage completed",
         {
             "source": "node",
             "event": "interview stage completed",
             "nodeId": node.node_id,
-            "stageName": 123,
+            "stageName": invalid_stage_name,
         },
     )
     node.receive_event(event)
     assert len(events) == 1
-    assert "interview stage completed" in caplog.text
+    assert (
+        "Received interview stage completed event data that does not match the "
+        "expected schema" in caplog.text
+    )
+    assert "'loc': ('stageName',)" in caplog.text
