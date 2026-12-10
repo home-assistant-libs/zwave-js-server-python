@@ -3339,6 +3339,7 @@ async def test_endpoint_groups(
     assert node.endpoints[1].endpoint_group is None
 
 
+@pytest.mark.allow_invalid_event_data
 def test_invalid_event_data_does_not_raise(
     multisensor_6: node_pkg.Node, caplog: pytest.LogCaptureFixture
 ) -> None:

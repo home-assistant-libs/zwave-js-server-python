@@ -2683,6 +2683,7 @@ async def test_schema_47_joining_network_dsk_and_done_events(
     assert received == ["joining network show dsk", "joining network done"]
 
 
+@pytest.mark.allow_invalid_event_data
 @pytest.mark.parametrize(
     ("extra_data", "log_message"),
     [
