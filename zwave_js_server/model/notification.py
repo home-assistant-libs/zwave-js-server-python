@@ -110,8 +110,9 @@ class EntryControlNotification(BaseNotification):
         """Post initialize."""
         super().__post_init__()
         object.__setattr__(self, "event_type", self.data["args"]["eventType"])
-        # Z-Wave JS omits the labels for event or data types it has no name for
-        # (e.g. event type 255 from a Ring Keypad v2), so don't require them.
+        # Z-Wave JS omits eventTypeLabel for event types it has no name for
+        # (e.g. 255 from a Ring Keypad v2); dataTypeLabel is read the same way
+        # for consistency.
         object.__setattr__(
             self, "event_type_label", self.data["args"].get("eventTypeLabel")
         )
