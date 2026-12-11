@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from enum import IntEnum, StrEnum
-from typing import TypedDict
+from typing import NotRequired, TypedDict
 
 from .. import CommandClass
 
@@ -134,18 +134,18 @@ LOCK_CMD_CLASS_TO_PROPERTY_MAP = {
 }
 
 
-class DoorLockCCConfigurationSetOptionsDataType(TypedDict, total=False):
+class DoorLockCCConfigurationSetOptionsDataType(TypedDict):
     """Door Lock CC Configuration Set command options."""
 
     # https://github.com/zwave-js/zwave-js/blob/b3c5c21c8624b6e233115301c1c4e520ce5d7a0e/packages/cc/src/cc/DoorLockCC.ts#L1446-L1455
-    operationType: int  # required
-    lockTimeoutConfiguration: int
-    outsideHandlesCanOpenDoorConfiguration: list[bool]  # required when from device
-    insideHandlesCanOpenDoorConfiguration: list[bool]  # required when from device
-    autoRelockTime: int
-    holdAndReleaseTime: int
-    twistAssist: bool
-    blockToBlock: bool
+    operationType: int
+    outsideHandlesCanOpenDoorConfiguration: list[bool]
+    insideHandlesCanOpenDoorConfiguration: list[bool]
+    lockTimeoutConfiguration: NotRequired[int]
+    autoRelockTime: NotRequired[int]
+    holdAndReleaseTime: NotRequired[int]
+    twistAssist: NotRequired[bool]
+    blockToBlock: NotRequired[bool]
 
 
 DEFAULT_HANDLE_CONFIGURATION = [True, True, True, True]

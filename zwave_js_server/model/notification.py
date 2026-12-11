@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 import logging
-from typing import TYPE_CHECKING, Any, Literal, TypedDict
+from typing import TYPE_CHECKING, Any, Literal, NotRequired, TypedDict
 
 from ..const.command_class.battery import BatteryReplacementStatus
 from ..const.command_class.multilevel_switch import MultilevelSwitchCommand
@@ -25,11 +25,11 @@ _LOGGER = logging.getLogger(__package__)
 class BaseNotificationDataType(TypedDict):
     """Represent a base notification event data dict type."""
 
-    source: Literal["node"]  # required
-    event: Literal["notification"]  # required
-    nodeId: int  # required
-    endpointIndex: int  # required
-    ccId: int  # required
+    source: Literal["node"]
+    event: Literal["notification"]
+    nodeId: int
+    endpointIndex: int
+    ccId: int
 
 
 @dataclass(frozen=True)
@@ -52,14 +52,14 @@ class BaseNotification:
 class BatteryNotificationArgsDataType(TypedDict):
     """Represent args for a Battery CC notification event data dict type."""
 
-    eventType: Literal["battery low"]  # required
-    urgency: int  # required
+    eventType: Literal["battery low"]
+    urgency: int
 
 
 class BatteryNotificationDataType(BaseNotificationDataType):
     """Represent a Battery CC notification event data dict type."""
 
-    args: BatteryNotificationArgsDataType  # required
+    args: BatteryNotificationArgsDataType
 
 
 @dataclass(frozen=True)
@@ -79,20 +79,21 @@ class BatteryNotification(BaseNotification):
         )
 
 
-class EntryControlNotificationArgsDataType(TypedDict, total=False):
+class EntryControlNotificationArgsDataType(TypedDict):
     """Represent args for a Entry Control CC notification event data dict type."""
 
-    eventType: int  # required
-    eventTypeLabel: str
-    dataType: int  # required
-    dataTypeLabel: str  # required
-    eventData: str | dict[str, Any]
+    eventType: int
+    dataType: int
+    dataTypeLabel: str
+    # Z-Wave JS omits eventTypeLabel for event types it has no name for
+    eventTypeLabel: NotRequired[str]
+    eventData: NotRequired[str | dict[str, Any]]
 
 
 class EntryControlNotificationDataType(BaseNotificationDataType):
     """Represent an Entry Control CC notification event data dict type."""
 
-    args: EntryControlNotificationArgsDataType  # required
+    args: EntryControlNotificationArgsDataType
 
 
 @dataclass(frozen=True)
@@ -137,20 +138,20 @@ class EntryControlNotification(BaseNotification):
                 )
 
 
-class NotificationNotificationArgsDataType(TypedDict, total=False):
+class NotificationNotificationArgsDataType(TypedDict):
     """Represent args for a Notification CC notification event data dict type."""
 
-    type: int  # required
-    label: str  # required
-    event: int  # required
-    eventLabel: str  # required
-    parameters: dict[str, Any]
+    type: int
+    label: str
+    event: int
+    eventLabel: str
+    parameters: NotRequired[dict[str, Any]]
 
 
 class NotificationNotificationDataType(BaseNotificationDataType):
     """Represent a Notification CC notification event data dict type."""
 
-    args: NotificationNotificationArgsDataType  # required
+    args: NotificationNotificationArgsDataType
 
 
 @dataclass(frozen=True)
@@ -185,7 +186,7 @@ class PowerLevelNotificationArgsDataType(TypedDict):
 class PowerLevelNotificationDataType(BaseNotificationDataType):
     """Represent a Power Level CC notification event data dict type."""
 
-    args: PowerLevelNotificationArgsDataType  # required
+    args: PowerLevelNotificationArgsDataType
 
 
 @dataclass(frozen=True)
@@ -209,18 +210,18 @@ class PowerLevelNotification(BaseNotification):
         )
 
 
-class MultilevelSwitchNotificationArgsDataType(TypedDict, total=False):
+class MultilevelSwitchNotificationArgsDataType(TypedDict):
     """Represent args for a Multi Level Switch CC notification event data dict type."""
 
-    eventType: int  # required
-    eventTypeLabel: str  # required
-    direction: str
+    eventType: int
+    eventTypeLabel: str
+    direction: NotRequired[str]
 
 
 class MultilevelSwitchNotificationDataType(BaseNotificationDataType):
     """Represent a Multi Level Switch CC notification event data dict type."""
 
-    args: MultilevelSwitchNotificationArgsDataType  # required
+    args: MultilevelSwitchNotificationArgsDataType
 
 
 @dataclass(frozen=True)

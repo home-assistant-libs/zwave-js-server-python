@@ -1162,6 +1162,73 @@ async def test_metadata_updated_replaces_metadata(
     assert value.value == 72
 
 
+async def test_metadata_updated_without_metadata(
+    climate_radio_thermostat_ct100_plus: node_pkg.Node,
+) -> None:
+    """Test a metadata updated event that clears the metadata of a value."""
+    node = climate_radio_thermostat_ct100_plus
+    value = node.values["13-49-1-Air temperature"]
+    metadata_before = dict(value.metadata.data)
+
+    # zwave-js sends no metadata key when a value's metadata is reset; it then
+    # falls back to static metadata that the server does not send
+    event = Event(
+        type="metadata updated",
+        data={
+            "source": "node",
+            "event": "metadata updated",
+            "nodeId": 13,
+            "args": {
+                "commandClassName": "Multilevel Sensor",
+                "commandClass": 49,
+                "endpoint": 1,
+                "property": "Air temperature",
+                "propertyName": "Air temperature",
+            },
+        },
+    )
+
+    node.receive_event(event)
+    assert event.data["value"] is value
+    assert value.metadata.data == metadata_before
+
+
+async def test_value_added_without_value_state_fields(
+    multisensor_6: node_pkg.Node,
+) -> None:
+    """Test a value created from a value added event, which has no value state."""
+    node = multisensor_6
+    assert "52-128-0-chargingStatus" not in node.values
+
+    # value added args are a translated value ID plus newValue: there is no
+    # ccVersion, metadata or propertyName
+    event = Event(
+        type="value added",
+        data={
+            "source": "node",
+            "event": "value added",
+            "nodeId": 52,
+            "args": {
+                "commandClassName": "Battery",
+                "commandClass": 128,
+                "endpoint": 0,
+                "property": "chargingStatus",
+                "newValue": 1,
+            },
+        },
+    )
+
+    node.receive_event(event)
+    value = node.values["52-128-0-chargingStatus"]
+    assert event.data["value"] is value
+    assert value.value == 1
+    assert value.cc_version is None
+    assert value.property_name is None
+    assert value.metadata.type == "unknown"
+    assert value.metadata.readable is None
+    assert value.metadata.writeable is None
+
+
 async def test_notification(lock_schlage_be469: node_pkg.Node):
     """Test notification CC notification events."""
     node = lock_schlage_be469

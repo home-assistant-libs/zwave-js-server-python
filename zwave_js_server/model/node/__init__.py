@@ -1241,9 +1241,13 @@ class Node(EventBase):
         # handle metadata updated as value updated (as its a value object with
         # included metadata)
         self.handle_value_updated(event)
+        # zwave-js sends no metadata when it resets a value's metadata. It then
+        # falls back to static metadata the server doesn't send, so keep ours.
+        if (metadata := event.data["args"].get("metadata")) is None:
+            return
         # The event carries the full metadata, so replace instead of merge to
         # drop keys that are no longer set, eg unit.
-        event.data["value"].replace_metadata(event.data["args"]["metadata"])
+        event.data["value"].replace_metadata(metadata)
 
     def handle_notification(self, event: Event) -> None:
         """Process a node notification event."""
