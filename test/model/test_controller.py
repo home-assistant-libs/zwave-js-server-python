@@ -2093,7 +2093,8 @@ async def test_get_known_lifeline_routes_optional_fields(
     multisensor_6: Node, uuid4: str, mock_command: MockCommandProtocol
 ) -> None:
     """Test get known lifeline routes when optional fields are omitted."""
-    mock_command(
+    # The route has no nlwr, and its lwr has only the required repeaters key
+    ack_commands = mock_command(
         {"command": "controller.get_known_lifeline_routes"},
         {"routes": {f"{multisensor_6.node_id}": {"lwr": {"repeaters": []}}}},
     )
@@ -2113,6 +2114,12 @@ async def test_get_known_lifeline_routes_optional_fields(
         "rssi": None,
         "repeater_rssi": [],
         "route_failed_between": None,
+    }
+
+    assert len(ack_commands) == 1
+    assert ack_commands[0] == {
+        "command": "controller.get_known_lifeline_routes",
+        "messageId": uuid4,
     }
 
 
