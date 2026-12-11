@@ -18,8 +18,8 @@ if TYPE_CHECKING:
 class RouteStatisticsDataType(TypedDict):
     """Represent a route statistics data dict type."""
 
-    protocolDataRate: NotRequired[int]
     repeaters: list[int]
+    protocolDataRate: NotRequired[int]
     rssi: NotRequired[int]
     repeaterRSSI: NotRequired[list[int]]
     routeFailedBetween: NotRequired[list[int]]

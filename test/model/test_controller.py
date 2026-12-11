@@ -2090,8 +2090,8 @@ async def test_get_known_lifeline_routes_bad_protocol_data_rates(
 
 
 async def test_get_known_lifeline_routes_optional_fields(
-    multisensor_6, uuid4, mock_command
-):
+    multisensor_6: Node, uuid4: str, mock_command: MockCommandProtocol
+) -> None:
     """Test get known lifeline routes when optional fields are omitted."""
     mock_command(
         {"command": "controller.get_known_lifeline_routes"},
