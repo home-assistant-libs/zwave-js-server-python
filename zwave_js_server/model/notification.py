@@ -83,7 +83,7 @@ class EntryControlNotificationArgsDataType(TypedDict, total=False):
     """Represent args for a Entry Control CC notification event data dict type."""
 
     eventType: int  # required
-    eventTypeLabel: str  # required
+    eventTypeLabel: str
     dataType: int  # required
     dataTypeLabel: str  # required
     eventData: str | dict[str, Any]
@@ -101,7 +101,7 @@ class EntryControlNotification(BaseNotification):
 
     data: EntryControlNotificationDataType = field(repr=False)
     event_type: int = field(init=False)
-    event_type_label: str = field(init=False)
+    event_type_label: str | None = field(init=False)
     data_type: int = field(init=False)
     data_type_label: str = field(init=False)
     event_data: str | dict[str, Any] | None = field(init=False, default=None)
@@ -110,8 +110,10 @@ class EntryControlNotification(BaseNotification):
         """Post initialize."""
         super().__post_init__()
         object.__setattr__(self, "event_type", self.data["args"]["eventType"])
+        # Z-Wave JS omits eventTypeLabel for event types it has no name for
+        # (e.g. 255 from a Ring Keypad v2).
         object.__setattr__(
-            self, "event_type_label", self.data["args"]["eventTypeLabel"]
+            self, "event_type_label", self.data["args"].get("eventTypeLabel")
         )
         object.__setattr__(self, "data_type", self.data["args"]["dataType"])
         object.__setattr__(self, "data_type_label", self.data["args"]["dataTypeLabel"])

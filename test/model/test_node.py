@@ -1528,6 +1528,43 @@ async def test_entry_control_notification(ring_keypad):
     assert event.data["notification"].event_data == "cat"
 
 
+async def test_entry_control_notification_missing_event_type_label(
+    ring_keypad: node_pkg.Node,
+) -> None:
+    """Test an Entry Control notification without an event type label.
+
+    Z-Wave JS sends no eventTypeLabel for event types it has no name for, such
+    as event type 255 from a Ring Keypad v2. The missing label raised KeyError
+    out of handle_notification and escaped the listen loop.
+    """
+    node = ring_keypad
+    event = Event(
+        type="notification",
+        data={
+            "source": "node",
+            "event": "notification",
+            "nodeId": 10,
+            "endpointIndex": 0,
+            "ccId": 111,
+            "args": {
+                "eventType": 255,
+                "dataType": 0,
+                "dataTypeLabel": "None",
+            },
+        },
+    )
+
+    node.handle_notification(event)
+
+    notification = event.data["notification"]
+    assert notification.command_class == CommandClass.ENTRY_CONTROL
+    assert notification.event_type == 255
+    assert notification.event_type_label is None
+    assert notification.data_type == EntryControlDataType.NONE
+    assert notification.data_type_label == "None"
+    assert notification.event_data is None
+
+
 async def test_interview_events(multisensor_6, caplog):
     """Test Node interview events."""
     node = multisensor_6
