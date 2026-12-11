@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Literal, TypedDict
+from typing import Literal, NotRequired, TypedDict
 
 from ...const import InclusionState, InclusionStrategy, RemoveNodeReason
 from ...event import BaseEventModel
@@ -11,11 +11,13 @@ from .inclusion_and_provisioning import InclusionGrantDataType
 from .statistics import ControllerStatisticsDataType
 
 
-class InclusionResultDataType(TypedDict, total=False):
+class InclusionResultDataType(TypedDict):
     """Represent an inclusion result data dict type."""
 
-    lowSecurity: bool  # required
-    lowSecurityReason: int
+    # https://github.com/zwave-js/zwave-js/blob/b3c5c21c8624b6e233115301c1c4e520ce5d7a0e/packages/zwave-js/src/lib/controller/Inclusion.ts#L6-L15
+    lowSecurity: NotRequired[bool]
+    # Only included when lowSecurity is true
+    lowSecurityReason: NotRequired[int]
 
 
 class BaseControllerEventModel(BaseEventModel):
