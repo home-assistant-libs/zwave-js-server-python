@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import logging
-from typing import TYPE_CHECKING, Any, Literal, TypedDict, cast
+from typing import TYPE_CHECKING, Any, Literal, NotRequired, TypedDict, cast
 
 from zwave_js_server.model.firmware import (
     FirmwareUpdateData,
@@ -63,11 +63,11 @@ class LoggingEventModel(BaseDriverEventModel):
     """Model for `logging` event data."""
 
     event: Literal["logging"]
-    message: str | list[str]  # required
-    formattedMessage: str | list[str]  # required
-    direction: str  # required
-    level: str  # required
-    context: LogMessageContextDataType  # required
+    message: str | list[str]
+    formattedMessage: str | list[str]
+    direction: str
+    level: str
+    context: LogMessageContextDataType
     primaryTags: str | None = None
     secondaryTags: str | None = None
     secondaryTagPadding: int | None = None
@@ -167,9 +167,10 @@ DRIVER_EVENT_MODEL_MAP: dict[str, type[BaseDriverEventModel]] = {
 }
 
 
-class DriverDataType(TypedDict, total=False):
+class DriverDataType(TypedDict):
     """Represent the wire-format driver state dict (schema 47+)."""
 
+    # https://github.com/zwave-js/zwave-js-server/blob/92aaa8e84890fc93e822da23ece038383e4c42d3/src/lib/state.ts#L60-L73
     logConfig: LogConfigDataType
     statisticsEnabled: bool
     # Schema 47+ fields
@@ -177,7 +178,7 @@ class DriverDataType(TypedDict, total=False):
     allNodesReady: bool
     configVersion: str
     # Schema 53+ fields
-    serialPort: str
+    serialPort: NotRequired[str]
 
 
 class CheckConfigUpdates:

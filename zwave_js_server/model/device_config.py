@@ -6,10 +6,11 @@ https://zwave-js.github.io/zwave-js/#/api/node?id=deviceconfig
 
 from __future__ import annotations
 
-from typing import Any, Literal, TypedDict
+from collections.abc import Mapping
+from typing import Any, Literal, NotRequired, TypedDict, cast
 
 
-class DeviceDeviceDataType(TypedDict, total=False):
+class DeviceDeviceDataType(TypedDict):
     """Represent a device device data dict type."""
 
     productType: str | int
@@ -34,9 +35,10 @@ class DeviceDevice:
         return self.data.get("productId")
 
 
-class DeviceFirmwareVersionRangeDataType(TypedDict, total=False):
+class DeviceFirmwareVersionRangeDataType(TypedDict):
     """Represent a device firmware version range data dict type."""
 
+    # https://github.com/zwave-js/zwave-js/blob/b3c5c21c8624b6e233115301c1c4e520ce5d7a0e/packages/config/src/devices/shared.ts#L1-L4
     min: str
     max: str
 
@@ -68,15 +70,16 @@ class CommentDataType(TypedDict):
     text: str
 
 
-class DeviceMetadataDataType(TypedDict, total=False):
+class DeviceMetadataDataType(TypedDict):
     """Represent a device metadata data dict type."""
 
-    wakeup: str
-    inclusion: str
-    exclusion: str
-    reset: str
-    manual: str
-    comments: CommentDataType | list[CommentDataType]
+    # https://github.com/zwave-js/zwave-js/blob/b3c5c21c8624b6e233115301c1c4e520ce5d7a0e/packages/config/src/devices/DeviceMetadata.ts#L104-L111
+    wakeup: NotRequired[str]
+    inclusion: NotRequired[str]
+    exclusion: NotRequired[str]
+    reset: NotRequired[str]
+    manual: NotRequired[str]
+    comments: NotRequired[CommentDataType | list[CommentDataType]]
 
 
 class DeviceMetadata:
@@ -120,31 +123,35 @@ class DeviceMetadata:
         return comments
 
 
-class DeviceConfigDataType(TypedDict, total=False):
+class DeviceConfigDataType(TypedDict):
     """Represent a device config data dict type."""
 
+    # https://github.com/zwave-js/zwave-js/blob/b3c5c21c8624b6e233115301c1c4e520ce5d7a0e/packages/config/src/devices/DeviceConfig.ts#L884-L911
     filename: str
+    isEmbedded: bool
     manufacturer: str
     manufacturerId: int
     label: str
     description: str
     devices: list[DeviceDeviceDataType]
     firmwareVersion: DeviceFirmwareVersionRangeDataType
-    associations: dict[str, dict]
-    paramInformation: dict[str, dict]
-    supportsZWavePlus: bool
-    proprietary: dict
-    compat: dict[str, Any]
-    metadata: DeviceMetadataDataType
-    isEmbedded: bool
+    associations: NotRequired[dict[str, dict]]
+    paramInformation: NotRequired[dict[str, dict]]
+    # Not in current zwave-js device configs
+    supportsZWavePlus: NotRequired[bool]
+    proprietary: NotRequired[dict]
+    compat: NotRequired[dict[str, Any]]
+    metadata: NotRequired[DeviceMetadataDataType]
 
 
 class DeviceConfig:
     """Model for a Zwave Node's device config."""
 
-    def __init__(self, data: DeviceConfigDataType) -> None:
+    def __init__(self, data: Mapping[str, Any]) -> None:
         """Initialize."""
-        self.data = data
+        # A node without a device config file gives an empty dict, and every
+        # property then reads as None or empty
+        self.data = cast(DeviceConfigDataType, data)
         self._devices = [
             DeviceDevice(device) for device in self.data.get("devices", [])
         ]
