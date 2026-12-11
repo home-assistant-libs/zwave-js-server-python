@@ -1,7 +1,7 @@
 """
 Model for Z-Wave JS config manager.
 
-https://zwave-js.github.io/node-zwave-js/#/api/config-manager
+https://zwave-js.github.io/zwave-js/#/api/config-manager
 """
 
 from __future__ import annotations

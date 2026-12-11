@@ -10,7 +10,7 @@ SIGNALING_STATE_PROPERTY = "signalingState"
 class BarrierEventSignalingSubsystemState(IntEnum):
     """Enum with all (known/used) Z-Wave Barrier Event Signaling Subsystem States."""
 
-    # https://github.com/zwave-js/node-zwave-js/blob/15e1b59f627bfad8bfae114bd774a14089c76683/packages/zwave-js/src/lib/commandclass/BarrierOperatorCC.ts#L46-L49
+    # https://github.com/zwave-js/zwave-js/blob/b3c5c21c8624b6e233115301c1c4e520ce5d7a0e/packages/cc/src/lib/_Types.ts#L306-L309
     OFF = 0
     ON = 255
 
@@ -18,7 +18,7 @@ class BarrierEventSignalingSubsystemState(IntEnum):
 class BarrierState(IntEnum):
     """Enum with all (known/used) Z-Wave Barrier States."""
 
-    # https://github.com/zwave-js/node-zwave-js/blob/15e1b59f627bfad8bfae114bd774a14089c76683/packages/zwave-js/src/lib/commandclass/BarrierOperatorCC.ts#L107-L113
+    # https://github.com/zwave-js/zwave-js/blob/b3c5c21c8624b6e233115301c1c4e520ce5d7a0e/packages/cc/src/lib/_Types.ts#L293-L299
     CLOSED = 0
     CLOSING = 252
     STOPPED = 253

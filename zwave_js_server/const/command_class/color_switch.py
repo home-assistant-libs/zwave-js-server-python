@@ -8,7 +8,7 @@ from enum import IntEnum
 class ColorComponent(IntEnum):
     """Enum with all (known/used) Color Switch CC colors."""
 
-    # https://github.com/zwave-js/node-zwave-js/blob/master/packages/zwave-js/src/lib/commandclass/ColorSwitchCC.ts#L62
+    # https://github.com/zwave-js/zwave-js/blob/b3c5c21c8624b6e233115301c1c4e520ce5d7a0e/packages/cc/src/lib/_Types.ts#L440-L450
     WARM_WHITE = 0
     COLD_WHITE = 1
     RED = 2
@@ -21,7 +21,7 @@ class ColorComponent(IntEnum):
 
 
 # Keys for the Color Switch CC combined colors value
-# https://github.com/zwave-js/node-zwave-js/pull/1782
+# https://github.com/zwave-js/zwave-js/pull/1782
 COLOR_SWITCH_COMBINED_RED = "red"
 COLOR_SWITCH_COMBINED_GREEN = "green"
 COLOR_SWITCH_COMBINED_BLUE = "blue"

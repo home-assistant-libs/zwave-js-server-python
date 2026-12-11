@@ -1,7 +1,7 @@
 """
 Model for a Zwave Node's device config.
 
-https://zwave-js.github.io/node-zwave-js/#/api/node?id=deviceconfig
+https://zwave-js.github.io/zwave-js/#/api/node?id=deviceconfig
 """
 
 from __future__ import annotations
@@ -63,7 +63,7 @@ class CommentDataType(TypedDict):
     """Represent a device config's comment data dict type."""
 
     # See PR for suggested meanings of each level:
-    # https://github.com/zwave-js/node-zwave-js/pull/3947
+    # https://github.com/zwave-js/zwave-js/pull/3947
     level: Literal["info", "warning", "error"]
     text: str
 

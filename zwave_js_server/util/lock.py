@@ -131,7 +131,7 @@ async def get_usercode_from_node(node: Node, code_slot: int) -> CodeSlot:
     This call will populate the ValueDB and trigger value update events from the
     driver.
     """
-    # https://zwave-js.github.io/node-zwave-js/#/api/CCs/UserCode?id=get
+    # https://zwave-js.github.io/zwave-js/#/api/CCs/UserCode?id=get
     await node.async_invoke_cc_api(
         CommandClass.USER_CODE, "get", code_slot, wait_for_result=True
     )
@@ -156,7 +156,7 @@ async def set_usercodes(node: Node, codes: dict[int, str]) -> SupervisionResult 
         }
         for code_slot, usercode in codes.items()
     ]
-    # https://zwave-js.github.io/node-zwave-js/#/api/CCs/UserCode?id=setmany
+    # https://zwave-js.github.io/zwave-js/#/api/CCs/UserCode?id=setmany
     data = await node.async_invoke_cc_api(
         CommandClass.USER_CODE, "setMany", cc_api_codes, wait_for_result=True
     )
@@ -216,7 +216,7 @@ async def set_configuration(
     if errors:
         raise ValueError("\n".join(errors))
 
-    # https://zwave-js.github.io/node-zwave-js/#/api/CCs/UserCode?id=setconfiguration
+    # https://zwave-js.github.io/zwave-js/#/api/CCs/DoorLock?id=setconfiguration
     data = await endpoint.async_invoke_cc_api(
         CommandClass.DOOR_LOCK, "setConfiguration", configuration.to_dict()
     )

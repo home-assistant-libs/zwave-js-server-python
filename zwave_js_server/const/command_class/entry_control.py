@@ -8,7 +8,7 @@ from enum import IntEnum
 class EntryControlEventType(IntEnum):
     """Entry control event types."""
 
-    # https://github.com/zwave-js/node-zwave-js/blob/master/packages/zwave-js/src/lib/commandclass/EntryControlCC.ts#L54
+    # https://github.com/zwave-js/zwave-js/blob/b3c5c21c8624b6e233115301c1c4e520ce5d7a0e/packages/cc/src/lib/_Types.ts#L588-L615
     CACHING = 0
     CACHED_KEYS = 1
     ENTER = 2
@@ -40,7 +40,7 @@ class EntryControlEventType(IntEnum):
 class EntryControlDataType(IntEnum):
     """Entry control data types."""
 
-    # https://github.com/zwave-js/node-zwave-js/blob/master/packages/zwave-js/src/lib/commandclass/EntryControlCC.ts#L83
+    # https://github.com/zwave-js/zwave-js/blob/b3c5c21c8624b6e233115301c1c4e520ce5d7a0e/packages/cc/src/lib/_Types.ts#L715-L720
     NONE = 0
     RAW = 1
     ASCII = 2

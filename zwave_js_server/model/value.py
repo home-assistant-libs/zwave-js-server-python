@@ -426,7 +426,7 @@ class ValueNotification(Value):
     """
     Model for a Value Notification message.
 
-    https://zwave-js.github.io/node-zwave-js/#/api/node?id=quotvalue-notificationquot
+    https://zwave-js.github.io/zwave-js/#/api/node?id=quotvalue-notificationquot
     """
 
     # format is the same as a Value message, subclassed for easier identifying and
@@ -436,7 +436,7 @@ class ValueNotification(Value):
 class ConfigurationValueFormat(IntEnum):
     """Enum of all known configuration value formats."""
 
-    # https://github.com/zwave-js/node-zwave-js/blob/cc_api_options/packages/core/src/values/Metadata.ts#L157
+    # https://github.com/zwave-js/zwave-js/blob/b3c5c21c8624b6e233115301c1c4e520ce5d7a0e/packages/core/src/values/Metadata.ts#L177-L182
     SIGNED_INTEGER = 0
     UNSIGNED_INTEGER = 1
     ENUMERATED = 2
@@ -446,7 +446,7 @@ class ConfigurationValueFormat(IntEnum):
 class SupervisionResultDataType(TypedDict, total=False):
     """Represent a Supervision result data dict type."""
 
-    # https://github.com/zwave-js/node-zwave-js/blob/cc_api_options/packages/core/src/consts/Transmission.ts#L311
+    # https://github.com/zwave-js/zwave-js/blob/b3c5c21c8624b6e233115301c1c4e520ce5d7a0e/packages/core/src/definitions/Supervision.ts#L12-L33
     status: int
     remainingDuration: DurationDataType  # not included unless status is 1 (working)
 
@@ -517,7 +517,7 @@ class ConfigurationValue(Value):
 class SetValueResultDataType(TypedDict, total=False):
     """Represent a setValue result data dict type."""
 
-    # https://github.com/zwave-js/node-zwave-js/blob/v11-dev/packages/cc/src/lib/API.ts#L103
+    # https://github.com/zwave-js/zwave-js/blob/b3c5c21c8624b6e233115301c1c4e520ce5d7a0e/packages/cc/src/lib/SetValueResult.ts#L27-L59
     status: int  # required
     remainingDuration: DurationDataType
     message: str

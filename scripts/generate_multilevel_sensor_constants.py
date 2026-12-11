@@ -89,7 +89,7 @@ def generate_int_enum_base_class(class_name: str, docstring: str) -> list[str]:
     return class_def
 
 
-SENSOR_TYPE_URL = get_registry_location("SensorTypes.ts")
+SENSOR_TYPE_URL = get_registry_location("Sensors.ts")
 
 lines = [
     '"""Constants for the Multilevel Sensor CC."""',

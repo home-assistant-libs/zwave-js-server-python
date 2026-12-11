@@ -12,6 +12,6 @@ DEFAULT_VOLUME_PROPERTY = "defaultVolume"
 class ToneID(IntEnum):
     """Enum with all known Sound Switch CC tone IDs."""
 
-    # https://github.com/zwave-js/node-zwave-js/blob/master/packages/zwave-js/src/lib/commandclass/SoundSwitchCC.ts#L71
+    # https://github.com/zwave-js/zwave-js/blob/b3c5c21c8624b6e233115301c1c4e520ce5d7a0e/packages/cc/src/lib/_Types.ts#L1382-L1385
     OFF = 0
     DEFAULT = 255

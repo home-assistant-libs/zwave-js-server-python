@@ -12,7 +12,7 @@ WINDOW_COVERING_LEVEL_CHANGE_UP_PROPERTY = "levelChangeUp"
 class WindowCoveringPropertyKey(IntEnum):
     """Enum of all known Window Covering CC property keys."""
 
-    # https://github.com/zwave-js/node-zwave-js/blob/master/packages/cc/src/lib/_Types.ts#L1588
+    # https://github.com/zwave-js/zwave-js/blob/b3c5c21c8624b6e233115301c1c4e520ce5d7a0e/packages/cc/src/lib/_Types.ts#L1818-L1843
     OUTBOUND_LEFT_NO_POSITION = 0
     OUTBOUND_LEFT = 1
     OUTBOUND_RIGHT_NO_POSITION = 2

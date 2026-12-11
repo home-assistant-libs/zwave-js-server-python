@@ -9,7 +9,7 @@ from typing import Literal, TypedDict
 class DurationDataType(TypedDict, total=False):
     """Represent a Duration data dict type."""
 
-    # https://github.com/zwave-js/node-zwave-js/blob/v11-dev/packages/core/src/values/Duration.ts#L11
+    # https://github.com/zwave-js/zwave-js/blob/b3c5c21c8624b6e233115301c1c4e520ce5d7a0e/packages/core/src/values/Duration.ts#L18-L204
     unit: Literal["seconds", "minutes"]  # required
     value: int | float
 

@@ -14,14 +14,14 @@ CC_SPECIFIC_RATE_TYPE = "rateType"
 RESET_METER_CC_API = "reset"
 
 # optional attributes when calling the Meter CC reset API.
-# https://github.com/zwave-js/node-zwave-js/blob/master/packages/cc/src/cc/MeterCC.ts
+# https://github.com/zwave-js/zwave-js/blob/b3c5c21c8624b6e233115301c1c4e520ce5d7a0e/packages/cc/src/cc/MeterCC.ts#L1419-L1424
 RESET_METER_OPTION_TARGET_VALUE = "targetValue"
 RESET_METER_OPTION_TYPE = "type"
 RESET_METER_OPTION_SCALE = "scale"
 RESET_METER_OPTION_RATE_TYPE = "rateType"
 
 
-# https://github.com/zwave-js/node-zwave-js/blob/master/packages/config/config/meters.json
+# https://github.com/zwave-js/zwave-js/blob/b3c5c21c8624b6e233115301c1c4e520ce5d7a0e/packages/core/src/registries/Meters.ts
 class MeterType(IntEnum):
     """Enum with all known meter types."""
 
@@ -35,7 +35,7 @@ class MeterType(IntEnum):
 class RateType(IntEnum):
     """Enum with all known rate types."""
 
-    # https://github.com/raman325/node-zwave-js/blob/master/packages/cc/src/lib/_Types.ts#L996
+    # https://github.com/zwave-js/zwave-js/blob/b3c5c21c8624b6e233115301c1c4e520ce5d7a0e/packages/cc/src/lib/_Types.ts#L1051-L1055
     UNSPECIFIED = 0
     CONSUMED = 1
     PRODUCED = 2

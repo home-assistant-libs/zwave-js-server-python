@@ -18,5 +18,5 @@ AUTO_GEN_PRE = [
     "# ----------------------------------------------------------------------------------- #",
     "",
 ]
-GITHUB_PROJECT = "zwave-js/node-zwave-js"
+GITHUB_PROJECT = "zwave-js/zwave-js"
 BRANCH_NAME = "master"

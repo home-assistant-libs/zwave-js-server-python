@@ -121,7 +121,7 @@ class NodeFirmwareUpdateCapabilities:
 class NodeFirmwareUpdateStatus(IntEnum):
     """Enum with all node firmware update status values.
 
-    https://zwave-js.github.io/node-zwave-js/#/api/node?id=quotfirmware-update-finishedquot
+    https://zwave-js.github.io/zwave-js/#/api/node?id=quotfirmware-update-finishedquot
     """
 
     ERROR_TIMEOUT = -1
