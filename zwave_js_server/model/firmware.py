@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from dataclasses import asdict, dataclass, field
 from enum import IntEnum
-from typing import Literal, Required, TypedDict, cast
+from typing import Literal, NotRequired, TypedDict, cast
 
 from zwave_js_server.const import RFRegion
 from zwave_js_server.util.helpers import convert_bytes_to_base64
@@ -29,12 +29,13 @@ class FirmwareUpdateData:
         return data
 
 
-class FirmwareUpdateDataDataType(TypedDict, total=False):
+class FirmwareUpdateDataDataType(TypedDict):
     """Represent a firmware update data dict type."""
 
-    filename: Required[str]
-    file: Required[str]
-    fileFormat: str
+    # https://github.com/zwave-js/zwave-js-server/blob/92aaa8e84890fc93e822da23ece038383e4c42d3/src/lib/node/incoming_message.ts#L53-L61
+    filename: str
+    file: str
+    fileFormat: NotRequired[str]
 
 
 @dataclass(frozen=True)
@@ -78,9 +79,10 @@ class FirmwareUpdateInfo:
         )
 
 
-class FirmwareUpdateInfoDataType(TypedDict, total=False):
+class FirmwareUpdateInfoDataType(TypedDict):
     """Represent a firmware update info data dict type."""
 
+    # https://github.com/zwave-js/zwave-js/blob/b3c5c21c8624b6e233115301c1c4e520ce5d7a0e/packages/zwave-js/src/lib/controller/_Types.ts#L34-L59
     version: str
     changelog: str
     channel: Literal["stable", "beta"]
@@ -124,14 +126,15 @@ class FirmwareUpdateDeviceID:
         return cast(FirmwareUpdateDeviceIDDataType, data)
 
 
-class FirmwareUpdateDeviceIDDataType(TypedDict, total=False):
+class FirmwareUpdateDeviceIDDataType(TypedDict):
     """Represent a firmware update device ID dict type."""
 
-    manufacturerId: Required[int]
-    productType: Required[int]
-    productId: Required[int]
-    firmwareVersion: Required[str]
-    rfRegion: int
+    # https://github.com/zwave-js/zwave-js/blob/b3c5c21c8624b6e233115301c1c4e520ce5d7a0e/packages/zwave-js/src/lib/controller/_Types.ts#L25-L32
+    manufacturerId: int
+    productType: int
+    productId: int
+    firmwareVersion: str
+    rfRegion: NotRequired[int]
 
 
 @dataclass(frozen=True)

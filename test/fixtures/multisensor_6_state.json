@@ -27,6 +27,8 @@
   "nodeType": 0,
   "roleType": 5,
   "deviceConfig": {
+    "filename": "/usr/src/app/node_modules/@zwave-js/config/config/devices/0x0086/zw100.json",
+    "isEmbedded": true,
     "manufacturerId": 134,
     "manufacturer": "AEON Labs",
     "label": "ZW100",

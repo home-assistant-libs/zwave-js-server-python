@@ -3,25 +3,26 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Literal, TypedDict
+from typing import Literal, NotRequired, TypedDict
 
 from ..const import CommandClass
 
 
-class LogMessageContextDataType(TypedDict, total=False):
+class LogMessageContextDataType(TypedDict):
     """Represent a log message context data dict type."""
 
-    source: Literal["config", "serial", "controller", "driver"]  # required
-    type: Literal["controller", "value", "node"]
-    nodeId: int
-    header: str
-    direction: Literal["inbound", "outbound", "none"]
-    change: Literal["added", "removed", "updated", "notification"]
-    internal: bool
-    endpoint: int
-    commandClass: int
-    property: int | str
-    propertyKey: int | str
+    # https://github.com/zwave-js/zwave-js/blob/b3c5c21c8624b6e233115301c1c4e520ce5d7a0e/packages/core/src/log/shared.ts#L55-L60
+    source: Literal["config", "serial", "controller", "driver"]
+    type: NotRequired[Literal["controller", "value", "node"]]
+    nodeId: NotRequired[int]
+    header: NotRequired[str]
+    direction: NotRequired[Literal["inbound", "outbound", "none"]]
+    change: NotRequired[Literal["added", "removed", "updated", "notification"]]
+    internal: NotRequired[bool]
+    endpoint: NotRequired[int]
+    commandClass: NotRequired[int]
+    property: NotRequired[int | str]
+    propertyKey: NotRequired[int | str]
 
 
 @dataclass(frozen=True)
@@ -59,22 +60,23 @@ class LogMessageContext:
         object.__setattr__(self, "property_key", self.data.get("propertyKey"))
 
 
-class LogMessageDataType(TypedDict, total=False):
+class LogMessageDataType(TypedDict):
     """Represent a log message data dict type."""
 
-    source: Literal["driver"]  # required
-    event: Literal["logging"]  # required
-    message: str | list[str]  # required
-    formattedMessage: str | list[str]  # required
-    direction: str  # required
-    level: str  # required
-    context: LogMessageContextDataType  # required
-    primaryTags: str
-    secondaryTags: str
-    secondaryTagPadding: int
-    multiline: bool
-    timestamp: str
-    label: str
+    # https://github.com/zwave-js/zwave-js/blob/b3c5c21c8624b6e233115301c1c4e520ce5d7a0e/packages/core/src/log/shared.ts#L38-L53
+    source: Literal["driver"]
+    event: Literal["logging"]
+    message: str | list[str]
+    formattedMessage: str | list[str]
+    direction: str
+    level: str
+    context: LogMessageContextDataType
+    primaryTags: NotRequired[str]
+    secondaryTags: NotRequired[str]
+    secondaryTagPadding: NotRequired[int]
+    multiline: NotRequired[bool]
+    timestamp: NotRequired[str]
+    label: NotRequired[str]
 
 
 def _process_message(message: str | list[str]) -> list[str]:

@@ -3,19 +3,24 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import TypedDict, cast
+from typing import NotRequired, TypedDict, cast
 
 from ..const import LogLevel
 
 
-class LogConfigDataType(TypedDict, total=False):
-    """Represent a log config data dict type."""
+class LogConfigDataType(TypedDict):
+    """Represent a log config data dict type.
 
-    enabled: bool
-    level: str
-    logToFile: bool
-    filename: str
-    forceConsole: bool
+    This covers both the log config the server sends, which has every key, and
+    the partial config sent with `update_log_config`, which can have any subset.
+    """
+
+    # https://github.com/zwave-js/zwave-js/blob/b3c5c21c8624b6e233115301c1c4e520ce5d7a0e/packages/core/src/log/shared.ts#L132-L143
+    enabled: NotRequired[bool]
+    level: NotRequired[str]
+    logToFile: NotRequired[bool]
+    filename: NotRequired[str]
+    forceConsole: NotRequired[bool]
 
 
 @dataclass(frozen=True)
