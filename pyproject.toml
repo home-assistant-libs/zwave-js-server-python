@@ -92,6 +92,9 @@ disable="too-many-positional-arguments"
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
+markers = [
+    "allow_invalid_event_data: allow event data that fails event model validation",
+]
 
 [tool.ruff]
 exclude = [

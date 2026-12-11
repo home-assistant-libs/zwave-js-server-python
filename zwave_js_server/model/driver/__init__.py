@@ -13,7 +13,7 @@ from zwave_js_server.model.firmware import (
 )
 
 from ...const import CommandClass
-from ...event import BaseEventModel, Event, EventBase
+from ...event import BaseEventModel, Event, EventBase, validate_event_data
 from ..config_manager import ConfigManager
 from ..controller import Controller
 from ..log_config import LogConfig, LogConfigDataType
@@ -250,7 +250,7 @@ class Driver(EventBase):
             _LOGGER.info("Unhandled driver event: %s", event_type)
             return
 
-        DRIVER_EVENT_MODEL_MAP[event_type].from_dict(event.data)
+        validate_event_data(DRIVER_EVENT_MODEL_MAP[event_type], event, _LOGGER)
         self._handle_event_protocol(event)
 
         self.emit(event_type, event.data)

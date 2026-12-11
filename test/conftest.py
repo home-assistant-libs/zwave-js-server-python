@@ -25,6 +25,28 @@ from .common import MockCommandProtocol
 TEST_URL = "ws://test.org:3000"
 
 
+@pytest.fixture(autouse=True)
+def fail_on_invalid_event_data(
+    request: pytest.FixtureRequest, caplog: pytest.LogCaptureFixture
+) -> Generator[None]:
+    """Fail tests whose event data doesn't match the event models.
+
+    Production only logs these mismatches, so without this check unrealistic test
+    payloads would pass silently.
+    """
+    yield
+    if request.node.get_closest_marker("allow_invalid_event_data"):
+        return
+    invalid = [
+        record.getMessage()
+        for record in caplog.get_records("call")
+        if record.getMessage().startswith("Received ")
+        and " event data that " in record.getMessage()
+    ]
+    if invalid:
+        pytest.fail("\n".join(invalid))
+
+
 @pytest.fixture(name="controller_state", scope="session")
 def controller_state_fixture() -> dict[str, Any]:
     """Load the controller state fixture data."""

@@ -21,7 +21,7 @@ from ...const import (
     RemoveNodeReason,
     ZwaveFeature,
 )
-from ...event import Event, EventBase
+from ...event import Event, EventBase, validate_event_data
 from ...util.helpers import convert_base64_to_bytes, convert_bytes_to_base64
 from ..association import AssociationAddress, AssociationGroup
 from ..node import Node
@@ -1034,7 +1034,7 @@ class Controller(EventBase):
             _LOGGER.info("Unhandled controller event: %s", event_type)
             return
 
-        CONTROLLER_EVENT_MODEL_MAP[event_type].from_dict(event.data)
+        validate_event_data(CONTROLLER_EVENT_MODEL_MAP[event_type], event, _LOGGER)
 
         # The driver removes a node whose SmartStart inclusion failed without
         # ever emitting "node added", so this client never knew about it.

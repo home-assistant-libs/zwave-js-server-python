@@ -7,7 +7,7 @@ from dataclasses import dataclass, field
 import logging
 from typing import Literal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ValidationError
 
 LOGGER = logging.getLogger(__package__)
 
@@ -24,6 +24,32 @@ class BaseEventModel(BaseModel):
         return cls(
             source=data["source"],
             event=data["event"],
+        )
+
+
+def validate_event_data(
+    model: type[BaseEventModel], event: Event, logger: logging.Logger
+) -> None:
+    """Validate event data against its model without interrupting processing.
+
+    Validation is a schema check only; callers keep using the raw event data, so
+    a mismatch is reported instead of being raised. Raising here would propagate
+    out of the client's listen loop and drop the connection.
+    """
+    try:
+        model.from_dict(event.data)
+    except ValidationError as err:
+        # Leave out the input values: for node events they can be a full node dump
+        logger.warning(
+            "Received %s event data that does not match the expected schema: %s",
+            event.type,
+            err.errors(include_url=False, include_input=False),
+        )
+    except KeyError as err:
+        logger.warning(
+            "Received %s event data that is missing required key %s",
+            event.type,
+            err,
         )
 
 

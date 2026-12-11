@@ -3374,3 +3374,31 @@ async def test_endpoint_groups(
     node.receive_event(event)
     assert node.endpoint_groups == {}
     assert node.endpoints[1].endpoint_group is None
+
+
+@pytest.mark.allow_invalid_event_data
+def test_invalid_event_data_does_not_raise(
+    multisensor_6: node_pkg.Node, caplog: pytest.LogCaptureFixture
+) -> None:
+    """Test that event data failing validation is logged and still processed."""
+    node = multisensor_6
+    events: list[dict] = []
+    node.on("interview stage completed", events.append)
+    # The event model requires stageName to be a string, so an int fails validation
+    invalid_stage_name = 123
+    event = Event(
+        "interview stage completed",
+        {
+            "source": "node",
+            "event": "interview stage completed",
+            "nodeId": node.node_id,
+            "stageName": invalid_stage_name,
+        },
+    )
+    node.receive_event(event)
+    assert len(events) == 1
+    assert (
+        "Received interview stage completed event data that does not match the "
+        "expected schema" in caplog.text
+    )
+    assert "'loc': ('stageName',)" in caplog.text

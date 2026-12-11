@@ -540,6 +540,40 @@ async def test_unknown_event(driver, caplog):
     assert caplog.records[0].levelno == logging.INFO
 
 
+@pytest.mark.allow_invalid_event_data
+@pytest.mark.parametrize(
+    ("extra_data", "log_message"),
+    [
+        pytest.param(
+            # error must be a string
+            {"error": 123},
+            "does not match the expected schema",
+            id="invalid_error",
+        ),
+        pytest.param(
+            # error is a required key
+            {},
+            "missing required key 'error'",
+            id="missing_error",
+        ),
+    ],
+)
+async def test_invalid_event_data_does_not_raise(
+    driver: Driver,
+    caplog: pytest.LogCaptureFixture,
+    extra_data: dict[str, Any],
+    log_message: str,
+) -> None:
+    """Test that event data failing validation is logged and still processed."""
+    events: list[dict] = []
+    driver.on("error", events.append)
+    event = Event("error", {"source": "driver", "event": "error", **extra_data})
+    driver.receive_event(event)
+    assert len(events) == 1
+    assert "Received error event data" in caplog.text
+    assert log_message in caplog.text
+
+
 async def test_all_nodes_ready_event(driver: Driver) -> None:
     """`all nodes ready` event marks the driver as having all nodes ready."""
     assert driver.all_nodes_ready is None  # not set yet
