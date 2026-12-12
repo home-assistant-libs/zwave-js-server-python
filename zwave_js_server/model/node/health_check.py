@@ -3,23 +3,23 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import TypedDict
+from typing import NotRequired, TypedDict
 
 from ...const import PowerLevel
 
 
-class LifelineHealthCheckResultDataType(TypedDict, total=False):
+class LifelineHealthCheckResultDataType(TypedDict):
     """Represent a lifeline health check result data dict type."""
 
     # https://github.com/zwave-js/zwave-js/blob/b3c5c21c8624b6e233115301c1c4e520ce5d7a0e/packages/zwave-js/src/lib/node/_Types.ts#L353-L400
-    latency: int  # required
-    numNeighbors: int  # required
-    failedPingsNode: int  # required
-    rating: int  # required
-    routeChanges: int
-    minPowerlevel: int
-    failedPingsController: int
-    snrMargin: int
+    latency: int
+    failedPingsNode: int
+    rating: int
+    numNeighbors: NotRequired[int]
+    routeChanges: NotRequired[int]
+    minPowerlevel: NotRequired[int]
+    failedPingsController: NotRequired[int]
+    snrMargin: NotRequired[int]
 
 
 class LifelineHealthCheckSummaryDataType(TypedDict):
@@ -36,7 +36,7 @@ class LifelineHealthCheckResult:
 
     data: LifelineHealthCheckResultDataType = field(repr=False)
     latency: int = field(init=False)
-    num_neighbors: int = field(init=False)
+    num_neighbors: int | None = field(init=False)
     failed_pings_node: int = field(init=False)
     rating: int = field(init=False)
     route_changes: int | None = field(init=False)
@@ -47,7 +47,7 @@ class LifelineHealthCheckResult:
     def __post_init__(self) -> None:
         """Post initialize."""
         object.__setattr__(self, "latency", self.data["latency"])
-        object.__setattr__(self, "num_neighbors", self.data["numNeighbors"])
+        object.__setattr__(self, "num_neighbors", self.data.get("numNeighbors"))
         object.__setattr__(self, "failed_pings_node", self.data["failedPingsNode"])
         object.__setattr__(self, "rating", self.data["rating"])
         object.__setattr__(self, "route_changes", self.data.get("routeChanges"))
@@ -77,16 +77,16 @@ class LifelineHealthCheckSummary:
         )
 
 
-class RouteHealthCheckResultDataType(TypedDict, total=False):
+class RouteHealthCheckResultDataType(TypedDict):
     """Represent a route health check result data dict type."""
 
     # https://github.com/zwave-js/zwave-js/blob/b3c5c21c8624b6e233115301c1c4e520ce5d7a0e/packages/zwave-js/src/lib/node/_Types.ts#L434-L464
-    numNeighbors: int  # required
-    rating: int  # required
-    failedPingsToTarget: int
-    failedPingsToSource: int
-    minPowerlevelSource: int
-    minPowerlevelTarget: int
+    numNeighbors: int
+    rating: int
+    failedPingsToTarget: NotRequired[int]
+    failedPingsToSource: NotRequired[int]
+    minPowerlevelSource: NotRequired[int]
+    minPowerlevelTarget: NotRequired[int]
 
 
 class RouteHealthCheckSummaryDataType(TypedDict):

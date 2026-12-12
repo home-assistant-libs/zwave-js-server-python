@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from enum import IntEnum
-from typing import TYPE_CHECKING, Required, TypedDict, cast
+from typing import TYPE_CHECKING, NotRequired, TypedDict, cast
 
 from zwave_js_server.model.firmware import (
     FirmwareUpdateData,
@@ -48,22 +48,22 @@ class NodeFirmwareUpdateData(FirmwareUpdateData):
         return node_data
 
 
-class NodeFirmwareUpdateCapabilitiesDataType(TypedDict, total=False):
+class NodeFirmwareUpdateCapabilitiesDataType(TypedDict):
     """Represent a firmware update capabilities dict type."""
 
-    firmwareUpgradable: Required[bool]
-    firmwareTargets: list[int]
-    continuesToFunction: bool | str
-    supportsActivation: bool | str
+    firmwareUpgradable: bool
+    firmwareTargets: NotRequired[list[int]]
+    continuesToFunction: NotRequired[bool | str]
+    supportsActivation: NotRequired[bool | str]
 
 
-class NodeFirmwareUpdateCapabilitiesDict(TypedDict, total=False):
+class NodeFirmwareUpdateCapabilitiesDict(TypedDict):
     """Represent a dict from FirmwareUpdateCapabilities."""
 
-    firmware_upgradable: Required[bool]
-    firmware_targets: list[int]
-    continues_to_function: bool | None
-    supports_activation: bool | None
+    firmware_upgradable: bool
+    firmware_targets: NotRequired[list[int]]
+    continues_to_function: NotRequired[bool | None]
+    supports_activation: NotRequired[bool | None]
 
 
 @dataclass(frozen=True)
@@ -171,11 +171,11 @@ class NodeFirmwareUpdateProgress(FirmwareUpdateProgress):
         object.__setattr__(self, "total_files", self.data["totalFiles"])
 
 
-class NodeFirmwareUpdateResultDataType(FirmwareUpdateResultDataType, total=False):
+class NodeFirmwareUpdateResultDataType(FirmwareUpdateResultDataType):
     """Represent a node firmware update result dict type."""
 
-    waitTime: int
-    reInterview: Required[bool]
+    reInterview: bool
+    waitTime: NotRequired[int]
 
 
 @dataclass(frozen=True)

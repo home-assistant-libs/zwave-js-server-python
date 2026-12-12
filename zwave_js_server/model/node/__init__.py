@@ -57,7 +57,7 @@ from ..value import (
     ValueNotification,
     _get_value_id_str_from_dict,
 )
-from .data_model import NodeDataType
+from .data_model import NodeBaseDataType, NodeDataType
 from .endpoint_group import EndpointGroup
 from .event_model import NODE_EVENT_MODEL_MAP
 from .firmware import (
@@ -112,11 +112,12 @@ def _get_value_id_dict_from_value_data(value_data: ValueDataType) -> dict[str, A
 class Node(EventBase):
     """Represent a Z-Wave JS node."""
 
+    data: NodeBaseDataType
+
     def __init__(self, client: Client, data: NodeDataType) -> None:
         """Initialize the node."""
         super().__init__()
         self.client = client
-        self.data: NodeDataType = {}
         self._device_config = DeviceConfig({})
         self._statistics = NodeStatistics(
             client, data.get("statistics", DEFAULT_NODE_STATISTICS)
@@ -420,11 +421,9 @@ class Node(EventBase):
         return self.data.get("defaultTransitionDuration")
 
     @property
-    def protocol(self) -> Protocols | None:
+    def protocol(self) -> Protocols:
         """Return the protocol used to communicate with this node."""
-        if "protocol" in self.data:
-            return Protocols(self.data["protocol"])
-        return None
+        return Protocols(self.data["protocol"])
 
     @property
     def endpoint_groups(self) -> dict[int, EndpointGroup]:
@@ -495,7 +494,18 @@ class Node(EventBase):
 
     def update(self, data: NodeDataType) -> None:
         """Update the internal state data."""
-        self.data = copy.deepcopy(data)
+        node_data = copy.deepcopy(data)
+        values_data = node_data["values"]
+        endpoints_data = node_data["endpoints"]
+        # Values and endpoints are kept as objects on the node, not in its data
+        self.data = cast(
+            NodeBaseDataType,
+            {
+                key: value
+                for key, value in node_data.items()
+                if key not in ("values", "endpoints")
+            },
+        )
         self._device_config = DeviceConfig(self.data.get("deviceConfig", {}))
         if (device_class := self.data.get("deviceClass")) is None:
             self._device_class = None
@@ -516,8 +526,8 @@ class Node(EventBase):
             for group in self.data.get("endpointGroups", [])
         }
 
-        self._update_values(self.data.pop("values"))
-        self._update_endpoints(self.data.pop("endpoints"))
+        self._update_values(values_data)
+        self._update_endpoints(endpoints_data)
 
     def get_command_class_values(
         self, command_class: CommandClass, endpoint: int | None = None

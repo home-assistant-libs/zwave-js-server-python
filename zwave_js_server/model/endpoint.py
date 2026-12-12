@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import asyncio
 from functools import cached_property
-from typing import TYPE_CHECKING, Any, Literal, TypedDict, cast
+from typing import TYPE_CHECKING, Any, Literal, NotRequired, TypedDict, cast
 
 from ..const import NodeStatus
 from ..event import EventBase
@@ -32,16 +32,16 @@ if TYPE_CHECKING:
     from .node.endpoint_group import EndpointGroup
 
 
-class EndpointDataType(TypedDict, total=False):
+class EndpointDataType(TypedDict):
     """Represent an endpoint data dict type."""
 
-    nodeId: int  # required
-    index: int  # required
+    nodeId: int
+    index: int
     deviceClass: DeviceClassDataType | None
-    installerIcon: int
-    userIcon: int
-    endpointLabel: str
-    commandClasses: list[CommandClassInfoDataType]  # required
+    commandClasses: list[CommandClassInfoDataType]
+    installerIcon: NotRequired[int]
+    userIcon: NotRequired[int]
+    endpointLabel: NotRequired[str]
 
 
 class Endpoint(EventBase):
