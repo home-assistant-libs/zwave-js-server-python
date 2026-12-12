@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Literal, TypedDict
+from typing import Literal, NotRequired, TypedDict
 
 from .statistics import ControllerStatisticsDataType
 
@@ -63,36 +63,37 @@ class BackgroundRSSI:
     channel_3: int | None = None
 
 
-class ControllerDataType(TypedDict, total=False):
+class ControllerDataType(TypedDict):
     """Represent a controller data dict type."""
 
-    sdkVersion: str
-    type: int
-    homeId: int
-    ownNodeId: int
-    isPrimary: bool
-    isSUC: bool
-    nodeType: int
-    isUsingHomeIdFromOtherNetwork: bool
-    isSISPresent: bool
-    wasRealPrimary: bool
-    firmwareVersion: str
-    manufacturerId: int
-    productType: int
-    productId: int
-    supportedFunctionTypes: list[int]
-    sucNodeId: int
-    supportsTimers: bool
+    # https://github.com/zwave-js/zwave-js-server/blob/92aaa8e84890fc93e822da23ece038383e4c42d3/src/lib/state.ts#L80-L159
     isRebuildingRoutes: bool
     statistics: ControllerStatisticsDataType
     inclusionState: int
-    rfRegion: int
     status: int
-    rebuildRoutesProgress: dict[str, str]
-    supportsLongRange: bool
+    sdkVersion: NotRequired[str]
+    type: NotRequired[int]
+    homeId: NotRequired[int]
+    ownNodeId: NotRequired[int]
+    isPrimary: NotRequired[bool]
+    isSUC: NotRequired[bool]
+    nodeType: NotRequired[int]
+    isUsingHomeIdFromOtherNetwork: NotRequired[bool]
+    isSISPresent: NotRequired[bool]
+    wasRealPrimary: NotRequired[bool]
+    firmwareVersion: NotRequired[str]
+    manufacturerId: NotRequired[int]
+    productType: NotRequired[int]
+    productId: NotRequired[int]
+    supportedFunctionTypes: NotRequired[list[int]]
+    sucNodeId: NotRequired[int]
+    supportsTimers: NotRequired[bool]
+    rfRegion: NotRequired[int]
+    rebuildRoutesProgress: NotRequired[dict[str, str]]
+    supportsLongRange: NotRequired[bool]
     # Schema 47+ properties
-    isSIS: bool
-    maxPayloadSize: int
-    maxPayloadSizeLR: int
-    zwaveApiVersion: ZWaveApiVersionDataType
-    zwaveChipType: str | UnknownZWaveChipTypeDataType
+    isSIS: NotRequired[bool]
+    maxPayloadSize: NotRequired[int]
+    maxPayloadSizeLR: NotRequired[int]
+    zwaveApiVersion: NotRequired[ZWaveApiVersionDataType]
+    zwaveChipType: NotRequired[str | UnknownZWaveChipTypeDataType]
