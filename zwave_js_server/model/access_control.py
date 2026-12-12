@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING, Any, Self, TypedDict, cast
+from typing import TYPE_CHECKING, Any, NotRequired, Self, TypedDict, cast
 
 from ..const.command_class.access_control import (
     AssignCredentialResult,
@@ -43,16 +43,18 @@ def deserialize_credential_data(
     return buffer_object_to_bytes(data)
 
 
-class UserCredentialCapabilityDataType(TypedDict, total=False):
+class UserCredentialCapabilityDataType(TypedDict):
     """Represent a credential capability payload."""
 
+    # https://github.com/zwave-js/zwave-js/blob/b3c5c21c8624b6e233115301c1c4e520ce5d7a0e/packages/cc/src/lib/_Types.ts#L1763-L1779
     numberOfCredentialSlots: int
     minCredentialLength: int
     maxCredentialLength: int
     maxCredentialHashLength: int
     supportsCredentialLearn: bool
-    credentialLearnRecommendedTimeout: int
-    credentialLearnNumberOfSteps: int
+    # Only included when supportsCredentialLearn is true
+    credentialLearnRecommendedTimeout: NotRequired[int]
+    credentialLearnNumberOfSteps: NotRequired[int]
 
 
 @dataclass
@@ -100,14 +102,15 @@ class UserCredentialCapability:
         return data
 
 
-class UserCapabilitiesDataType(TypedDict, total=False):
+class UserCapabilitiesDataType(TypedDict):
     """Represent user capabilities payload."""
 
+    # https://github.com/zwave-js/zwave-js/blob/b3c5c21c8624b6e233115301c1c4e520ce5d7a0e/packages/zwave-js/src/lib/node/feature-apis/AccessControl.ts#L37-L43
     maxUsers: int
     supportedUserTypes: list[UserCredentialUserType]
-    maxUserNameLength: int
     supportedCredentialRules: list[UserCredentialRule]
     supportsUsersWithoutCredentials: bool
+    maxUserNameLength: NotRequired[int]
 
 
 @dataclass
@@ -154,9 +157,10 @@ class UserCapabilities:
         return data
 
 
-class CredentialCapabilitiesDataType(TypedDict, total=False):
+class CredentialCapabilitiesDataType(TypedDict):
     """Represent credential capabilities payload."""
 
+    # https://github.com/zwave-js/zwave-js/blob/b3c5c21c8624b6e233115301c1c4e520ce5d7a0e/packages/zwave-js/src/lib/node/feature-apis/AccessControl.ts#L45-L57
     supportedCredentialTypes: dict[str, UserCredentialCapabilityDataType]
     supportsAdminCode: bool
     supportsAdminCodeDeactivation: bool
@@ -209,15 +213,16 @@ class CredentialCapabilities:
         }
 
 
-class UserDataDataType(TypedDict, total=False):
+class UserDataDataType(TypedDict):
     """Represent access-control user payload."""
 
+    # https://github.com/zwave-js/zwave-js/blob/b3c5c21c8624b6e233115301c1c4e520ce5d7a0e/packages/zwave-js/src/lib/node/feature-apis/AccessControl.ts#L59-L66
     userId: int
     active: bool
     userType: UserCredentialUserType
-    userName: str
-    credentialRule: UserCredentialRule
-    expiringTimeoutMinutes: int
+    userName: NotRequired[str]
+    credentialRule: NotRequired[UserCredentialRule]
+    expiringTimeoutMinutes: NotRequired[int]
 
 
 @dataclass
@@ -263,14 +268,15 @@ class UserData:
         return data
 
 
-class SetUserOptionsDataType(TypedDict, total=False):
+class SetUserOptionsDataType(TypedDict):
     """Represent serialized set-user options."""
 
-    active: bool
-    userType: UserCredentialUserType
-    userName: str
-    credentialRule: UserCredentialRule
-    expiringTimeoutMinutes: int
+    # https://github.com/zwave-js/zwave-js/blob/b3c5c21c8624b6e233115301c1c4e520ce5d7a0e/packages/zwave-js/src/lib/node/feature-apis/AccessControl.ts#L75-L81
+    active: NotRequired[bool]
+    userType: NotRequired[UserCredentialUserType]
+    userName: NotRequired[str]
+    credentialRule: NotRequired[UserCredentialRule]
+    expiringTimeoutMinutes: NotRequired[int]
 
 
 @dataclass
@@ -324,13 +330,14 @@ class AddUserCredential:
         }
 
 
-class CredentialDataDataType(TypedDict, total=False):
+class CredentialDataDataType(TypedDict):
     """Represent access-control credential payload."""
 
+    # https://github.com/zwave-js/zwave-js/blob/b3c5c21c8624b6e233115301c1c4e520ce5d7a0e/packages/zwave-js/src/lib/node/feature-apis/AccessControl.ts#L68-L73
     userId: int
     type: UserCredentialType
     slot: int
-    data: str | BufferObjectDataType
+    data: NotRequired[str | BufferObjectDataType]
 
 
 @dataclass
@@ -364,11 +371,12 @@ class CredentialData:
         return data
 
 
-class AddUserResultDataType(TypedDict, total=False):
+class AddUserResultDataType(TypedDict):
     """Represent the result of an add-user command."""
 
+    # https://github.com/zwave-js/zwave-js/blob/b3c5c21c8624b6e233115301c1c4e520ce5d7a0e/packages/zwave-js/src/lib/node/feature-apis/AccessControl.ts#L99-L108
     user: SetUserResult
-    credential: SetCredentialResult
+    credential: NotRequired[SetCredentialResult]
 
 
 @dataclass
@@ -423,13 +431,14 @@ class UserDeletedArgs:
         return {"userId": self.user_id}
 
 
-class CredentialChangedArgsDataType(TypedDict, total=False):
+class CredentialChangedArgsDataType(TypedDict):
     """Represent access-control credential changed event args."""
 
+    # https://github.com/zwave-js/zwave-js/blob/b3c5c21c8624b6e233115301c1c4e520ce5d7a0e/packages/zwave-js/src/lib/node/_Types.ts#L252-L257
     userId: int
     credentialType: UserCredentialType
     credentialSlot: int
-    data: str | BufferObjectDataType
+    data: NotRequired[str | BufferObjectDataType]
 
 
 @dataclass

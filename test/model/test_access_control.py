@@ -754,6 +754,29 @@ def test_access_control_credential_added_event(lock_schlage_be469: Node) -> None
     assert parsed.data == b"1234"
 
 
+def test_access_control_credential_added_event_without_data(
+    lock_schlage_be469: Node,
+) -> None:
+    """Test `credential added` event without a credential payload."""
+    # data is optional in the event args, for example when the lock doesn't
+    # report credential contents
+    event_data = _dispatch_access_control_event(
+        lock_schlage_be469,
+        "credential added",
+        {
+            "userId": 3,
+            "credentialType": UserCredentialType.PIN_CODE,
+            "credentialSlot": 0,
+        },
+    )
+    parsed = event_data["args"]
+    assert isinstance(parsed, CredentialChangedArgs)
+    assert parsed.user_id == 3
+    assert parsed.credential_type is UserCredentialType.PIN_CODE
+    assert parsed.credential_slot == 0
+    assert parsed.data is None
+
+
 def test_access_control_credential_modified_event(lock_schlage_be469: Node) -> None:
     """Test `credential modified` event normalization with str payload."""
     event_data = _dispatch_access_control_event(

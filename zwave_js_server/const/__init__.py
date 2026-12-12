@@ -5,7 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from enum import IntEnum, StrEnum
 import logging
-from typing import Self, TypedDict, cast
+from typing import NotRequired, Self, TypedDict, cast
 
 LOGGER = logging.getLogger(__package__)
 
@@ -487,18 +487,21 @@ class Weekday(IntEnum):
     SUNDAY = 7
 
 
-class DateAndTimeDataType(TypedDict, total=False):
+class DateAndTimeDataType(TypedDict):
     """Represent a date and time data type."""
 
-    hour: int
-    minute: int
-    weekday: int
-    second: int
-    year: int
-    month: int
-    day: int
-    dstOffset: int
-    standardOffset: int
+    # https://github.com/zwave-js/zwave-js/blob/b3c5c21c8624b6e233115301c1c4e520ce5d7a0e/packages/zwave-js/src/lib/node/_Types.ts#L557-L573
+    # Every key is optional, but hour/minute, year/month/day and
+    # dstOffset/standardOffset are each sent together or not at all
+    hour: NotRequired[int]
+    minute: NotRequired[int]
+    weekday: NotRequired[int]
+    second: NotRequired[int]
+    year: NotRequired[int]
+    month: NotRequired[int]
+    day: NotRequired[int]
+    dstOffset: NotRequired[int]
+    standardOffset: NotRequired[int]
 
 
 @dataclass(frozen=True)

@@ -270,6 +270,47 @@ async def test_statistics(driver, uuid4, mock_command):
     }
 
 
+def test_logging_event_without_optional_fields(driver: Driver) -> None:
+    """Test a logging event that only contains the fields that are always present."""
+    # primaryTags, secondaryTags, secondaryTagPadding, multiline, timestamp and
+    # label are optional, and so is every context key except source
+    event = Event(
+        type="logging",
+        data={
+            "source": "driver",
+            "event": "logging",
+            "formattedMessage": "2021-04-18T18:03:34.051Z DRIVER   test",
+            "level": "info",
+            "message": "test",
+            "direction": "  ",
+            "context": {"source": "driver"},
+        },
+    )
+    driver.receive_event(event)
+    log_message = event.data["log_message"]
+    assert log_message.message == ["test"]
+    assert log_message.level == "info"
+    assert log_message.primary_tags is None
+    assert log_message.secondary_tags is None
+    assert log_message.secondary_tag_padding is None
+    assert log_message.multiline is None
+    assert log_message.timestamp is None
+    assert log_message.label is None
+
+    context = log_message.context
+    assert context.source == "driver"
+    assert context.type is None
+    assert context.node_id is None
+    assert context.header is None
+    assert context.direction is None
+    assert context.change is None
+    assert context.internal is None
+    assert context.endpoint is None
+    assert context.command_class is None
+    assert context.property_ is None
+    assert context.property_key is None
+
+
 async def test_log_config_updated(driver):
     """Test the log_config_updated event."""
     # Modify current log config in an update and assert that it changed
