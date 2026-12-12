@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import TypedDict, cast
+from typing import NotRequired, TypedDict, cast
 
 from ..const import CommandClass
 from ..const.command_class.lock import (
@@ -45,13 +45,13 @@ def get_code_slot_value(node: Node, code_slot: int, property_name: str) -> Value
     return value
 
 
-class CodeSlot(TypedDict, total=False):
+class CodeSlot(TypedDict):
     """Represent a code slot."""
 
-    code_slot: int  # required
-    name: str  # required
-    in_use: bool | None  # required
-    usercode: str | None
+    code_slot: int
+    name: str
+    in_use: bool | None
+    usercode: NotRequired[str | None]
 
 
 def _get_code_slots(node: Node, include_usercode: bool = False) -> list[CodeSlot]:
