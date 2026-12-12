@@ -7,11 +7,18 @@ from typing import Literal, TypedDict
 
 from ..const import CommandClass
 
+# The name of the zwave-js logger that produced the message. Each logger fills
+# in the generic `source` of `LogContext<T>` with its own name:
+# https://github.com/zwave-js/zwave-js/blob/b3c5c21c8624b6e233115301c1c4e520ce5d7a0e/packages/core/src/log/shared.ts#L55-L60
+LogContextSource = Literal[
+    "config", "serial", "controller", "driver", "protocol", "rcp", "zniffer"
+]
+
 
 class LogMessageContextDataType(TypedDict, total=False):
     """Represent a log message context data dict type."""
 
-    source: Literal["config", "serial", "controller", "driver"]  # required
+    source: LogContextSource  # required
     type: Literal["controller", "value", "node"]
     nodeId: int
     header: str
@@ -29,7 +36,7 @@ class LogMessageContext:
     """Represent log message context information."""
 
     data: LogMessageContextDataType = field(repr=False)
-    source: Literal["config", "serial", "controller", "driver"] = field(init=False)
+    source: LogContextSource = field(init=False)
     type: Literal["controller", "value", "node"] | None = field(init=False)
     node_id: int | None = field(init=False)
     header: str | None = field(init=False)
