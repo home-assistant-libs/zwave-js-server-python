@@ -222,6 +222,31 @@ async def test_listening_logs(client, driver, uuid4, mock_command):
     assert context.command_class is None
 
 
+@pytest.mark.parametrize(
+    "source",
+    ["config", "serial", "controller", "driver", "protocol", "rcp", "zniffer"],
+)
+def test_logging_event_context_source(
+    driver: Driver, source: log_message_pkg.LogContextSource
+) -> None:
+    """Test a logging event from each zwave-js logger."""
+    event = Event(
+        type="logging",
+        data={
+            "source": "driver",
+            "event": "logging",
+            "formattedMessage": "test",
+            "level": "debug",
+            "message": "test",
+            "direction": "  ",
+            # The logger that produced the message
+            "context": {"source": source},
+        },
+    )
+    driver.receive_event(event)
+    assert event.data["log_message"].context.source == source
+
+
 async def test_statistics(driver, uuid4, mock_command):
     """Test statistics commands."""
     # Test that enable_statistics command is sent
