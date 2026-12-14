@@ -2343,7 +2343,19 @@ async def test_node_found_without_device_class(controller):
     assert event.data["node"] == found_node
 
 
-async def test_node_added(controller, multisensor_6_state):
+@pytest.mark.parametrize(
+    "result",
+    [
+        # Both keys are optional, so an empty result is valid
+        pytest.param({}, id="empty"),
+        pytest.param({"lowSecurity": False}, id="secure"),
+        # lowSecurityReason is only sent when lowSecurity is true
+        pytest.param({"lowSecurity": True, "lowSecurityReason": 5}, id="low_security"),
+    ],
+)
+async def test_node_added(
+    controller: Controller, multisensor_6_state: dict[str, Any], result: dict[str, Any]
+) -> None:
     """Test node added event."""
     event = Event(
         "node added",
@@ -2351,11 +2363,70 @@ async def test_node_added(controller, multisensor_6_state):
             "source": "controller",
             "event": "node added",
             "node": multisensor_6_state,
-            "result": {},
+            "result": result,
         },
     )
     controller.receive_event(event)
     assert event.data["node"].node_id == 52
+    assert event.data["result"] == result
+
+
+def test_controller_without_optional_fields(client: Client) -> None:
+    """Test a controller whose data only contains the fields that are always present."""
+    # Every key here is required in ControllerDataType; all other controller keys
+    # are optional and left out
+    state = {
+        "controller": {
+            "isRebuildingRoutes": False,
+            "statistics": {
+                "messagesTX": 0,
+                "messagesRX": 0,
+                "messagesDroppedTX": 0,
+                "messagesDroppedRX": 0,
+                "NAK": 0,
+                "CAN": 0,
+                "timeoutACK": 0,
+                "timeoutResponse": 0,
+                "timeoutCallback": 0,
+            },
+            "inclusionState": 0,
+            "status": 0,
+        },
+        "nodes": [],
+    }
+    controller = Controller(client=client, state=state)
+
+    assert controller.is_rebuilding_routes is False
+    assert controller.statistics.messages_tx == 0
+    assert controller.statistics.background_rssi is None
+    assert controller.inclusion_state is InclusionState.IDLE
+    assert controller.status is ControllerStatus.READY
+    assert controller.supported_function_types == []
+    assert controller.rebuild_routes_progress is None
+    assert controller.sdk_version is None
+    assert controller.controller_type is None
+    assert controller.home_id is None
+    assert controller.own_node_id is None
+    assert controller.own_node is None
+    assert controller.is_primary is None
+    assert controller.is_using_home_id_from_other_network is None
+    assert controller.is_SIS_present is None
+    assert controller.was_real_primary is None
+    assert controller.is_suc is None
+    assert controller.node_type is None
+    assert controller.firmware_version is None
+    assert controller.manufacturer_id is None
+    assert controller.product_type is None
+    assert controller.product_id is None
+    assert controller.suc_node_id is None
+    assert controller.supports_timers is None
+    assert controller.rf_region is None
+    assert controller.supports_long_range is None
+    assert controller.is_sis is None
+    assert controller.max_payload_size is None
+    assert controller.max_payload_size_lr is None
+    assert controller.zwave_api_version is None
+    assert controller.zwave_chip_type is None
 
 
 async def test_node_removed(client, multisensor_6, multisensor_6_state):
