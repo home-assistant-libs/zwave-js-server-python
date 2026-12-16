@@ -79,50 +79,57 @@ class AllowedRangeValue:
 AllowedValue = AllowedSingleValue | AllowedRangeValue
 
 
-class MetaDataType(TypedDict, total=False):
+class MetaDataType(TypedDict):
     """Represent a metadata data dict type."""
 
-    type: str  # required
-    readable: bool  # required
-    writeable: bool  # required
-    description: str
-    label: str
-    min: int | float | None
-    max: int | float | None
-    unit: str | None
-    states: dict[str, str]
-    ccSpecific: dict[str, Any]
-    valueChangeOptions: list[str]
-    allowManualEntry: bool
-    stateful: bool
-    secret: bool
-    default: int | float
-    allowed: list[AllowedValueDataType]  # schema 46+
+    type: str
+    readable: bool
+    writeable: bool
+    description: NotRequired[str]
+    label: NotRequired[str]
+    min: NotRequired[int | float | None]
+    max: NotRequired[int | float | None]
+    unit: NotRequired[str | None]
+    states: NotRequired[dict[str, str]]
+    ccSpecific: NotRequired[dict[str, Any]]
+    valueChangeOptions: NotRequired[list[str]]
+    allowManualEntry: NotRequired[bool]
+    stateful: NotRequired[bool]
+    secret: NotRequired[bool]
+    default: NotRequired[int | float]
+    allowed: NotRequired[list[AllowedValueDataType]]  # schema 46+
     # Configuration Value specific attributes
-    valueSize: int
-    format: int
-    noBulkSupport: bool  # deprecated
-    isAdvanced: bool
-    requiresReInclusion: bool
-    isFromConfig: bool
-    purpose: str  # schema 46+, configuration metadata only
+    valueSize: NotRequired[int]
+    format: NotRequired[int]
+    noBulkSupport: NotRequired[bool]  # deprecated
+    isAdvanced: NotRequired[bool]
+    requiresReInclusion: NotRequired[bool]
+    isFromConfig: NotRequired[bool]
+    purpose: NotRequired[str]  # schema 46+, configuration metadata only
 
 
-class ValueDataType(TypedDict, total=False):
-    """Represent a value data dict type."""
+class ValueDataType(TypedDict):
+    """Represent a value data dict type.
 
-    commandClass: int  # required
-    commandClassName: str  # required
-    endpoint: int
-    property: int | str  # required
-    propertyName: str  # required
-    propertyKey: int | str
-    propertyKeyName: str
-    value: Any
-    newValue: Any
-    prevValue: Any
-    metadata: MetaDataType  # required
-    ccVersion: int  # required
+    This covers both values in a node dump and the args of value events, since a
+    Value can be created from either. Only the translated value ID keys are
+    common to all of them: ccVersion and metadata are only in node dumps (and
+    metadata in `metadata updated` events), and each value event carries a
+    different subset of value, newValue and prevValue.
+    """
+
+    commandClass: int
+    commandClassName: str
+    property: int | str
+    endpoint: NotRequired[int]
+    propertyName: NotRequired[str]
+    propertyKey: NotRequired[int | str]
+    propertyKeyName: NotRequired[str]
+    value: NotRequired[Any]
+    newValue: NotRequired[Any]
+    prevValue: NotRequired[Any]
+    metadata: NotRequired[MetaDataType]
+    ccVersion: NotRequired[int]
 
 
 def _get_value_id_str_from_dict(node: Node, val: ValueDataType) -> str:
@@ -310,9 +317,11 @@ class Value:
     def __init__(self, node: Node, data: ValueDataType) -> None:
         """Initialize value."""
         self.node = node
-        self.data: ValueDataType = {}
+        self.data: ValueDataType = data.copy()
         self._value: Any = None
-        self._metadata = ValueMetadata({"type": "unknown"})
+        # Placeholder until metadata is received. readable and writeable are left
+        # out on purpose so they read as unknown (None) rather than a real value.
+        self._metadata = ValueMetadata(cast(MetaDataType, {"type": "unknown"}))
         self.update(data)
 
     def __repr__(self) -> str:
@@ -358,9 +367,10 @@ class Value:
         return self.data["commandClass"]
 
     @property
-    def cc_version(self) -> int:
+    def cc_version(self) -> int | None:
         """Return commandClass version."""
-        return self.data["ccVersion"]
+        # Not known for values that were created from a value event
+        return self.data.get("ccVersion")
 
     @property
     def endpoint(self) -> int | None:
@@ -443,12 +453,13 @@ class ConfigurationValueFormat(IntEnum):
     BIT_FIELD = 3
 
 
-class SupervisionResultDataType(TypedDict, total=False):
+class SupervisionResultDataType(TypedDict):
     """Represent a Supervision result data dict type."""
 
     # https://github.com/zwave-js/zwave-js/blob/b3c5c21c8624b6e233115301c1c4e520ce5d7a0e/packages/core/src/definitions/Supervision.ts#L12-L33
     status: int
-    remainingDuration: DurationDataType  # not included unless status is 1 (working)
+    # Only included when status is 1 (working)
+    remainingDuration: NotRequired[DurationDataType]
 
 
 @dataclass(frozen=True)
@@ -514,13 +525,13 @@ class ConfigurationValue(Value):
         return ConfigurationValueType.UNDEFINED
 
 
-class SetValueResultDataType(TypedDict, total=False):
+class SetValueResultDataType(TypedDict):
     """Represent a setValue result data dict type."""
 
     # https://github.com/zwave-js/zwave-js/blob/b3c5c21c8624b6e233115301c1c4e520ce5d7a0e/packages/cc/src/lib/SetValueResult.ts#L27-L59
-    status: int  # required
-    remainingDuration: DurationDataType
-    message: str
+    status: int
+    remainingDuration: NotRequired[DurationDataType]
+    message: NotRequired[str]
 
 
 @dataclass(frozen=True)

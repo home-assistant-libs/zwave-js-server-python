@@ -6,11 +6,11 @@ from dataclasses import dataclass, field
 from typing import Literal, TypedDict
 
 
-class DurationDataType(TypedDict, total=False):
+class DurationDataType(TypedDict):
     """Represent a Duration data dict type."""
 
     # https://github.com/zwave-js/zwave-js/blob/b3c5c21c8624b6e233115301c1c4e520ce5d7a0e/packages/core/src/values/Duration.ts#L18-L204
-    unit: Literal["seconds", "minutes"]  # required
+    unit: Literal["seconds", "minutes"]
     value: int | float
 
 
