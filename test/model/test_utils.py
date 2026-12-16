@@ -1,7 +1,5 @@
 """Test general utility functions."""
 
-import pytest
-
 from zwave_js_server.const import (
     Protocols,
     ProvisioningEntryStatus,
@@ -74,9 +72,15 @@ async def test_parse_qr_code_string(client, mock_command, uuid4):
     )
     assert qr_provisioning_info.supported_protocols == [Protocols.ZWAVE]
 
-    # Test invalid QR code length fails
-    with pytest.raises(ValueError):
-        await async_parse_qr_code_string(client, "test")
+    # zwave-js strips whitespace and finds the QR code in a longer string, so the
+    # string is sent as is
+    qr_code_string = " 90testtesttesttesttesttesttesttesttesttesttesttesttest\n"
+    await async_parse_qr_code_string(client, qr_code_string)
+    assert ack_commands[1] == {
+        "command": "utils.parse_qr_code_string",
+        "qr": qr_code_string,
+        "messageId": uuid4,
+    }
 
 
 async def test_async_try_parse_dsk_from_qr_code_string(client, mock_command, uuid4):

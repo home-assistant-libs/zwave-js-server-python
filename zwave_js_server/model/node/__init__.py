@@ -1092,7 +1092,11 @@ class Node(EventBase):
         value_size: Literal[1, 2, 4] | None = None,
         value_format: ConfigurationValueFormat | None = None,
     ) -> SetConfigParameterResult:
-        """Send setRawConfigParameterValue."""
+        """Send setRawConfigParameterValue.
+
+        Raises FailedCommand if the server doesn't accept the combination of
+        `property_key`, `value_size` and `value_format`.
+        """
         return await self.endpoints[0].async_set_raw_config_parameter_value(
             new_value, property_, property_key, value_size, value_format
         )

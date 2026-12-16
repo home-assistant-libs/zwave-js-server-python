@@ -9,7 +9,6 @@ from typing import TYPE_CHECKING, Any, Literal, cast
 from zwave_js_server.model.node.firmware import NodeFirmwareUpdateInfo
 
 from ...const import (
-    MINIMUM_QR_STRING_LENGTH,
     AssociationCheckResult,
     ControllerStatus,
     ExclusionStrategy,
@@ -294,7 +293,11 @@ class Controller(EventBase):
         provisioning: str | ProvisioningEntry | QRProvisioningInformation | None = None,
         dsk: str | None = None,
     ) -> bool:
-        """Send beginInclusion command to Controller."""
+        """Send beginInclusion command to Controller.
+
+        Raises FailedZWaveCommand if zwave-js can't parse a QR code string passed as
+        `provisioning`.
+        """
         # Most functionality was introduced in Schema 8
         require_schema = 8
         options: dict[str, Any] = {"strategy": inclusion_strategy}
@@ -322,13 +325,6 @@ class Controller(EventBase):
             require_schema = 11
             # String is assumed to be the QR code string so we can pass as is
             if isinstance(provisioning, str):
-                if len(
-                    provisioning
-                ) < MINIMUM_QR_STRING_LENGTH or not provisioning.startswith("90"):
-                    raise ValueError(
-                        f"QR code string must be at least {MINIMUM_QR_STRING_LENGTH} "
-                        "characters long and start with `90`"
-                    )
                 options["provisioning"] = provisioning
             # If we get a Smart Start QR code, we provision the node and return because
             # inclusion is over
@@ -474,7 +470,11 @@ class Controller(EventBase):
         force_security: bool | None = None,
         provisioning: str | ProvisioningEntry | QRProvisioningInformation | None = None,
     ) -> bool:
-        """Send replaceFailedNode command to Controller."""
+        """Send replaceFailedNode command to Controller.
+
+        Raises FailedZWaveCommand if zwave-js can't parse a QR code string passed as
+        `provisioning`.
+        """
         # Most functionality was introduced in Schema 8
         require_schema = 8
         options: dict[str, Any] = {"strategy": inclusion_strategy}
@@ -499,13 +499,6 @@ class Controller(EventBase):
             require_schema = 11
             # String is assumed to be the QR code string so we can pass as is
             if isinstance(provisioning, str):
-                if len(
-                    provisioning
-                ) < MINIMUM_QR_STRING_LENGTH or not provisioning.startswith("90"):
-                    raise ValueError(
-                        f"QR code string must be at least {MINIMUM_QR_STRING_LENGTH} "
-                        "characters long and start with `90`"
-                    )
                 options["provisioning"] = provisioning
             # Otherwise we assume the data is ProvisioningEntry or
             # QRProvisioningInformation

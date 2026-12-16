@@ -313,21 +313,11 @@ class Endpoint(EventBase):
         value_size: Literal[1, 2, 4] | None = None,
         value_format: ConfigurationValueFormat | None = None,
     ) -> SetConfigParameterResult:
-        """Send setRawConfigParameterValue."""
-        if (value_size is not None and value_format is None) or (
-            value_size is None and value_format is not None
-        ):
-            raise ValueError(
-                "value_size and value_format must either both be included or not "
-                "included"
-            )
+        """Send setRawConfigParameterValue.
 
-        if value_size is not None and property_key is not None:
-            raise ValueError(
-                "property_key can only be included when value_size and value_format "
-                "are not included"
-            )
-
+        Raises FailedCommand if the server doesn't accept the combination of
+        `property_key`, `value_size` and `value_format`.
+        """
         options = {
             "value": new_value,
             "parameter": property_,

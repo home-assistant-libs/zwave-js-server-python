@@ -289,13 +289,6 @@ async def test_begin_inclusion_s2_qr_code_string(controller, uuid4, mock_command
         "messageId": uuid4,
     }
 
-    # Test invalid QR code length fails
-    with pytest.raises(ValueError):
-        await controller.async_begin_inclusion(
-            InclusionStrategy.SECURITY_S2,
-            provisioning="test",
-        )
-
 
 async def test_begin_inclusion_s2_provisioning_entry(controller, uuid4, mock_command):
     """Test begin inclusion S2 Mode with a provisioning entry."""
@@ -1028,14 +1021,6 @@ async def test_replace_failed_node_s2_qr_code_string(
         },
         "messageId": uuid4,
     }
-
-    # Test invalid QR code length fails
-    with pytest.raises(ValueError):
-        await controller.async_replace_failed_node(
-            multisensor_6,
-            InclusionStrategy.SECURITY_S2,
-            provisioning="test",
-        )
 
 
 async def test_replace_failed_node_s2_provisioning_entry(
