@@ -247,6 +247,44 @@ def test_logging_event_context_source(
     assert event.data["log_message"].context.source == source
 
 
+@pytest.mark.parametrize(
+    ("command_class_id", "command_class"),
+    [
+        (131, CommandClass.USER_CREDENTIAL),
+        # A command class this library doesn't know about yet
+        (250, None),
+    ],
+)
+def test_logging_event_value_command_class(
+    driver: Driver, command_class_id: int, command_class: CommandClass | None
+) -> None:
+    """Test a value logging event, including one with an unknown command class."""
+    event = Event(
+        type="logging",
+        data={
+            "source": "driver",
+            "event": "logging",
+            "formattedMessage": "test",
+            "level": "debug",
+            "message": "test",
+            "direction": "  ",
+            "context": {
+                "source": "controller",
+                "type": "value",
+                "nodeId": 5,
+                "endpoint": 0,
+                "commandClass": command_class_id,
+                "property": "test",
+            },
+        },
+    )
+    driver.receive_event(event)
+    context = event.data["log_message"].context
+    assert context.command_class == command_class
+    # The raw command class ID is still available for unknown command classes
+    assert context.data["commandClass"] == command_class_id
+
+
 async def test_statistics(driver, uuid4, mock_command):
     """Test statistics commands."""
     # Test that enable_statistics command is sent

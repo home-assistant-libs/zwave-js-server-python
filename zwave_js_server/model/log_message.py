@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from contextlib import suppress
 from dataclasses import dataclass, field
 from typing import Literal, NotRequired, TypedDict
 
@@ -60,8 +61,12 @@ class LogMessageContext:
         object.__setattr__(self, "change", self.data.get("change"))
         object.__setattr__(self, "internal", self.data.get("internal"))
         object.__setattr__(self, "endpoint", self.data.get("endpoint"))
+        # CommandClass stays strict, so leave command_class unset for an ID this
+        # library doesn't know yet rather than raising out of the listen loop.
+        # The raw ID is still in data.
         if (command_class := self.data.get("commandClass")) is not None:
-            object.__setattr__(self, "command_class", CommandClass(command_class))
+            with suppress(ValueError):
+                object.__setattr__(self, "command_class", CommandClass(command_class))
         object.__setattr__(self, "property_", self.data.get("property"))
         object.__setattr__(self, "property_key", self.data.get("propertyKey"))
 
