@@ -24,12 +24,67 @@ Or dump the state. Optionally add `--event-timeout 5` if you want to listen 5 se
 python3 -m zwave_js_server ws://localhost:3000 --dump-state
 ```
 
-## Sending commands
+## Example
+
+A minimal program that reads a value from a device, polls the device for the
+current value and prints every update:
 
 ```python
+import asyncio
+
+import aiohttp
+
+from zwave_js_server.client import Client
+from zwave_js_server.exceptions import FailedCommand
+
+NODE_ID = 5
+# The current value of a Binary Switch (CC 37) on the root endpoint
+VALUE_ID = f"{NODE_ID}-37-0-currentValue"
+
+
+async def main() -> None:
+    async with (
+        aiohttp.ClientSession() as session,
+        Client("ws://localhost:3000", session) as client,
+    ):
+        driver_ready = asyncio.Event()
+        # listen() loads the network state into client.driver, then keeps it
+        # up to date from server events until the connection closes
+        listen_task = asyncio.create_task(client.listen(driver_ready))
+        await driver_ready.wait()
+        assert client.driver
+
+        node = client.driver.controller.nodes[NODE_ID]
+        value = node.values[VALUE_ID]
+        print(f"{value.property_name} is {value.value}")
+
+        # Values update when the device reports a change
+        node.on("value updated", lambda event: print(event["value"].value))
+
+        # Ask the device for the current value. The result arrives as a
+        # value updated event
+        try:
+            await node.async_poll_value(value)
+        except FailedCommand as err:
+            print("Polling failed with", err.error_code)
+
+        await listen_task
+
+
+asyncio.run(main())
+```
+
+## Sending commands
+
+The models (`client.driver`, `driver.controller`, `node`, ...) wrap most
+commands in `async_` methods, but you can also send a command directly:
+
+```python
+from zwave_js_server.exceptions import FailedCommand
+
 try:
-    result = await client.async_send_command({ "command": "start_listening" })
-except zwave_js_server.client.FailedCommand as err:
+    result = await client.async_send_command({"command": "driver.get_log_config"})
+except FailedCommand as err:
     print("Command failed with", err.error_code)
 ```
 
