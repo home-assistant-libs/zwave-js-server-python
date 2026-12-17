@@ -195,8 +195,7 @@ def _validate_and_transform_new_value(
     zwave_value: ConfigurationValue, new_value: int | str
 ) -> int:
     """Validate a new value and return the integer value to set."""
-    # If needed, convert a state label to its key. We know the state exists because
-    # of the validation above.
+    # If needed, convert a state label to its key
     if isinstance(new_value, str):
         try:
             new_value = int(
