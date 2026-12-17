@@ -1928,35 +1928,79 @@ async def test_get_power_level(controller, uuid4, mock_command):
     }
 
 
-async def test_set_rf_region(controller, uuid4, mock_command):
-    """Test set RF region."""
+async def test_set_rf_region(
+    controller: Controller, uuid4: str, mock_command: MockCommandProtocol
+) -> None:
+    """Test set RF region reads back the region zwave-js actually set."""
     ack_commands = mock_command(
         {"command": "controller.set_rf_region"},
         {"success": True},
     )
+    # zwave-js switches to the Long Range variant of the requested region
+    mock_command(
+        {"command": "controller.get_rf_region"},
+        {"region": RFRegion.USA_LONG_RANGE.value},
+    )
+    assert controller.rf_region is None
     assert await controller.async_set_rf_region(RFRegion.USA)
 
-    assert len(ack_commands) == 1
-    assert ack_commands[0] == {
-        "command": "controller.set_rf_region",
-        "region": RFRegion.USA.value,
-        "messageId": uuid4,
-    }
+    assert ack_commands == [
+        {
+            "command": "controller.set_rf_region",
+            "region": RFRegion.USA.value,
+            "messageId": uuid4,
+        },
+        {
+            "command": "controller.get_rf_region",
+            "messageId": uuid4,
+        },
+    ]
+    assert controller.rf_region == RFRegion.USA_LONG_RANGE
 
 
-async def test_get_rf_region(controller, uuid4, mock_command):
-    """Test get RF region."""
+async def test_set_rf_region_failed(
+    controller: Controller, uuid4: str, mock_command: MockCommandProtocol
+) -> None:
+    """Test a failed set RF region doesn't change the cached region."""
+    ack_commands = mock_command(
+        {"command": "controller.set_rf_region"},
+        {"success": False},
+    )
+    mock_command(
+        {"command": "controller.get_rf_region"},
+        {"region": RFRegion.USA.value},
+    )
+    assert not await controller.async_set_rf_region(RFRegion.USA)
+
+    # The region isn't read back after a failed set
+    assert ack_commands == [
+        {
+            "command": "controller.set_rf_region",
+            "region": RFRegion.USA.value,
+            "messageId": uuid4,
+        }
+    ]
+    assert controller.rf_region is None
+
+
+async def test_get_rf_region(
+    controller: Controller, uuid4: str, mock_command: MockCommandProtocol
+) -> None:
+    """Test get RF region updates the cached region."""
     ack_commands = mock_command(
         {"command": "controller.get_rf_region"},
         {"region": 1},
     )
+    assert controller.rf_region is None
     assert await controller.async_get_rf_region() == RFRegion.USA
 
-    assert len(ack_commands) == 1
-    assert ack_commands[0] == {
-        "command": "controller.get_rf_region",
-        "messageId": uuid4,
-    }
+    assert ack_commands == [
+        {
+            "command": "controller.get_rf_region",
+            "messageId": uuid4,
+        }
+    ]
+    assert controller.rf_region == RFRegion.USA
 
 
 async def test_toggle_rf(controller, uuid4, mock_command):

@@ -412,7 +412,7 @@ class ProvisioningEntryStatus(IntEnum):
 class SecurityBootstrapFailure(IntEnum):
     """Enum with all security bootstrap failure reasons."""
 
-    # https://github.com/zwave-js/zwave-js/blob/b3c5c21c8624b6e233115301c1c4e520ce5d7a0e/packages/zwave-js/src/lib/controller/Inclusion.ts#L17-L38
+    # https://github.com/zwave-js/zwave-js/blob/v15.34.0/packages/zwave-js/src/lib/controller/Inclusion.ts#L17-L38
     USER_CANCELED = 0
     NO_KEYS_CONFIGURED = 1
     S2_NO_USER_CALLBACKS = 2
@@ -421,7 +421,8 @@ class SecurityBootstrapFailure(IntEnum):
     NODE_CANCELED = 5
     S2_INCORRECT_PIN = 6
     S2_WRONG_SECURITY_LEVEL = 7
-    UNKNOWN = 8
+    S0_DOWNGRADE = 8
+    UNKNOWN = 9
 
 
 class SetValueStatus(IntEnum):
