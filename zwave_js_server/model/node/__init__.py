@@ -36,10 +36,12 @@ from ..endpoint import Endpoint, EndpointDataType
 from ..notification import (
     BatteryNotification,
     BatteryNotificationDataType,
+    EntryControlCapability,
     EntryControlNotification,
     EntryControlNotificationDataType,
     MultilevelSwitchNotification,
     MultilevelSwitchNotificationDataType,
+    NotificationCapability,
     NotificationNotification,
     NotificationNotificationDataType,
     PowerLevelNotification,
@@ -1083,6 +1085,29 @@ class Node(EventBase):
         if data and (changed := data.get("changed")) is not None:
             return cast(bool, changed)
         return None
+
+    async def async_get_supported_notification_events(
+        self,
+    ) -> list[NotificationCapability | EntryControlCapability]:
+        """Send getSupportedNotificationEvents command to Node.
+
+        Returns the Notification CC and Entry Control CC events each endpoint
+        of the node supports.
+        """
+        data = await self.async_send_command(
+            "get_supported_notification_events", wait_for_result=True
+        )
+        assert data
+        capabilities: list[NotificationCapability | EntryControlCapability] = []
+        for capability in data["events"]:
+            match capability["commandClass"]:
+                case CommandClass.NOTIFICATION:
+                    capabilities.append(NotificationCapability.from_dict(capability))
+                case CommandClass.ENTRY_CONTROL:
+                    capabilities.append(EntryControlCapability.from_dict(capability))
+                # Skip command classes a newer Z-Wave JS may add, so they don't
+                # break callers that only know about these two
+        return capabilities
 
     async def async_set_raw_config_parameter_value(
         self,

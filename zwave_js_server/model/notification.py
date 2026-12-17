@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 import logging
-from typing import TYPE_CHECKING, Any, Literal, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Any, Literal, NotRequired, Self, TypedDict
 
 from ..const.command_class.battery import BatteryReplacementStatus
 from ..const.command_class.multilevel_switch import MultilevelSwitchCommand
@@ -243,3 +243,83 @@ class MultilevelSwitchNotification(BaseNotification):
             self, "event_type_label", self.data["args"]["eventTypeLabel"]
         )
         object.__setattr__(self, "direction", self.data["args"].get("direction"))
+
+
+class NotificationTypeCapabilityDataType(TypedDict):
+    """Represent a notification type a node supports, as a data dict type."""
+
+    label: str
+    # JSON object keys are strings, so the event numbers arrive as strings
+    supportedEvents: dict[str, str]
+
+
+class NotificationCapabilityDataType(TypedDict):
+    """Represent the Notification CC events a node supports, as a data dict type."""
+
+    commandClass: Literal[113]
+    endpoint: int
+    supportedNotificationTypes: dict[str, NotificationTypeCapabilityDataType]
+
+
+class EntryControlCapabilityDataType(TypedDict):
+    """Represent the Entry Control CC events a node supports, as a data dict type."""
+
+    commandClass: Literal[111]
+    endpoint: int
+    supportedEventTypes: dict[str, str]
+
+
+@dataclass
+class NotificationTypeCapability:
+    """A notification type a node supports, and its supported events."""
+
+    label: str
+    supported_events: dict[int, str]
+
+    @classmethod
+    def from_dict(cls, data: NotificationTypeCapabilityDataType) -> Self:
+        """Return a notification type capability from serialized data."""
+        return cls(
+            label=data["label"],
+            supported_events={
+                int(event): label for event, label in data["supportedEvents"].items()
+            },
+        )
+
+
+@dataclass
+class NotificationCapability:
+    """The Notification CC notification types and events an endpoint supports."""
+
+    endpoint: int
+    supported_notification_types: dict[int, NotificationTypeCapability]
+
+    @classmethod
+    def from_dict(cls, data: NotificationCapabilityDataType) -> Self:
+        """Return a Notification CC capability from serialized data."""
+        return cls(
+            endpoint=data["endpoint"],
+            supported_notification_types={
+                int(type_): NotificationTypeCapability.from_dict(type_data)
+                for type_, type_data in data["supportedNotificationTypes"].items()
+            },
+        )
+
+
+@dataclass
+class EntryControlCapability:
+    """The Entry Control CC event types an endpoint supports."""
+
+    endpoint: int
+    supported_event_types: dict[int, str]
+
+    @classmethod
+    def from_dict(cls, data: EntryControlCapabilityDataType) -> Self:
+        """Return an Entry Control CC capability from serialized data."""
+        return cls(
+            endpoint=data["endpoint"],
+            supported_event_types={
+                int(event_type): label
+                for event_type, label in data["supportedEventTypes"].items()
+            },
+        )

@@ -59,6 +59,11 @@ from zwave_js_server.model.node.health_check import (
     RouteHealthCheckResultDataType,
 )
 from zwave_js_server.model.node.statistics import NodeStatistics
+from zwave_js_server.model.notification import (
+    EntryControlCapability,
+    NotificationCapability,
+    NotificationTypeCapability,
+)
 from zwave_js_server.model.value import (
     ConfigurationValue,
     ConfigurationValueFormat,
@@ -3219,6 +3224,64 @@ async def test_has_device_config_changed_undefined(
         "nodeId": node.node_id,
         "messageId": uuid4,
     }
+
+
+async def test_get_supported_notification_events(
+    multisensor_6: Node, uuid4: str, mock_command: MockCommandProtocol
+) -> None:
+    """Test get supported notification events."""
+    node = multisensor_6
+    ack_commands = mock_command(
+        {"command": "node.get_supported_notification_events", "nodeId": node.node_id},
+        {
+            "events": [
+                {
+                    "commandClass": 113,
+                    "endpoint": 0,
+                    "supportedNotificationTypes": {
+                        "7": {
+                            "label": "Home Security",
+                            "supportedEvents": {
+                                "3": "Tampering, product cover removed",
+                                "8": "Motion detection",
+                            },
+                        }
+                    },
+                },
+                {
+                    "commandClass": 111,
+                    "endpoint": 1,
+                    "supportedEventTypes": {"2": "Enter", "5": "Arm Away"},
+                },
+                # A command class this library doesn't know is skipped
+                {"commandClass": 48, "endpoint": 0},
+            ]
+        },
+    )
+    assert await node.async_get_supported_notification_events() == [
+        NotificationCapability(
+            endpoint=0,
+            supported_notification_types={
+                7: NotificationTypeCapability(
+                    label="Home Security",
+                    supported_events={
+                        3: "Tampering, product cover removed",
+                        8: "Motion detection",
+                    },
+                )
+            },
+        ),
+        EntryControlCapability(
+            endpoint=1, supported_event_types={2: "Enter", 5: "Arm Away"}
+        ),
+    ]
+    assert ack_commands == [
+        {
+            "command": "node.get_supported_notification_events",
+            "nodeId": node.node_id,
+            "messageId": uuid4,
+        }
+    ]
 
 
 async def test_is_secure_none(client, multisensor_6_state):
