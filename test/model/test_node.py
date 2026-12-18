@@ -821,6 +821,38 @@ def test_input_state_is_not_modified(
     assert state == snapshot
 
 
+def test_ready_listener_changes_do_not_reach_node(
+    client: Client, multisensor_6_state: dict[str, Any]
+) -> None:
+    """Test a ready listener that changes the node state leaves the node unchanged."""
+    node = node_pkg.Node(client, deepcopy(multisensor_6_state))
+    state = deepcopy(multisensor_6_state)
+    value_id = next(iter(node.values))
+
+    def change_state(event: dict[str, Any]) -> None:
+        event["nodeState"]["endpoints"][0]["index"] = 2
+        for value in event["nodeState"]["values"]:
+            value["property"] = "changed"
+
+    node.on("ready", change_state)
+    node.receive_event(
+        Event(
+            "ready",
+            {
+                "source": "node",
+                "event": "ready",
+                "nodeId": node.node_id,
+                "nodeState": state,
+                "result": [],
+            },
+        )
+    )
+
+    assert state["endpoints"][0]["index"] == 2
+    assert node.endpoints[0].index == 0
+    assert node.values[value_id].value_id == value_id
+
+
 def test_node_inclusion(multisensor_6_state):
     """Emulate a node being added."""
     # when a node node is added, it has minimal info first
