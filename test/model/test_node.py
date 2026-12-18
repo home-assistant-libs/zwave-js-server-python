@@ -734,6 +734,93 @@ async def test_abort_firmware_update(multisensor_6, uuid4, mock_command):
     }
 
 
+@pytest.mark.parametrize(
+    "state_fixture",
+    ["multisensor_6_state", "wallmote_central_scene_state"],
+)
+def test_input_state_is_not_modified(
+    client: Client, request: pytest.FixtureRequest, state_fixture: str
+) -> None:
+    """Test building and updating a node leaves the input state unchanged."""
+    state = deepcopy(request.getfixturevalue(state_fixture))
+    state["values"].append(
+        {
+            "endpoint": 0,
+            "commandClass": 99,
+            "commandClassName": "User Code",
+            "property": "userCode",
+            "propertyKey": 3,
+            "propertyName": "userCode",
+            "propertyKeyName": "3",
+            "ccVersion": 1,
+            "metadata": {"type": "buffer", "readable": True, "writeable": True},
+            "value": {"type": "Buffer", "data": [164, 14, 170, 86]},
+        }
+    )
+    snapshot = deepcopy(state)
+
+    node = node_pkg.Node(client, state)
+    node.update(state)
+    for value in list(node.values.values()):
+        args = {
+            key: value.data[key]
+            for key in (
+                "commandClass",
+                "commandClassName",
+                "endpoint",
+                "property",
+                "propertyKey",
+                "propertyName",
+                "propertyKeyName",
+            )
+            if key in value.data
+        }
+        node.receive_event(
+            Event(
+                "value updated",
+                {
+                    "source": "node",
+                    "event": "value updated",
+                    "nodeId": node.node_id,
+                    "args": {
+                        **args,
+                        "newValue": value.data.get("value"),
+                        "prevValue": None,
+                    },
+                },
+            )
+        )
+        if "metadata" in value.data:
+            node.receive_event(
+                Event(
+                    "metadata updated",
+                    {
+                        "source": "node",
+                        "event": "metadata updated",
+                        "nodeId": node.node_id,
+                        "args": {
+                            **args,
+                            "metadata": {**value.data["metadata"], "label": "New"},
+                        },
+                    },
+                )
+            )
+    node.receive_event(
+        Event(
+            "ready",
+            {
+                "source": "node",
+                "event": "ready",
+                "nodeId": node.node_id,
+                "nodeState": state,
+                "result": [],
+            },
+        )
+    )
+
+    assert state == snapshot
+
+
 def test_node_inclusion(multisensor_6_state):
     """Emulate a node being added."""
     # when a node node is added, it has minimal info first

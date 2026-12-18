@@ -2,6 +2,8 @@
 
 from copy import deepcopy
 
+import pytest
+
 from zwave_js_server.const import ConfigurationValueType, SetValueStatus
 from zwave_js_server.model.node import Node
 from zwave_js_server.model.value import (
@@ -11,10 +13,59 @@ from zwave_js_server.model.value import (
     ConfigurationValueFormat,
     MetaDataType,
     SetValueResult,
+    Value,
     ValueDataType,
     ValueMetadata,
     get_value_id_str,
 )
+
+
+@pytest.mark.parametrize(
+    ("data", "update", "expected"),
+    [
+        (
+            {"commandClass": 112, "endpoint": 1, "property": 8, "propertyKey": 255},
+            {"property": 9},
+            "112-1-9-255",
+        ),
+        (
+            {"commandClass": 112, "endpoint": 1, "property": 8, "propertyKey": 255},
+            {"propertyKey": 0},
+            "112-1-8-0",
+        ),
+        (
+            {"commandClass": 112, "endpoint": 1, "property": 8, "propertyKey": 255},
+            {"endpoint": 2},
+            "112-2-8-255",
+        ),
+        (
+            {"commandClass": 112, "property": 8},
+            {"propertyKey": 0},
+            "112-0-8-0",
+        ),
+        (
+            {"commandClass": 112, "property": 8},
+            {"property": "name"},
+            "112-0-name",
+        ),
+    ],
+)
+def test_value_id_follows_update(
+    inovelli_switch: Node, data: ValueDataType, update: ValueDataType, expected: str
+) -> None:
+    """Test the value ID changes when an update changes what it is built from."""
+    value = Value(inovelli_switch, data)
+    assert value.value_id == get_value_id_str(
+        inovelli_switch,
+        data["commandClass"],
+        data["property"],
+        data.get("endpoint"),
+        data.get("propertyKey"),
+    )
+
+    value.update(update)
+
+    assert value.value_id == f"{inovelli_switch.node_id}-{expected}"
 
 
 def test_value_size(lock_schlage_be469):
