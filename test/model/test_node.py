@@ -847,13 +847,24 @@ def test_input_state_is_not_modified(
     assert state == snapshot
 
 
+@pytest.mark.parametrize("known_before", [True, False])
 def test_ready_listener_changes_do_not_reach_node(
-    client: Client, multisensor_6_state: dict[str, Any]
+    client: Client, multisensor_6_state: dict[str, Any], known_before: bool
 ) -> None:
     """Test a ready listener that changes the node state leaves the node unchanged."""
-    node = node_pkg.Node(client, deepcopy(multisensor_6_state))
+    initial_state = (
+        deepcopy(multisensor_6_state)
+        if known_before
+        else {
+            "nodeId": multisensor_6_state["nodeId"],
+            "status": 1,
+            "ready": False,
+            "values": [],
+            "endpoints": [],
+        }
+    )
+    node = node_pkg.Node(client, initial_state)
     state = deepcopy(multisensor_6_state)
-    value_id = next(iter(node.values))
 
     def change_state(event: dict[str, Any]) -> None:
         event["nodeState"]["endpoints"][0]["index"] = 2
@@ -876,7 +887,11 @@ def test_ready_listener_changes_do_not_reach_node(
 
     assert state["endpoints"][0]["index"] == 2
     assert node.endpoints[0].index == 0
-    assert node.values[value_id].value_id == value_id
+    assert state["values"][0]["property"] == "changed"
+    assert [value.property_ for value in node.values.values()] == [
+        value["property"] for value in multisensor_6_state["values"]
+    ]
+    assert [value.value_id for value in node.values.values()] == list(node.values)
 
 
 def test_node_inclusion(multisensor_6_state):
