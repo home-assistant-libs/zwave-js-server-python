@@ -49,11 +49,19 @@ from zwave_js_server.model.value import (
             "112-0-name",
         ),
     ],
+    ids=[
+        "new_property",
+        "new_property_key",
+        "new_endpoint",
+        "added_property_key",
+        "string_property",
+    ],
 )
 def test_value_id_follows_update(
     inovelli_switch: Node, data: ValueDataType, update: ValueDataType, expected: str
 ) -> None:
-    """Test the value ID changes when an update changes what it is built from."""
+    """Test updating the endpoint, property or property key of a value changes its value ID."""
+    # The value ID starts out built from the initial data
     value = Value(inovelli_switch, data)
     assert value.value_id == get_value_id_str(
         inovelli_switch,
@@ -63,8 +71,10 @@ def test_value_id_follows_update(
         data.get("propertyKey"),
     )
 
+    # Update one of the fields the value ID is built from
     value.update(update)
 
+    # The value ID contains the updated field
     assert value.value_id == f"{inovelli_switch.node_id}-{expected}"
 
 
@@ -184,8 +194,9 @@ def test_metadata_allowed_cache_invalidation():
     assert metadata.allowed is None
 
 
-def test_configuration_value_type(inovelli_switch: Node) -> None:
-    """Test configuration value types."""
+def test_configuration_value_type_from_metadata(inovelli_switch: Node) -> None:
+    """Test the configuration value type follows metadata type, states, range and manual entry."""
+    # A boolean that allows manual entry has the manual entry type
     value = ConfigurationValue(
         inovelli_switch,
         ValueDataType(
@@ -204,6 +215,7 @@ def test_configuration_value_type(inovelli_switch: Node) -> None:
     )
     assert value.configuration_value_type == ConfigurationValueType.MANUAL_ENTRY
 
+    # A boolean with states and no manual entry is enumerated
     value = ConfigurationValue(
         inovelli_switch,
         ValueDataType(
@@ -222,6 +234,7 @@ def test_configuration_value_type(inovelli_switch: Node) -> None:
     )
     assert value.configuration_value_type == ConfigurationValueType.ENUMERATED
 
+    # A boolean without states is a boolean
     value = ConfigurationValue(
         inovelli_switch,
         ValueDataType(
@@ -239,6 +252,7 @@ def test_configuration_value_type(inovelli_switch: Node) -> None:
     )
     assert value.configuration_value_type == ConfigurationValueType.BOOLEAN
 
+    # A number that allows manual entry has the manual entry type
     value = ConfigurationValue(
         inovelli_switch,
         ValueDataType(
@@ -257,6 +271,7 @@ def test_configuration_value_type(inovelli_switch: Node) -> None:
     )
     assert value.configuration_value_type == ConfigurationValueType.MANUAL_ENTRY
 
+    # A number with states and no manual entry is enumerated
     value = ConfigurationValue(
         inovelli_switch,
         ValueDataType(
@@ -275,6 +290,7 @@ def test_configuration_value_type(inovelli_switch: Node) -> None:
     )
     assert value.configuration_value_type == ConfigurationValueType.ENUMERATED
 
+    # A number with a range and no states is a range
     value = ConfigurationValue(
         inovelli_switch,
         ValueDataType(
@@ -292,6 +308,7 @@ def test_configuration_value_type(inovelli_switch: Node) -> None:
     )
     assert value.configuration_value_type == ConfigurationValueType.RANGE
 
+    # A number without range and states is undefined
     value = ConfigurationValue(
         inovelli_switch,
         ValueDataType(
@@ -333,8 +350,11 @@ def test_set_value_result_str():
     assert str(result) == "Working (unknown duration)"
 
 
-def test_configuration_value_metadata(inovelli_switch: Node) -> None:
-    """Test configuration value specific metadata."""
+def test_configuration_value_metadata_parses_optional_fields(
+    inovelli_switch: Node,
+) -> None:
+    """Test configuration-only metadata fields are None when missing and parsed when present."""
+    # Metadata without configuration-only fields leaves them all None
     value = ConfigurationValue(
         inovelli_switch,
         ValueDataType(
@@ -360,6 +380,7 @@ def test_configuration_value_metadata(inovelli_switch: Node) -> None:
     assert metadata.value_size is None
     assert metadata.format is None
 
+    # Metadata with configuration-only fields exposes their parsed values
     value = ConfigurationValue(
         inovelli_switch,
         ValueDataType(

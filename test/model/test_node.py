@@ -740,10 +740,11 @@ async def test_abort_firmware_update(multisensor_6, uuid4, mock_command):
     "state_fixture",
     ["multisensor_6_state", "wallmote_central_scene_state"],
 )
-def test_input_state_is_not_modified(
+def test_node_leaves_input_state_unchanged(
     client: Client, request: pytest.FixtureRequest, state_fixture: str
 ) -> None:
-    """Test building and updating a node leaves the input state unchanged."""
+    """Test building a node and sending it value and ready events leaves its state unchanged."""
+    # Add a buffer value and a configuration value with allowed metadata
     state = deepcopy(request.getfixturevalue(state_fixture))
     state["values"].append(
         {
@@ -778,12 +779,17 @@ def test_input_state_is_not_modified(
     )
     snapshot = deepcopy(state)
 
+    # Build the node and update it from the same state
     node = node_pkg.Node(client, state)
     node.update(state)
+
+    # The node parses the allowed metadata into a single value and a range
     assert node.values[f"{node.node_id}-112-0-250"].metadata.allowed == [
         AllowedSingleValue(value=0),
         AllowedRangeValue(from_=5, to=10, step=5),
     ]
+
+    # Send a value update and a metadata update for every value
     for value in list(node.values.values()):
         args = {
             key: value.data[key]
@@ -831,6 +837,8 @@ def test_input_state_is_not_modified(
                 },
             )
         )
+
+    # Send the ready event with the same state
     node.receive_event(
         Event(
             "ready",
@@ -844,14 +852,16 @@ def test_input_state_is_not_modified(
         )
     )
 
+    # The state dict still equals the copy taken before the node existed
     assert state == snapshot
 
 
-@pytest.mark.parametrize("known_before", [True, False])
-def test_ready_listener_changes_do_not_reach_node(
+@pytest.mark.parametrize("known_before", [True, False], ids=["known_node", "new_node"])
+def test_ready_listener_state_changes_do_not_reach_node(
     client: Client, multisensor_6_state: dict[str, Any], known_before: bool
 ) -> None:
-    """Test a ready listener that changes the node state leaves the node unchanged."""
+    """Test a ready listener that edits the event's node state leaves the node unchanged."""
+    # Start from a fully known node or from a node without values and endpoints
     initial_state = (
         deepcopy(multisensor_6_state)
         if known_before
@@ -866,12 +876,15 @@ def test_ready_listener_changes_do_not_reach_node(
     node = node_pkg.Node(client, initial_state)
     state = deepcopy(multisensor_6_state)
 
+    # Register a ready listener that changes the endpoint index and every property
     def change_state(event: dict[str, Any]) -> None:
         event["nodeState"]["endpoints"][0]["index"] = 2
         for value in event["nodeState"]["values"]:
             value["property"] = "changed"
 
     node.on("ready", change_state)
+
+    # Send the ready event
     node.receive_event(
         Event(
             "ready",
@@ -885,12 +898,17 @@ def test_ready_listener_changes_do_not_reach_node(
         )
     )
 
+    # The event's endpoint has index 2 and the node's endpoint keeps index 0
     assert state["endpoints"][0]["index"] == 2
     assert node.endpoints[0].index == 0
+
+    # The event's values are changed and the node's values keep their properties
     assert state["values"][0]["property"] == "changed"
     assert [value.property_ for value in node.values.values()] == [
         value["property"] for value in multisensor_6_state["values"]
     ]
+
+    # Every value ID still matches its key in node.values
     assert [value.value_id for value in node.values.values()] == list(node.values)
 
 
