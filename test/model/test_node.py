@@ -60,6 +60,8 @@ from zwave_js_server.model.node.health_check import (
 )
 from zwave_js_server.model.node.statistics import NodeStatistics
 from zwave_js_server.model.value import (
+    AllowedRangeValue,
+    AllowedSingleValue,
     ConfigurationValue,
     ConfigurationValueFormat,
     SetConfigParameterResult,
@@ -757,10 +759,31 @@ def test_input_state_is_not_modified(
             "value": {"type": "Buffer", "data": [164, 14, 170, 86]},
         }
     )
+    state["values"].append(
+        {
+            "endpoint": 0,
+            "commandClass": 112,
+            "commandClassName": "Configuration",
+            "property": 250,
+            "propertyName": "Allowed test",
+            "ccVersion": 1,
+            "metadata": {
+                "type": "number",
+                "readable": True,
+                "writeable": True,
+                "allowed": [{"value": 0}, {"from": 5, "to": 10, "step": 5}],
+            },
+            "value": 5,
+        }
+    )
     snapshot = deepcopy(state)
 
     node = node_pkg.Node(client, state)
     node.update(state)
+    assert node.values[f"{node.node_id}-112-0-250"].metadata.allowed == [
+        AllowedSingleValue(value=0),
+        AllowedRangeValue(from_=5, to=10, step=5),
+    ]
     for value in list(node.values.values()):
         args = {
             key: value.data[key]
@@ -784,7 +807,7 @@ def test_input_state_is_not_modified(
                     "nodeId": node.node_id,
                     "args": {
                         **args,
-                        "newValue": value.data.get("value"),
+                        "newValue": "changed",
                         "prevValue": None,
                     },
                 },
@@ -800,7 +823,11 @@ def test_input_state_is_not_modified(
                         "nodeId": node.node_id,
                         "args": {
                             **args,
-                            "metadata": {**value.data["metadata"], "label": "New"},
+                            "metadata": {
+                                **value.data["metadata"],
+                                "label": "New",
+                                "allowed": [{"value": 1}],
+                            },
                         },
                     },
                 )
