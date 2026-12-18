@@ -743,7 +743,7 @@ async def test_abort_firmware_update(multisensor_6, uuid4, mock_command):
 def test_node_leaves_input_state_unchanged(
     client: Client, request: pytest.FixtureRequest, state_fixture: str
 ) -> None:
-    """Test building a node and sending it value and ready events leaves its state unchanged."""
+    """Test building a node and sending value and ready events leaves the input state unchanged."""
     # Add a buffer value and a configuration value with allowed metadata
     state = deepcopy(request.getfixturevalue(state_fixture))
     state["values"].append(

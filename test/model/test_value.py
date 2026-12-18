@@ -308,7 +308,7 @@ def test_configuration_value_type_from_metadata(inovelli_switch: Node) -> None:
     )
     assert value.configuration_value_type == ConfigurationValueType.RANGE
 
-    # A number without range and states is undefined
+    # A number without range or states is undefined
     value = ConfigurationValue(
         inovelli_switch,
         ValueDataType(
