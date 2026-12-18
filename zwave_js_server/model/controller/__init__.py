@@ -819,6 +819,7 @@ class Controller(EventBase):
         data = await self.client.async_send_command(
             {"command": "controller.get_rf_region"}, require_schema=14
         )
+        self.data["rfRegion"] = data["region"]
         return RFRegion(data["region"])
 
     async def async_set_rf_region(self, rf_region: RFRegion) -> bool:
@@ -830,7 +831,12 @@ class Controller(EventBase):
             },
             require_schema=14,
         )
-        return cast(bool, data["success"])
+        success = cast(bool, data["success"])
+        # zwave-js may store a different region than the one requested, eg the
+        # Long Range variant of it, so read back the region it actually set
+        if success:
+            await self.async_get_rf_region()
+        return success
 
     async def async_toggle_rf(self, enabled: bool) -> bool:
         """Send toggleRF command to Controller."""
