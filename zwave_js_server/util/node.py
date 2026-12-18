@@ -28,7 +28,9 @@ def dump_node_state(node: Node) -> dict:
     """Get state from a node."""
     return {
         **node.data,
-        "values": {value_id: value.data for value_id, value in node.values.items()},
+        "values": {
+            value_id: value.data.copy() for value_id, value in node.values.items()
+        },
         "endpoints": {idx: endpoint.data for idx, endpoint in node.endpoints.items()},
     }
 

@@ -390,3 +390,14 @@ async def test_dump_node_state(inovelli_switch, inovelli_switch_state):
         assert val in inovelli_switch_state["values"]
     for endpoint in dump_state["endpoints"].values():
         assert endpoint in inovelli_switch_state["endpoints"]
+
+
+async def test_dump_node_state_changes_do_not_reach_values(inovelli_switch):
+    """Test changing a dumped value leaves the node's value unchanged."""
+    value_id, value = next(iter(inovelli_switch.values.items()))
+    dump_state = dump_node_state(inovelli_switch)
+
+    dump_state["values"][value_id]["property"] = 999
+
+    assert value.data["property"] != 999
+    assert value.value_id == value_id
