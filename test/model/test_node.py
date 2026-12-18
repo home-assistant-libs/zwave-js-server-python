@@ -813,25 +813,24 @@ def test_input_state_is_not_modified(
                 },
             )
         )
-        if "metadata" in value.data:
-            node.receive_event(
-                Event(
-                    "metadata updated",
-                    {
-                        "source": "node",
-                        "event": "metadata updated",
-                        "nodeId": node.node_id,
-                        "args": {
-                            **args,
-                            "metadata": {
-                                **value.data["metadata"],
-                                "label": "New",
-                                "allowed": [{"value": 1}],
-                            },
+        node.receive_event(
+            Event(
+                "metadata updated",
+                {
+                    "source": "node",
+                    "event": "metadata updated",
+                    "nodeId": node.node_id,
+                    "args": {
+                        **args,
+                        "metadata": {
+                            **value.data["metadata"],
+                            "label": "New",
+                            "allowed": [{"value": 1}],
                         },
                     },
-                )
+                },
             )
+        )
     node.receive_event(
         Event(
             "ready",
