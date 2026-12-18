@@ -494,15 +494,16 @@ class Node(EventBase):
 
     def update(self, data: NodeDataType) -> None:
         """Update the internal state data."""
-        node_data = copy.deepcopy(data)
-        values_data = node_data["values"]
-        endpoints_data = node_data["endpoints"]
-        # Values and endpoints are kept as objects on the node, not in its data
+        values_data = data["values"]
+        endpoints_data = data["endpoints"]
+        # Values and endpoints are kept as objects on the node, not in its data.
+        # Value, Endpoint and DeviceConfig must not modify their input data in place
+        # because it is not copied.
         self.data = cast(
             NodeBaseDataType,
             {
-                key: value
-                for key, value in node_data.items()
+                key: value if key == "deviceConfig" else copy.deepcopy(value)
+                for key, value in data.items()
                 if key not in ("values", "endpoints")
             },
         )
