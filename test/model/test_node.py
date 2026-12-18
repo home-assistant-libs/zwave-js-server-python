@@ -60,6 +60,8 @@ from zwave_js_server.model.node.health_check import (
 )
 from zwave_js_server.model.node.statistics import NodeStatistics
 from zwave_js_server.model.value import (
+    AllowedRangeValue,
+    AllowedSingleValue,
     ConfigurationValue,
     ConfigurationValueFormat,
     SetConfigParameterResult,
@@ -732,6 +734,182 @@ async def test_abort_firmware_update(multisensor_6, uuid4, mock_command):
         "nodeId": node.node_id,
         "messageId": uuid4,
     }
+
+
+@pytest.mark.parametrize(
+    "state_fixture",
+    ["multisensor_6_state", "wallmote_central_scene_state"],
+)
+def test_node_leaves_input_state_unchanged(
+    client: Client, request: pytest.FixtureRequest, state_fixture: str
+) -> None:
+    """Test building a node and sending value and ready events leaves the input state unchanged."""
+    # Add a buffer value and a configuration value with allowed metadata
+    state = deepcopy(request.getfixturevalue(state_fixture))
+    state["values"].append(
+        {
+            "endpoint": 0,
+            "commandClass": 99,
+            "commandClassName": "User Code",
+            "property": "userCode",
+            "propertyKey": 3,
+            "propertyName": "userCode",
+            "propertyKeyName": "3",
+            "ccVersion": 1,
+            "metadata": {"type": "buffer", "readable": True, "writeable": True},
+            "value": {"type": "Buffer", "data": [164, 14, 170, 86]},
+        }
+    )
+    state["values"].append(
+        {
+            "endpoint": 0,
+            "commandClass": 112,
+            "commandClassName": "Configuration",
+            "property": 250,
+            "propertyName": "Allowed test",
+            "ccVersion": 1,
+            "metadata": {
+                "type": "number",
+                "readable": True,
+                "writeable": True,
+                "allowed": [{"value": 0}, {"from": 5, "to": 10, "step": 5}],
+            },
+            "value": 5,
+        }
+    )
+    snapshot = deepcopy(state)
+
+    # Build the node and update it from the same state
+    node = node_pkg.Node(client, state)
+    node.update(state)
+
+    # The node parses the allowed metadata into a single value and a range
+    assert node.values[f"{node.node_id}-112-0-250"].metadata.allowed == [
+        AllowedSingleValue(value=0),
+        AllowedRangeValue(from_=5, to=10, step=5),
+    ]
+
+    # Send a value update and a metadata update for every value
+    for value in list(node.values.values()):
+        args = {
+            key: value.data[key]
+            for key in (
+                "commandClass",
+                "commandClassName",
+                "endpoint",
+                "property",
+                "propertyKey",
+                "propertyName",
+                "propertyKeyName",
+            )
+            if key in value.data
+        }
+        node.receive_event(
+            Event(
+                "value updated",
+                {
+                    "source": "node",
+                    "event": "value updated",
+                    "nodeId": node.node_id,
+                    "args": {
+                        **args,
+                        "newValue": "changed",
+                        "prevValue": None,
+                    },
+                },
+            )
+        )
+        node.receive_event(
+            Event(
+                "metadata updated",
+                {
+                    "source": "node",
+                    "event": "metadata updated",
+                    "nodeId": node.node_id,
+                    "args": {
+                        **args,
+                        "metadata": {
+                            **value.data["metadata"],
+                            "label": "New",
+                            "allowed": [{"value": 1}],
+                        },
+                    },
+                },
+            )
+        )
+
+    # Send the ready event with the same state
+    node.receive_event(
+        Event(
+            "ready",
+            {
+                "source": "node",
+                "event": "ready",
+                "nodeId": node.node_id,
+                "nodeState": state,
+                "result": [],
+            },
+        )
+    )
+
+    # The state dict still equals the copy taken before the node existed
+    assert state == snapshot
+
+
+@pytest.mark.parametrize("known_before", [True, False], ids=["known_node", "new_node"])
+def test_ready_listener_state_changes_do_not_reach_node(
+    client: Client, multisensor_6_state: dict[str, Any], known_before: bool
+) -> None:
+    """Test a ready listener that edits the event's node state leaves the node unchanged."""
+    # Start from a fully known node or from a node without values and endpoints
+    initial_state = (
+        deepcopy(multisensor_6_state)
+        if known_before
+        else {
+            "nodeId": multisensor_6_state["nodeId"],
+            "status": 1,
+            "ready": False,
+            "values": [],
+            "endpoints": [],
+        }
+    )
+    node = node_pkg.Node(client, initial_state)
+    state = deepcopy(multisensor_6_state)
+
+    # Register a ready listener that changes the endpoint index and every property
+    def change_state(event: dict[str, Any]) -> None:
+        event["nodeState"]["endpoints"][0]["index"] = 2
+        for value in event["nodeState"]["values"]:
+            value["property"] = "changed"
+
+    node.on("ready", change_state)
+
+    # Send the ready event
+    node.receive_event(
+        Event(
+            "ready",
+            {
+                "source": "node",
+                "event": "ready",
+                "nodeId": node.node_id,
+                "nodeState": state,
+                "result": [],
+            },
+        )
+    )
+
+    # The event's endpoint has index 2 and the node's endpoint keeps index 0
+    assert state["endpoints"][0]["index"] == 2
+    assert node.endpoints[0].index == 0
+
+    # The event's values are changed and the node's values keep their properties
+    assert state["values"][0]["property"] == "changed"
+    assert [value.property_ for value in node.values.values()] == [
+        value["property"] for value in multisensor_6_state["values"]
+    ]
+
+    # Every value ID still matches its key in node.values
+    assert [value.value_id for value in node.values.values()] == list(node.values)
 
 
 def test_node_inclusion(multisensor_6_state):

@@ -341,7 +341,7 @@ class Value:
     @property
     def value_id(self) -> str:
         """Return value ID."""
-        return _get_value_id_str_from_dict(self.node, self.data)
+        return self._value_id
 
     @property
     def metadata(self) -> ValueMetadata:
@@ -412,6 +412,7 @@ class Value:
         self.data.pop("prevValue", None)
         if "newValue" in self.data:
             self.data["value"] = self.data.pop("newValue")
+        self._value_id = _get_value_id_str_from_dict(self.node, self.data)
 
         if "metadata" in data:
             self._metadata.update(data["metadata"])

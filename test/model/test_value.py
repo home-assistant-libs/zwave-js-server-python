@@ -2,6 +2,8 @@
 
 from copy import deepcopy
 
+import pytest
+
 from zwave_js_server.const import ConfigurationValueType, SetValueStatus
 from zwave_js_server.model.node import Node
 from zwave_js_server.model.value import (
@@ -11,10 +13,69 @@ from zwave_js_server.model.value import (
     ConfigurationValueFormat,
     MetaDataType,
     SetValueResult,
+    Value,
     ValueDataType,
     ValueMetadata,
     get_value_id_str,
 )
+
+
+@pytest.mark.parametrize(
+    ("data", "update", "expected"),
+    [
+        (
+            {"commandClass": 112, "endpoint": 1, "property": 8, "propertyKey": 255},
+            {"property": 9},
+            "112-1-9-255",
+        ),
+        (
+            {"commandClass": 112, "endpoint": 1, "property": 8, "propertyKey": 255},
+            {"propertyKey": 0},
+            "112-1-8-0",
+        ),
+        (
+            {"commandClass": 112, "endpoint": 1, "property": 8, "propertyKey": 255},
+            {"endpoint": 2},
+            "112-2-8-255",
+        ),
+        (
+            {"commandClass": 112, "property": 8},
+            {"propertyKey": 0},
+            "112-0-8-0",
+        ),
+        (
+            {"commandClass": 112, "property": 8},
+            {"property": "name"},
+            "112-0-name",
+        ),
+    ],
+    ids=[
+        "new_property",
+        "new_property_key",
+        "new_endpoint",
+        "added_property_key",
+        "string_property",
+    ],
+)
+def test_value_id_follows_update(
+    inovelli_switch: Node, data: ValueDataType, update: ValueDataType, expected: str
+) -> None:
+    """Test updating the endpoint, property or property key of a value changes its value ID."""
+    # The value ID starts out built from the initial data
+    value = Value(inovelli_switch, data)
+    assert value.value_id == get_value_id_str(
+        inovelli_switch,
+        data["commandClass"],
+        data["property"],
+        data.get("endpoint"),
+        data.get("propertyKey"),
+    )
+
+    # Update one of the fields the value ID is built from
+    value.update(update)
+
+    # The value ID contains the updated field
+    assert value.value_id == f"{inovelli_switch.node_id}-{expected}"
 
 
 def test_value_size(lock_schlage_be469):
@@ -133,10 +194,11 @@ def test_metadata_allowed_cache_invalidation():
     assert metadata.allowed is None
 
 
-def test_configuration_value_type(inovelli_switch_state):
-    """Test configuration value types."""
+def test_configuration_value_type_from_metadata(inovelli_switch: Node) -> None:
+    """Test the configuration value type follows metadata type, states, range and manual entry."""
+    # A boolean that allows manual entry has the manual entry type
     value = ConfigurationValue(
-        inovelli_switch_state,
+        inovelli_switch,
         ValueDataType(
             commandClass=112,
             property=8,
@@ -153,8 +215,9 @@ def test_configuration_value_type(inovelli_switch_state):
     )
     assert value.configuration_value_type == ConfigurationValueType.MANUAL_ENTRY
 
+    # A boolean with states and no manual entry is enumerated
     value = ConfigurationValue(
-        inovelli_switch_state,
+        inovelli_switch,
         ValueDataType(
             commandClass=112,
             property=8,
@@ -171,8 +234,9 @@ def test_configuration_value_type(inovelli_switch_state):
     )
     assert value.configuration_value_type == ConfigurationValueType.ENUMERATED
 
+    # A boolean without states is a boolean
     value = ConfigurationValue(
-        inovelli_switch_state,
+        inovelli_switch,
         ValueDataType(
             commandClass=112,
             property=8,
@@ -188,8 +252,9 @@ def test_configuration_value_type(inovelli_switch_state):
     )
     assert value.configuration_value_type == ConfigurationValueType.BOOLEAN
 
+    # A number that allows manual entry has the manual entry type
     value = ConfigurationValue(
-        inovelli_switch_state,
+        inovelli_switch,
         ValueDataType(
             commandClass=112,
             property=8,
@@ -206,8 +271,9 @@ def test_configuration_value_type(inovelli_switch_state):
     )
     assert value.configuration_value_type == ConfigurationValueType.MANUAL_ENTRY
 
+    # A number with states and no manual entry is enumerated
     value = ConfigurationValue(
-        inovelli_switch_state,
+        inovelli_switch,
         ValueDataType(
             commandClass=112,
             property=8,
@@ -224,8 +290,9 @@ def test_configuration_value_type(inovelli_switch_state):
     )
     assert value.configuration_value_type == ConfigurationValueType.ENUMERATED
 
+    # A number with a range and no states is a range
     value = ConfigurationValue(
-        inovelli_switch_state,
+        inovelli_switch,
         ValueDataType(
             commandClass=112,
             property=8,
@@ -241,8 +308,9 @@ def test_configuration_value_type(inovelli_switch_state):
     )
     assert value.configuration_value_type == ConfigurationValueType.RANGE
 
+    # A number without range or states is undefined
     value = ConfigurationValue(
-        inovelli_switch_state,
+        inovelli_switch,
         ValueDataType(
             commandClass=112,
             property=8,
@@ -282,10 +350,13 @@ def test_set_value_result_str():
     assert str(result) == "Working (unknown duration)"
 
 
-def test_configuration_value_metadata(inovelli_switch_state):
-    """Test configuration value specific metadata."""
+def test_configuration_value_metadata_parses_optional_fields(
+    inovelli_switch: Node,
+) -> None:
+    """Test configuration-only metadata fields are None when missing and parsed when present."""
+    # Metadata without configuration-only fields leaves them all None
     value = ConfigurationValue(
-        inovelli_switch_state,
+        inovelli_switch,
         ValueDataType(
             commandClass=112,
             property=8,
@@ -309,8 +380,9 @@ def test_configuration_value_metadata(inovelli_switch_state):
     assert metadata.value_size is None
     assert metadata.format is None
 
+    # Metadata with configuration-only fields exposes their parsed values
     value = ConfigurationValue(
-        inovelli_switch_state,
+        inovelli_switch,
         ValueDataType(
             commandClass=112,
             property=8,
