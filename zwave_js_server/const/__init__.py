@@ -223,6 +223,7 @@ class CommandClass(IntEnum):
     TIME_PARAMETERS = 139
     TRANSPORT_SERVICE = 85
     USER_CODE = 99
+    USER_CREDENTIAL = 131
     VERSION = 134
     WAKE_UP = 132
     WINDOW_COVERING = 106
@@ -233,6 +234,8 @@ class CommandClass(IntEnum):
     ZIP_ND = 88
     ZIP_PORTAL = 97
     ZWAVEPLUS_INFO = 94
+    ZWAVE_LONG_RANGE = 4
+    ZWAVE_PROTOCOL = 1
 
 
 class ProtocolVersion(IntEnum):
