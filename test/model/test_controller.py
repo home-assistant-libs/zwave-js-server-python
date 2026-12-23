@@ -1568,6 +1568,50 @@ async def test_rebuild_routes_active(client, multisensor_6):
     assert controller.is_rebuilding_routes is False
 
 
+def test_rebuild_routes_removed_node_in_state(client: Client) -> None:
+    """Test that a removed node in the rebuild routes progress is ignored."""
+    state = json.loads(load_fixture("basic_dump.txt").split("\n")[0])["result"]["state"]
+    state["controller"]["rebuildRoutesProgress"] = {"1": "pending", "44": "pending"}
+
+    ctrl = Controller(client=client, state=state)
+
+    assert 44 not in ctrl.nodes
+    assert ctrl.rebuild_routes_progress == {ctrl.nodes[1]: RebuildRoutesStatus.PENDING}
+
+
+def test_rebuild_routes_removed_node_in_events(
+    client: Client, multisensor_6: Node
+) -> None:
+    """Test that a removed node in the rebuild routes events is ignored."""
+    controller = client.driver.controller
+    assert 44 not in controller.nodes
+    event = Event(
+        type="rebuild routes progress",
+        data={
+            "source": "controller",
+            "event": "rebuild routes progress",
+            "progress": {"44": "pending", "52": "pending"},
+        },
+    )
+    controller.receive_event(event)
+    assert controller.rebuild_routes_progress == {
+        multisensor_6: RebuildRoutesStatus.PENDING
+    }
+    event = Event(
+        type="rebuild routes done",
+        data={
+            "source": "controller",
+            "event": "rebuild routes done",
+            "result": {"44": "failed", "52": "done"},
+        },
+    )
+    controller.receive_event(event)
+    assert controller.rebuild_routes_progress is None
+    assert controller.last_rebuild_routes_result == {
+        multisensor_6: RebuildRoutesStatus.DONE
+    }
+
+
 async def test_statistics_updated(controller):
     """Test that statistics get updated on events."""
     assert controller.statistics.nak == 0
