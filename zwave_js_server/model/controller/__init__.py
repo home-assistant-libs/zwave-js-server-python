@@ -100,10 +100,14 @@ class Controller(EventBase):
     def _generate_rebuild_routes_status(
         self, data: dict[str, str]
     ) -> dict[Node, RebuildRoutesStatus]:
-        """Generate rebuild routes status."""
+        """Generate rebuild routes status.
+
+        The driver can still list a node that was removed while routes were rebuilt.
+        """
         return {
-            self.nodes[int(node_id)]: RebuildRoutesStatus(status)
+            node: RebuildRoutesStatus(status)
             for node_id, status in data.items()
+            if (node := self.nodes.get(int(node_id))) is not None
         }
 
     @property
