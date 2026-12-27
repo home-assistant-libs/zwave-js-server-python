@@ -43,28 +43,12 @@ from .rebuild_routes import (
     RebuildRoutesOptionsDataType,
     RebuildRoutesStatus,
 )
-from .statistics import (
-    ControllerLifelineRoutes,
-    ControllerStatistics,
-    ControllerStatisticsDataType,
-)
+from .statistics import ControllerLifelineRoutes, ControllerStatistics
 
 if TYPE_CHECKING:
     from ...client import Client
 
 _LOGGER = logging.getLogger(__package__)
-
-DEFAULT_CONTROLLER_STATISTICS = ControllerStatisticsDataType(
-    messagesTX=0,
-    messagesRX=0,
-    messagesDroppedTX=0,
-    messagesDroppedRX=0,
-    NAK=0,
-    CAN=0,
-    timeoutACK=0,
-    timeoutResponse=0,
-    timeoutCallback=0,
-)
 
 
 class Controller(EventBase):
@@ -77,7 +61,6 @@ class Controller(EventBase):
         self.nodes: dict[int, Node] = {}
         self._rebuild_routes_progress: dict[Node, RebuildRoutesStatus] | None = None
         self._last_rebuild_routes_result: dict[Node, RebuildRoutesStatus] | None = None
-        self._statistics = ControllerStatistics(DEFAULT_CONTROLLER_STATISTICS)
         for node_state in state["nodes"]:
             node = Node(client, node_state)
             self.nodes[node.node_id] = node
@@ -201,9 +184,9 @@ class Controller(EventBase):
         return self.data.get("supportsTimers")
 
     @property
-    def is_rebuilding_routes(self) -> bool | None:
+    def is_rebuilding_routes(self) -> bool:
         """Return is_rebuilding_routes."""
-        return self.data.get("isRebuildingRoutes")
+        return self.data["isRebuildingRoutes"]
 
     @property
     def statistics(self) -> ControllerStatistics:
@@ -273,9 +256,7 @@ class Controller(EventBase):
         """Update controller data."""
         self.data = data
         self.__dict__.pop("zwave_chip_type", None)
-        self._statistics = ControllerStatistics(
-            self.data.get("statistics", DEFAULT_CONTROLLER_STATISTICS)
-        )
+        self._statistics = ControllerStatistics(self.data["statistics"])
         if "rebuildRoutesProgress" in self.data:
             self._rebuild_routes_progress = self._generate_rebuild_routes_status(
                 self.data["rebuildRoutesProgress"]
@@ -1155,19 +1136,19 @@ class Controller(EventBase):
         # update `self.data` once upstream semantics are confirmed.
 
     def handle_network_joined(self, event: Event) -> None:
-        """Process a `network joined` event (schema 47+)."""
+        """Process a `network joined` event."""
 
     def handle_network_left(self, event: Event) -> None:
-        """Process a `network left` event (schema 47+)."""
+        """Process a `network left` event."""
 
     def handle_joining_network_failed(self, event: Event) -> None:
-        """Process a `joining network failed` event (schema 47+)."""
+        """Process a `joining network failed` event."""
 
     def handle_joining_network_show_dsk(self, event: Event) -> None:
-        """Process a `joining network show dsk` event (schema 47+)."""
+        """Process a `joining network show dsk` event."""
 
     def handle_joining_network_done(self, event: Event) -> None:
-        """Process a `joining network done` event (schema 47+)."""
+        """Process a `joining network done` event."""
 
     def handle_leaving_network_failed(self, event: Event) -> None:
-        """Process a `leaving network failed` event (schema 47+)."""
+        """Process a `leaving network failed` event."""

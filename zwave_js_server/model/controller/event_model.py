@@ -306,7 +306,7 @@ class StatusChangedEventModel(BaseControllerEventModel):
 
 
 class NetworkFoundEventModel(BaseControllerEventModel):
-    """Model for `network found` event data (schema 47+)."""
+    """Model for `network found` event data."""
 
     event: Literal["network found"]
     homeId: int
@@ -324,31 +324,31 @@ class NetworkFoundEventModel(BaseControllerEventModel):
 
 
 class NetworkJoinedEventModel(BaseControllerEventModel):
-    """Model for `network joined` event data (schema 47+)."""
+    """Model for `network joined` event data."""
 
     event: Literal["network joined"]
 
 
 class NetworkLeftEventModel(BaseControllerEventModel):
-    """Model for `network left` event data (schema 47+)."""
+    """Model for `network left` event data."""
 
     event: Literal["network left"]
 
 
 class JoiningNetworkFailedEventModel(BaseControllerEventModel):
-    """Model for `joining network failed` event data (schema 47+)."""
+    """Model for `joining network failed` event data."""
 
     event: Literal["joining network failed"]
 
 
 class LeavingNetworkFailedEventModel(BaseControllerEventModel):
-    """Model for `leaving network failed` event data (schema 47+)."""
+    """Model for `leaving network failed` event data."""
 
     event: Literal["leaving network failed"]
 
 
 class JoiningNetworkShowDSKEventModel(BaseControllerEventModel):
-    """Model for `joining network show dsk` event data (schema 47+)."""
+    """Model for `joining network show dsk` event data."""
 
     event: Literal["joining network show dsk"]
     dsk: str
@@ -364,7 +364,7 @@ class JoiningNetworkShowDSKEventModel(BaseControllerEventModel):
 
 
 class JoiningNetworkDoneEventModel(BaseControllerEventModel):
-    """Model for `joining network done` event data (schema 47+)."""
+    """Model for `joining network done` event data."""
 
     event: Literal["joining network done"]
 

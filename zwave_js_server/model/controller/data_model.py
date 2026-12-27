@@ -9,14 +9,14 @@ from .statistics import ControllerStatisticsDataType
 
 
 class ZWaveApiVersionDataType(TypedDict):
-    """Represent a Z-Wave API version (schema 47+)."""
+    """Represent a Z-Wave API version."""
 
     kind: Literal["official", "legacy"]
     version: int
 
 
 class UnknownZWaveChipTypeDataType(TypedDict):
-    """Represent an unknown Z-Wave chip type descriptor (schema 47+)."""
+    """Represent an unknown Z-Wave chip type descriptor."""
 
     type: int
     version: int
@@ -24,7 +24,7 @@ class UnknownZWaveChipTypeDataType(TypedDict):
 
 @dataclass(frozen=True)
 class ZWaveChipType:
-    """Z-Wave chip type descriptor (schema 47+).
+    """Z-Wave chip type descriptor.
 
     For known chips, `name` is set (e.g. ``"ZW0700"``).
     For unknown chips, `type` and `version` are set instead.
@@ -91,7 +91,6 @@ class ControllerDataType(TypedDict):
     rfRegion: NotRequired[int]
     rebuildRoutesProgress: NotRequired[dict[str, str]]
     supportsLongRange: NotRequired[bool]
-    # Schema 47+ properties
     isSIS: NotRequired[bool]
     maxPayloadSize: NotRequired[int]
     maxPayloadSizeLR: NotRequired[int]
