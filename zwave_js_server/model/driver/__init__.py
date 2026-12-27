@@ -134,7 +134,7 @@ class FirmwareUpdateProgressEventModel(BaseDriverEventModel):
 
 
 class ErrorEventModel(BaseDriverEventModel):
-    """Model for `error` event data (schema 47+)."""
+    """Model for `error` event data."""
 
     event: Literal["error"]
     error: str
@@ -150,7 +150,7 @@ class ErrorEventModel(BaseDriverEventModel):
 
 
 class BootloaderReadyEventModel(BaseDriverEventModel):
-    """Model for `bootloader ready` event data (schema 47+)."""
+    """Model for `bootloader ready` event data."""
 
     event: Literal["bootloader ready"]
 
@@ -168,16 +168,14 @@ DRIVER_EVENT_MODEL_MAP: dict[str, type[BaseDriverEventModel]] = {
 
 
 class DriverDataType(TypedDict):
-    """Represent the wire-format driver state dict (schema 47+)."""
+    """Represent the wire-format driver state dict."""
 
     # https://github.com/zwave-js/zwave-js-server/blob/92aaa8e84890fc93e822da23ece038383e4c42d3/src/lib/state.ts#L60-L73
     logConfig: LogConfigDataType
     statisticsEnabled: bool
-    # Schema 47+ fields
     ready: bool
     allNodesReady: bool
     configVersion: str
-    # Schema 53+ fields
     serialPort: NotRequired[str]
 
 
@@ -200,7 +198,7 @@ class Driver(EventBase):
         """Initialize driver."""
         super().__init__()
         self.client = client
-        self.data: DriverDataType = state.get("driver", {})
+        self.data: DriverDataType = state["driver"]
         self.controller = Controller(client, state)
         self.log_config = LogConfig.from_dict(log_config)
         self.config_manager = ConfigManager(client)
@@ -222,19 +220,19 @@ class Driver(EventBase):
         return self._firmware_update_progress
 
     @property
-    def ready(self) -> bool | None:
+    def ready(self) -> bool:
         """Return whether the driver is ready."""
-        return self.data.get("ready")
+        return self.data["ready"]
 
     @property
-    def all_nodes_ready(self) -> bool | None:
+    def all_nodes_ready(self) -> bool:
         """Return whether all nodes are ready."""
-        return self.data.get("allNodesReady")
+        return self.data["allNodesReady"]
 
     @property
-    def config_version(self) -> str | None:
+    def config_version(self) -> str:
         """Return the device-config files version."""
-        return self.data.get("configVersion")
+        return self.data["configVersion"]
 
     @property
     def serial_port(self) -> str | None:
