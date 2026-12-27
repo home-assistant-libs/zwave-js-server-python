@@ -60,7 +60,7 @@ from zwave_js_server.model.node.health_check import (
     RouteHealthCheckResult,
     RouteHealthCheckResultDataType,
 )
-from zwave_js_server.model.node.statistics import NodeStatistics
+from zwave_js_server.model.node.statistics import NodeStatistics, NodeStatisticsDataType
 from zwave_js_server.model.notification import (
     EntryControlCapability,
     NotificationCapability,
@@ -855,6 +855,221 @@ def test_node_ready_event(switch_enbrighten_zw3010_state):
     node.receive_event(event)
 
     assert len(node.values) > 0
+
+
+VALUE_ARGS = {
+    "commandClassName": "Configuration",
+    "commandClass": 112,
+    "endpoint": 0,
+    "property": 4,
+    "propertyName": "Motion sensor sensitivity",
+}
+LAST_SEEN = "2023-07-18T15:42:34.701Z"
+
+
+def _node_data(node: Node) -> dict[str, Any]:
+    """Return a deep copy of the data dicts of a node and its children."""
+    return deepcopy(
+        {
+            "node": node.data,
+            "statistics": node.statistics.data,
+            "device_config": node.device_config.data,
+            "endpoints": {
+                index: endpoint.data for index, endpoint in node.endpoints.items()
+            },
+            "values": {
+                value_id: (value.data, value.metadata.data)
+                for value_id, value in node.values.items()
+            },
+        }
+    )
+
+
+@pytest.fixture(name="node_state")
+def node_state_fixture(multisensor_6_state: dict[str, Any]) -> dict[str, Any]:
+    """Return a multisensor 6 node state with last seen set."""
+    return {**deepcopy(multisensor_6_state), "lastSeen": LAST_SEEN}
+
+
+def test_node_keeps_input_data(client: Client, node_state: dict[str, Any]) -> None:
+    """Test that creating a node doesn't change the given data."""
+    expected_state = deepcopy(node_state)
+
+    node = Node(client, data=node_state)
+
+    assert node_state == expected_state
+    assert node.statistics.last_seen == datetime(2023, 7, 18, 15, 42, 34, 701000, UTC)
+    assert node.data["statistics"] == {
+        **expected_state["statistics"],
+        "lastSeen": "2023-07-18T15:42:34.701000+00:00",
+    }
+    assert node.statistics.data is node.data["statistics"]
+
+
+def test_ready_event_keeps_input_data(
+    multisensor_6: Node, node_state: dict[str, Any]
+) -> None:
+    """Test that a ready event doesn't change the node state in the event."""
+    expected_state = deepcopy(node_state)
+    event = Event(
+        type="ready",
+        data={
+            "source": "node",
+            "event": "ready",
+            "nodeId": 52,
+            "nodeState": node_state,
+        },
+    )
+
+    multisensor_6.receive_event(event)
+    multisensor_6.receive_event(
+        Event(
+            type="value updated",
+            data={
+                "source": "node",
+                "event": "value updated",
+                "nodeId": 52,
+                "args": {**VALUE_ARGS, "newValue": 1, "prevValue": 5},
+            },
+        )
+    )
+    multisensor_6.receive_event(
+        Event(
+            type="metadata updated",
+            data={
+                "source": "node",
+                "event": "metadata updated",
+                "nodeId": 52,
+                "args": {
+                    **VALUE_ARGS,
+                    "metadata": {
+                        "type": "number",
+                        "readable": True,
+                        "writeable": False,
+                        "states": {"0": "Off"},
+                    },
+                },
+            },
+        )
+    )
+
+    assert node_state == expected_state
+    assert event.data["nodeState"] is node_state
+    assert multisensor_6.values["52-112-0-4"].value == 1
+    assert multisensor_6.values["52-112-0-4"].metadata.states == {"0": "Off"}
+    assert multisensor_6.statistics.last_seen == datetime(
+        2023, 7, 18, 15, 42, 34, 701000, UTC
+    )
+
+
+@pytest.mark.parametrize(
+    "event_data",
+    [
+        {
+            "event": "value updated",
+            "args": {**VALUE_ARGS, "newValue": 1, "prevValue": 5},
+        },
+        {
+            "event": "value added",
+            "args": {**VALUE_ARGS, "property": 999, "newValue": 1},
+        },
+        {
+            "event": "value removed",
+            "args": {**VALUE_ARGS, "prevValue": 5},
+        },
+        {
+            "event": "metadata updated",
+            "args": {
+                **VALUE_ARGS,
+                "metadata": {
+                    "type": "number",
+                    "readable": True,
+                    "writeable": False,
+                    "states": {"0": "Off"},
+                },
+            },
+        },
+        {
+            "event": "statistics updated",
+            "statistics": {
+                "commandsTX": 1,
+                "commandsRX": 2,
+                "commandsDroppedTX": 3,
+                "commandsDroppedRX": 4,
+                "timeoutResponse": 5,
+                "lastSeen": "2024-01-01T00:00:00.000Z",
+            },
+        },
+        {"event": "wake up"},
+        {"event": "interview started"},
+    ],
+    ids=lambda event_data: event_data["event"],
+)
+def test_node_event_keeps_shared_data(
+    client: Client, node_state: dict[str, Any], event_data: dict[str, Any]
+) -> None:
+    """Test that a node event doesn't change the given data or another node."""
+    expected_state = deepcopy(node_state)
+    node = Node(client, data=node_state)
+    other_node = Node(client, data=node_state)
+    node_data = _node_data(node)
+    other_node_data = _node_data(other_node)
+
+    node.receive_event(
+        Event(
+            type=event_data["event"],
+            data={"source": "node", "nodeId": 52, **deepcopy(event_data)},
+        )
+    )
+
+    assert _node_data(node) != node_data
+    assert node_state == expected_state
+    assert _node_data(other_node) == other_node_data
+
+
+async def test_set_name_keeps_shared_data(
+    client: Client,
+    node_state: dict[str, Any],
+    mock_command: MockCommandProtocol,
+    uuid4: str,
+) -> None:
+    """Test that setting the name doesn't change the given data or another node."""
+    expected_state = deepcopy(node_state)
+    node = Node(client, data=node_state)
+    other_node = Node(client, data=node_state)
+    ack_commands = mock_command({"command": "node.set_name", "nodeId": 52}, {})
+
+    await node.async_set_name(name="new_name")
+
+    assert ack_commands == [
+        {
+            "command": "node.set_name",
+            "nodeId": 52,
+            "name": "new_name",
+            "updateCC": True,
+            "messageId": uuid4,
+        }
+    ]
+    assert node.name == "new_name"
+    assert other_node.name is None
+    assert node_state == expected_state
+
+
+def test_default_statistics_not_changed(
+    client: Client, lock_schlage_be469_state: dict[str, Any]
+) -> None:
+    """Test that last seen isn't written to the default statistics."""
+    node = Node(client, data=deepcopy(lock_schlage_be469_state))
+
+    assert node.statistics.last_seen == datetime(2023, 7, 18, 15, 42, 34, 701000, UTC)
+    assert node.data["statistics"] is not node_pkg.DEFAULT_NODE_STATISTICS
+    assert node_pkg.DEFAULT_NODE_STATISTICS == NodeStatisticsDataType(
+        commandsTX=0,
+        commandsRX=0,
+        commandsDroppedTX=0,
+        commandsDroppedRX=0,
+        timeoutResponse=0,
+    )
 
 
 async def test_node_status_events(multisensor_6):

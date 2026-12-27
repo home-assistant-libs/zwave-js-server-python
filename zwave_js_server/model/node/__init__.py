@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import asyncio
-import copy
 from datetime import datetime
 import logging
 from typing import TYPE_CHECKING, Any, Literal, cast
@@ -500,16 +499,18 @@ class Node(EventBase):
                 pass
 
     def update(self, data: NodeDataType) -> None:
-        """Update the internal state data."""
-        node_data = copy.deepcopy(data)
-        values_data = node_data["values"]
-        endpoints_data = node_data["endpoints"]
-        # Values and endpoints are kept as objects on the node, not in its data
+        """Update the internal state data.
+
+        The given data is not changed. The node keeps references to its nested data.
+        """
+        # Values and endpoints are kept as objects on the node, not in its data.
+        # The given data is not copied in depth: nested data is shared with it,
+        # so the node must never change nested data in place.
         self.data = cast(
             NodeBaseDataType,
             {
                 key: value
-                for key, value in node_data.items()
+                for key, value in data.items()
                 if key not in ("values", "endpoints")
             },
         )
@@ -519,9 +520,12 @@ class Node(EventBase):
         else:
             self._device_class = DeviceClass(device_class)
 
-        self._statistics = NodeStatistics(
-            self.client, self.data.get("statistics", DEFAULT_NODE_STATISTICS)
-        )
+        # Last seen is written to the statistics data below, so the node needs
+        # its own copy of it.
+        self.data["statistics"] = statistics = self.data.get(
+            "statistics", DEFAULT_NODE_STATISTICS
+        ).copy()
+        self._statistics = NodeStatistics(self.client, statistics)
         if last_seen := data.get("lastSeen"):
             self._last_seen = datetime.fromisoformat(last_seen)
         if not self._statistics.last_seen and self.last_seen:
@@ -533,8 +537,8 @@ class Node(EventBase):
             for group in self.data.get("endpointGroups", [])
         }
 
-        self._update_values(values_data)
-        self._update_endpoints(endpoints_data)
+        self._update_values(data["values"])
+        self._update_endpoints(data["endpoints"])
 
     def get_command_class_values(
         self, command_class: CommandClass, endpoint: int | None = None
