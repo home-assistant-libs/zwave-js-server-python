@@ -1,8 +1,12 @@
 """Test value model."""
 
 from copy import deepcopy
+from typing import Any
+
+import pytest
 
 from zwave_js_server.const import ConfigurationValueType, SetValueStatus
+from zwave_js_server.event import Event
 from zwave_js_server.model.node import Node
 from zwave_js_server.model.value import (
     AllowedRangeValue,
@@ -11,6 +15,7 @@ from zwave_js_server.model.value import (
     ConfigurationValueFormat,
     MetaDataType,
     SetValueResult,
+    Value,
     ValueDataType,
     ValueMetadata,
     get_value_id_str,
@@ -133,11 +138,11 @@ def test_metadata_allowed_cache_invalidation():
     assert metadata.allowed is None
 
 
-def test_configuration_value_type(inovelli_switch_state):
+def test_configuration_value_type(inovelli_switch: Node) -> None:
     """Test configuration value types."""
     value = ConfigurationValue(
-        inovelli_switch_state,
-        ValueDataType(
+        inovelli_switch,
+        data=ValueDataType(
             commandClass=112,
             property=8,
             propertyName="8",
@@ -154,8 +159,8 @@ def test_configuration_value_type(inovelli_switch_state):
     assert value.configuration_value_type == ConfigurationValueType.MANUAL_ENTRY
 
     value = ConfigurationValue(
-        inovelli_switch_state,
-        ValueDataType(
+        inovelli_switch,
+        data=ValueDataType(
             commandClass=112,
             property=8,
             propertyName="8",
@@ -172,8 +177,8 @@ def test_configuration_value_type(inovelli_switch_state):
     assert value.configuration_value_type == ConfigurationValueType.ENUMERATED
 
     value = ConfigurationValue(
-        inovelli_switch_state,
-        ValueDataType(
+        inovelli_switch,
+        data=ValueDataType(
             commandClass=112,
             property=8,
             propertyName="8",
@@ -189,8 +194,8 @@ def test_configuration_value_type(inovelli_switch_state):
     assert value.configuration_value_type == ConfigurationValueType.BOOLEAN
 
     value = ConfigurationValue(
-        inovelli_switch_state,
-        ValueDataType(
+        inovelli_switch,
+        data=ValueDataType(
             commandClass=112,
             property=8,
             propertyName="8",
@@ -207,8 +212,8 @@ def test_configuration_value_type(inovelli_switch_state):
     assert value.configuration_value_type == ConfigurationValueType.MANUAL_ENTRY
 
     value = ConfigurationValue(
-        inovelli_switch_state,
-        ValueDataType(
+        inovelli_switch,
+        data=ValueDataType(
             commandClass=112,
             property=8,
             propertyName="8",
@@ -225,8 +230,8 @@ def test_configuration_value_type(inovelli_switch_state):
     assert value.configuration_value_type == ConfigurationValueType.ENUMERATED
 
     value = ConfigurationValue(
-        inovelli_switch_state,
-        ValueDataType(
+        inovelli_switch,
+        data=ValueDataType(
             commandClass=112,
             property=8,
             propertyName="8",
@@ -242,8 +247,8 @@ def test_configuration_value_type(inovelli_switch_state):
     assert value.configuration_value_type == ConfigurationValueType.RANGE
 
     value = ConfigurationValue(
-        inovelli_switch_state,
-        ValueDataType(
+        inovelli_switch,
+        data=ValueDataType(
             commandClass=112,
             property=8,
             propertyName="8",
@@ -282,11 +287,11 @@ def test_set_value_result_str():
     assert str(result) == "Working (unknown duration)"
 
 
-def test_configuration_value_metadata(inovelli_switch_state):
+def test_configuration_value_metadata(inovelli_switch: Node) -> None:
     """Test configuration value specific metadata."""
     value = ConfigurationValue(
-        inovelli_switch_state,
-        ValueDataType(
+        inovelli_switch,
+        data=ValueDataType(
             commandClass=112,
             property=8,
             propertyName="8",
@@ -310,8 +315,8 @@ def test_configuration_value_metadata(inovelli_switch_state):
     assert metadata.format is None
 
     value = ConfigurationValue(
-        inovelli_switch_state,
-        ValueDataType(
+        inovelli_switch,
+        data=ValueDataType(
             commandClass=112,
             property=8,
             propertyName="8",
@@ -340,3 +345,160 @@ def test_configuration_value_metadata(inovelli_switch_state):
     assert metadata.no_bulk_support
     assert metadata.value_size == 1
     assert metadata.format == ConfigurationValueFormat.SIGNED_INTEGER
+
+
+@pytest.mark.parametrize(
+    ("value_data", "value_id"),
+    [
+        pytest.param(
+            ValueDataType(commandClass=32, property="foo"),
+            "52-32-0-foo",
+            id="no_endpoint",
+        ),
+        pytest.param(
+            ValueDataType(commandClass=32, property="foo", endpoint=2),
+            "52-32-2-foo",
+            id="endpoint",
+        ),
+        pytest.param(
+            ValueDataType(commandClass=112, property=8, propertyKey=0),
+            "52-112-0-8-0",
+            id="property_key_zero",
+        ),
+        pytest.param(
+            ValueDataType(commandClass=91, property="scene", propertyKey="005"),
+            "52-91-0-scene-005",
+            id="string_property_key",
+        ),
+    ],
+)
+def test_value_id(
+    multisensor_6: Node, value_data: ValueDataType, value_id: str
+) -> None:
+    """Test the value ID of a value."""
+    value = Value(multisensor_6, data=value_data)
+
+    assert value.value_id == value_id
+    assert repr(value) == f"Value(value_id={value_id!r})"
+
+
+def test_value_id_computed_once(multisensor_6: Node) -> None:
+    """Test that the value ID is computed once."""
+    value = multisensor_6.values["52-32-0-currentValue"]
+
+    value_id = value.value_id
+
+    assert value_id == "52-32-0-currentValue"
+    assert value.value_id is value_id
+
+
+@pytest.mark.parametrize(
+    "event_type", ["value added", "value updated", "metadata updated"]
+)
+def test_value_id_after_value_event(multisensor_6: Node, event_type: str) -> None:
+    """Test that a value event keeps the value ID."""
+    value = multisensor_6.values["52-112-0-2"]
+    event = Event(
+        type=event_type,
+        data={
+            "source": "node",
+            "event": event_type,
+            "nodeId": 52,
+            "args": {
+                "commandClassName": "Configuration",
+                "commandClass": 112,
+                "property": 2,
+                "propertyName": "Wake up 10 minutes on Power On",
+                "newValue": 1,
+                "prevValue": 0,
+            },
+        },
+    )
+    multisensor_6.receive_event(event)
+
+    assert event.data["value"] is value
+    assert value.value_id == "52-112-0-2"
+    assert [val.value_id for val in multisensor_6.values.values()] == list(
+        multisensor_6.values
+    )
+
+
+def test_value_id_after_node_update(
+    multisensor_6: Node, multisensor_6_state: dict[str, Any]
+) -> None:
+    """Test that a node update keeps the value objects and their value IDs."""
+    value = multisensor_6.values["52-32-0-currentValue"]
+
+    multisensor_6.update(data=deepcopy(multisensor_6_state))
+
+    assert multisensor_6.values["52-32-0-currentValue"] is value
+    assert value.value_id == "52-32-0-currentValue"
+    assert [val.value_id for val in multisensor_6.values.values()] == list(
+        multisensor_6.values
+    )
+
+
+def test_value_id_after_node_id_change(
+    multisensor_6: Node, multisensor_6_state: dict[str, Any]
+) -> None:
+    """Test that a changed node ID gives new values with new value IDs."""
+    value = multisensor_6.values["52-32-0-currentValue"]
+
+    multisensor_6.update(data={**deepcopy(multisensor_6_state), "nodeId": 53})
+
+    assert value.value_id == "52-32-0-currentValue"
+    assert "52-32-0-currentValue" not in multisensor_6.values
+    assert multisensor_6.values["53-32-0-currentValue"] is not value
+    assert [val.value_id for val in multisensor_6.values.values()] == list(
+        multisensor_6.values
+    )
+
+
+def test_value_id_fixed_at_creation(multisensor_6: Node) -> None:
+    """Test that a direct value update does not change the value ID.
+
+    No library path updates a value with data of another value ID: the node only
+    updates a value that it found by this ID.
+    """
+    value = multisensor_6.values["52-32-0-currentValue"]
+
+    value.update(
+        data=ValueDataType(
+            commandClass=32,
+            commandClassName="Basic",
+            property="currentValue",
+            endpoint=1,
+        )
+    )
+
+    assert value.endpoint == 1
+    assert value.value_id == "52-32-0-currentValue"
+
+
+def test_value_notification_value_id(wallmote_central_scene: Node) -> None:
+    """Test the value ID of a value notification for a known value."""
+    event = Event(
+        type="value notification",
+        data={
+            "source": "node",
+            "event": "value notification",
+            "nodeId": 35,
+            "args": {
+                "commandClass": 91,
+                "commandClassName": "Central Scene",
+                "property": "scene",
+                "propertyKey": "002",
+                "propertyName": "scene",
+                "propertyKeyName": "002",
+                "ccVersion": 2,
+                "value": 1,
+            },
+        },
+    )
+
+    wallmote_central_scene.receive_event(event)
+
+    assert event.data["value_notification"].value_id == "35-91-0-scene-002"
+    assert wallmote_central_scene.values["35-91-0-scene-002"].value_id == (
+        "35-91-0-scene-002"
+    )
