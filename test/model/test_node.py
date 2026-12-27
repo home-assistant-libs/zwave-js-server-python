@@ -47,6 +47,7 @@ from zwave_js_server.exceptions import (
     UnwriteableValue,
 )
 from zwave_js_server.model import endpoint as endpoint_pkg, node as node_pkg
+from zwave_js_server.model.duration import Duration
 from zwave_js_server.model.node import Node
 from zwave_js_server.model.node.firmware import (
     NodeFirmwareUpdateInfo,
@@ -3381,34 +3382,42 @@ async def test_get_raw_config_parameter_value(
     }
 
 
-async def test_supervision_result(inovelli_switch: node_pkg.Node, uuid4, mock_command):
-    """Test Supervision Result."""
+@pytest.mark.parametrize(
+    ("result_data", "expected_duration"),
+    [
+        ({"status": 1, "remainingDuration": "default"}, Duration("default")),
+        ({"status": 1}, None),
+    ],
+    ids=["with_duration", "without_duration"],
+)
+async def test_supervision_result(
+    inovelli_switch: Node,
+    uuid4: str,
+    mock_command: MockCommandProtocol,
+    result_data: dict[str, Any],
+    expected_duration: Duration | None,
+) -> None:
+    """Test Supervision Result from a command response."""
     node = inovelli_switch
 
-    mock_command(
+    ack_commands = mock_command(
         {"command": "endpoint.set_raw_config_parameter_value", "nodeId": node.node_id},
-        {"result": {"status": 1, "remainingDuration": "default"}},
+        {"result": result_data},
     )
 
-    result = await node.async_set_raw_config_parameter_value(1, 1)
+    result = await node.async_set_raw_config_parameter_value(new_value=1, property_=1)
+    assert result.status is CommandStatus.ACCEPTED
     assert result.result.status is SupervisionStatus.WORKING
-    duration = result.result.remaining_duration
-    assert duration.unit == "default"
-
-
-async def test_supervision_result_invalid(
-    inovelli_switch: node_pkg.Node, uuid4, mock_command
-):
-    """Test invalid Supervision Result."""
-    node = inovelli_switch
-
-    mock_command(
-        {"command": "endpoint.set_raw_config_parameter_value", "nodeId": node.node_id},
-        {"result": {"status": 1}},
-    )
-
-    with pytest.raises(ValueError):
-        await node.async_set_raw_config_parameter_value(1, 1)
+    assert result.result.remaining_duration == expected_duration
+    assert len(ack_commands) == 1
+    assert ack_commands[0] == {
+        "command": "endpoint.set_raw_config_parameter_value",
+        "nodeId": node.node_id,
+        "endpoint": 0,
+        "parameter": 1,
+        "value": 1,
+        "messageId": uuid4,
+    }
 
 
 async def test_node_info_received_event(multisensor_6: node_pkg.Node):
