@@ -616,6 +616,78 @@ async def test_log_server(
     client.disable_server_logging()
 
 
+@pytest.mark.parametrize(
+    ("server_level", "expected_level", "expected_warnings"),
+    [
+        (LogLevel.DEBUG, logging.DEBUG, 1),
+        (LogLevel.ERROR, logging.INFO, 0),
+        (LogLevel.INFO, logging.INFO, 0),
+        (None, logging.INFO, 0),
+    ],
+    ids=["more_verbose", "less_verbose", "equal", "no_level"],
+)
+async def test_enable_server_logging_log_level(
+    client: Client,
+    driver: Driver,
+    caplog: pytest.LogCaptureFixture,
+    mock_command: MockCommandProtocol,
+    server_level: LogLevel | None,
+    expected_level: int,
+    expected_warnings: int,
+) -> None:
+    """Test library log level when server logging is enabled."""
+    mock_command({"command": "start_listening_logs"}, {})
+    caplog.set_level(logging.INFO, logger=LOGGER.name)
+    driver.log_config = LogConfig(level=server_level)
+
+    await client.enable_server_logging()
+
+    assert client.server_logging_enabled
+    assert LOGGER.level == expected_level
+    assert caplog.text.count("more verbose than library logging") == expected_warnings
+
+
+@pytest.mark.parametrize(
+    ("config", "expected_level", "expected_warnings"),
+    [
+        ({"level": "silly"}, logging.DEBUG, 1),
+        ({"level": "error"}, logging.INFO, 0),
+        ({"level": "info"}, logging.INFO, 0),
+        ({}, logging.INFO, 0),
+    ],
+    ids=["more_verbose", "less_verbose", "equal", "no_level"],
+)
+async def test_log_config_updated_log_level(
+    client: Client,
+    driver: Driver,
+    caplog: pytest.LogCaptureFixture,
+    mock_command: MockCommandProtocol,
+    config: dict[str, Any],
+    expected_level: int,
+    expected_warnings: int,
+) -> None:
+    """Test library log level on a log config updated event."""
+    mock_command({"command": "start_listening_logs"}, {})
+    caplog.set_level(logging.INFO, logger=LOGGER.name)
+    await client.enable_server_logging()
+    assert "more verbose than library logging" not in caplog.text
+
+    driver.receive_event(
+        Event(
+            type="log config updated",
+            data={
+                "source": "driver",
+                "event": "log config updated",
+                "config": config,
+            },
+        )
+    )
+
+    assert LOGGER.level == expected_level
+    assert caplog.text.count("more verbose than library logging") == expected_warnings
+    assert "Error handling event" not in caplog.text
+
+
 @pytest.fixture(name="multisensor_6_in_state")
 def multisensor_6_in_state_fixture(
     result: dict[str, Any], multisensor_6_state: dict[str, Any]

@@ -57,6 +57,20 @@ LOGGER = logging.getLogger(__package__)
 SERVER_LOGGER = logging.getLogger(f"{__package__}.server")
 
 
+def _match_server_log_level(log_level: LogLevel | None) -> None:
+    """Make the library log level match a more verbose server log level."""
+    if not log_level or (level := LOG_LEVEL_MAP[log_level]) >= LOGGER.level:
+        return
+    LOGGER.warning(
+        (
+            "Server logging is currently more verbose than library logging, "
+            "setting library log level to %s to match."
+        ),
+        logging.getLevelName(level),
+    )
+    LOGGER.setLevel(level)
+
+
 class Client:
     """Class to manage the IoT connection."""
 
@@ -371,17 +385,7 @@ class Client:
             raise InvalidState(
                 "Can't enable server logging when not connected to server"
             )
-        if (log_level := self.driver.log_config.level) and (
-            level := LOG_LEVEL_MAP[log_level]
-        ) < LOGGER.level:
-            LOGGER.warning(
-                (
-                    "Server logging is currently more verbose than library logging, "
-                    "setting library log level to %s to match."
-                ),
-                logging.getLevelName(level),
-            )
-            LOGGER.setLevel(level)
+        _match_server_log_level(self.driver.log_config.level)
 
         if self._server_logging_enabled:
             return
@@ -401,17 +405,7 @@ class Client:
 
         def handle_log_config_updates(event: dict) -> None:
             """Handle driver `log config updated` events."""
-            if (log_level := event["config"]["level"].lower()) and (
-                level := LOG_LEVEL_MAP[log_level]
-            ) < LOGGER.level:
-                LOGGER.warning(
-                    (
-                        "Server logging is currently more verbose than library "
-                        "logging, setting library log level to %s to match."
-                    ),
-                    logging.getLevelName(level),
-                )
-            LOGGER.setLevel(level)
+            _match_server_log_level(event["log_config"].level)
 
         self._server_logger_unsubs = [
             self.driver.on("logging", handle_server_logs),
