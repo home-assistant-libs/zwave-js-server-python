@@ -43,15 +43,6 @@ class LogConfigUpdatedEventModel(BaseDriverEventModel):
     event: Literal["log config updated"]
     config: LogConfigDataType
 
-    @classmethod
-    def from_dict(cls, data: dict) -> LogConfigUpdatedEventModel:
-        """Initialize from dict."""
-        return cls(
-            source=data["source"],
-            event=data["event"],
-            config=data["config"],
-        )
-
 
 class AllNodesReadyEventModel(BaseDriverEventModel):
     """Model for `all nodes ready` event data."""
@@ -75,25 +66,6 @@ class LoggingEventModel(BaseDriverEventModel):
     timestamp: str | None = None
     label: str | None = None
 
-    @classmethod
-    def from_dict(cls, data: dict) -> LoggingEventModel:
-        """Initialize from dict."""
-        return cls(
-            source=data["source"],
-            event=data["event"],
-            message=data["message"],
-            formattedMessage=data["formattedMessage"],
-            direction=data["direction"],
-            level=data["level"],
-            context=data["context"],
-            primaryTags=data.get("primaryTags"),
-            secondaryTags=data.get("secondaryTags"),
-            secondaryTagPadding=data.get("secondaryTagPadding"),
-            multiline=data.get("multiline"),
-            timestamp=data.get("timestamp"),
-            label=data.get("label"),
-        )
-
 
 class DriverReadyEventModel(BaseDriverEventModel):
     """Model for `driver ready` event data."""
@@ -107,15 +79,6 @@ class FirmwareUpdateFinishedEventModel(BaseDriverEventModel):
     event: Literal["firmware update finished"]
     result: DriverFirmwareUpdateResultDataType
 
-    @classmethod
-    def from_dict(cls, data: dict) -> FirmwareUpdateFinishedEventModel:
-        """Initialize from dict."""
-        return cls(
-            source=data["source"],
-            event=data["event"],
-            result=data["result"],
-        )
-
 
 class FirmwareUpdateProgressEventModel(BaseDriverEventModel):
     """Model for `firmware update progress` event data."""
@@ -123,30 +86,12 @@ class FirmwareUpdateProgressEventModel(BaseDriverEventModel):
     event: Literal["firmware update progress"]
     progress: DriverFirmwareUpdateProgressDataType
 
-    @classmethod
-    def from_dict(cls, data: dict) -> FirmwareUpdateProgressEventModel:
-        """Initialize from dict."""
-        return cls(
-            source=data["source"],
-            event=data["event"],
-            progress=data["progress"],
-        )
-
 
 class ErrorEventModel(BaseDriverEventModel):
     """Model for `error` event data (schema 47+)."""
 
     event: Literal["error"]
     error: str
-
-    @classmethod
-    def from_dict(cls, data: dict) -> ErrorEventModel:
-        """Initialize from dict."""
-        return cls(
-            source=data["source"],
-            event=data["event"],
-            error=data["error"],
-        )
 
 
 class BootloaderReadyEventModel(BaseDriverEventModel):

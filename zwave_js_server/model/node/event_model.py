@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Any, Literal, Self
+from typing import Any, Literal
 
 from pydantic import BaseModel
 
@@ -37,15 +37,6 @@ class BaseNodeEventModel(BaseEventModel):
     source: Literal["node"]
     nodeId: int
 
-    @classmethod
-    def from_dict(cls, data: dict) -> BaseNodeEventModel:
-        """Initialize from dict."""
-        return cls(
-            source=data["source"],
-            event=data["event"],
-            nodeId=data["nodeId"],
-        )
-
 
 class AliveEventModel(BaseNodeEventModel):
     """Model for `alive` event data."""
@@ -64,18 +55,6 @@ class CheckHealthProgressEventModel(BaseNodeEventModel):
     totalRounds: int
     lastRating: int
 
-    @classmethod
-    def from_dict(cls, data: dict) -> CheckHealthProgressEventModel:
-        """Initialize from dict."""
-        return cls(
-            source=data["source"],
-            event=data["event"],
-            nodeId=data["nodeId"],
-            rounds=data["rounds"],
-            totalRounds=data["totalRounds"],
-            lastRating=data["lastRating"],
-        )
-
 
 class CheckLifelineHealthProgressEventModel(CheckHealthProgressEventModel):
     """Model for `check lifeline health progress` event data."""
@@ -88,16 +67,6 @@ class CheckLinkReliabilityProgressEventModel(BaseNodeEventModel):
 
     event: Literal["check link reliability progress"]
     progress: dict
-
-    @classmethod
-    def from_dict(cls, data: dict) -> CheckLinkReliabilityProgressEventModel:
-        """Initialize from dict."""
-        return cls(
-            source=data["source"],
-            event=data["event"],
-            nodeId=data["nodeId"],
-            progress=data["progress"],
-        )
 
 
 class CheckRouteHealthProgressEventModel(CheckHealthProgressEventModel):
@@ -132,35 +101,12 @@ class InterviewFailedEventArgsModel(BaseModel):
     attempt: int | None = None
     maxAttempts: int | None = None
 
-    @classmethod
-    def from_dict(cls, data: dict) -> InterviewFailedEventArgsModel:
-        """Initialize from dict."""
-        return cls(
-            source=data["source"],
-            event=data["event"],
-            nodeId=data["nodeId"],
-            errorMessage=data["errorMessage"],
-            isFinal=data["isFinal"],
-            attempt=data["attempt"],
-            maxAttempts=data["maxAttempts"],
-        )
-
 
 class InterviewFailedEventModel(BaseNodeEventModel):
     """Model for `interview failed` event data."""
 
     event: Literal["interview failed"]
     args: InterviewFailedEventArgsModel
-
-    @classmethod
-    def from_dict(cls, data: dict) -> InterviewFailedEventModel:
-        """Initialize from dict."""
-        return cls(
-            source=data["source"],
-            event=data["event"],
-            nodeId=data["nodeId"],
-            args=data["args"],
-        )
 
 
 class InterviewProgressEventModel(BaseNodeEventModel):
@@ -172,35 +118,12 @@ class InterviewProgressEventModel(BaseNodeEventModel):
     endpoint: int | None = None
     commandClass: int | None = None
 
-    @classmethod
-    def from_dict(cls, data: dict) -> InterviewProgressEventModel:
-        """Initialize from dict."""
-        return cls(
-            source=data["source"],
-            event=data["event"],
-            nodeId=data["nodeId"],
-            stage=data["stage"],
-            progress=data["progress"],
-            endpoint=data.get("endpoint"),
-            commandClass=data.get("commandClass"),
-        )
-
 
 class InterviewStageCompletedEventModel(BaseNodeEventModel):
     """Model for `interview stage completed` event data."""
 
     event: Literal["interview stage completed"]
     stageName: str
-
-    @classmethod
-    def from_dict(cls, data: dict) -> InterviewStageCompletedEventModel:
-        """Initialize from dict."""
-        return cls(
-            source=data["source"],
-            event=data["event"],
-            nodeId=data["nodeId"],
-            stageName=data["stageName"],
-        )
 
 
 class InterviewStartedEventModel(BaseNodeEventModel):
@@ -223,35 +146,12 @@ class NotificationEventModel(BaseNodeEventModel):
         | MultilevelSwitchNotificationArgsDataType
     )
 
-    @classmethod
-    def from_dict(cls, data: dict) -> NotificationEventModel:
-        """Initialize from dict."""
-        return cls(
-            source=data["source"],
-            event=data["event"],
-            nodeId=data["nodeId"],
-            endpointIndex=data["endpointIndex"],
-            ccId=data["ccId"],
-            args=data["args"],
-        )
-
 
 class BaseNodeEndpointArgsEventModel(BaseNodeEventModel):
     """Base model for node endpoint events with args payload."""
 
     endpointIndex: int
     args: Any
-
-    @classmethod
-    def from_dict(cls, data: dict) -> Self:
-        """Initialize from dict."""
-        return cls(
-            source=data["source"],
-            event=data["event"],
-            nodeId=data["nodeId"],
-            endpointIndex=data["endpointIndex"],
-            args=data["args"],
-        )
 
 
 class UserAddedEventModel(BaseNodeEndpointArgsEventModel):
@@ -316,16 +216,6 @@ class ReadyEventModel(BaseNodeEventModel):
     event: Literal["ready"]
     nodeState: NodeDataType
 
-    @classmethod
-    def from_dict(cls, data: dict) -> ReadyEventModel:
-        """Initialize from dict."""
-        return cls(
-            source=data["source"],
-            event=data["event"],
-            nodeId=data["nodeId"],
-            nodeState=data["nodeState"],
-        )
-
 
 class SleepEventModel(BaseNodeEventModel):
     """Model for `sleep` event data."""
@@ -339,16 +229,6 @@ class StatisticsUpdatedEventModel(BaseNodeEventModel):
     event: Literal["statistics updated"]
     statistics: NodeStatisticsDataType
 
-    @classmethod
-    def from_dict(cls, data: dict) -> StatisticsUpdatedEventModel:
-        """Initialize from dict."""
-        return cls(
-            source=data["source"],
-            event=data["event"],
-            nodeId=data["nodeId"],
-            statistics=data["statistics"],
-        )
-
 
 class TestPowerLevelProgressEventModel(BaseNodeEventModel):
     """Model for `test powerlevel progress` event data."""
@@ -356,17 +236,6 @@ class TestPowerLevelProgressEventModel(BaseNodeEventModel):
     event: Literal["test powerlevel progress"]
     acknowledged: int
     total: int
-
-    @classmethod
-    def from_dict(cls, data: dict) -> TestPowerLevelProgressEventModel:
-        """Initialize from dict."""
-        return cls(
-            source=data["source"],
-            event=data["event"],
-            nodeId=data["nodeId"],
-            acknowledged=data["acknowledged"],
-            total=data["total"],
-        )
 
 
 class ValueEventModel(BaseNodeEventModel):
@@ -378,16 +247,6 @@ class ValueEventModel(BaseNodeEventModel):
     """
 
     args: ValueDataType
-
-    @classmethod
-    def from_dict(cls, data: dict) -> ValueEventModel:
-        """Initialize from dict."""
-        return cls(
-            source=data["source"],
-            event=data["event"],
-            nodeId=data["nodeId"],
-            args=data["args"],
-        )
 
 
 class MetadataUpdatedEventModel(ValueEventModel):
@@ -432,32 +291,12 @@ class FirmwareUpdateFinishedEventModel(BaseNodeEventModel):
     event: Literal["firmware update finished"]
     result: NodeFirmwareUpdateResultDataType
 
-    @classmethod
-    def from_dict(cls, data: dict) -> FirmwareUpdateFinishedEventModel:
-        """Initialize from dict."""
-        return cls(
-            source=data["source"],
-            event=data["event"],
-            nodeId=data["nodeId"],
-            result=data["result"],
-        )
-
 
 class FirmwareUpdateProgressEventModel(BaseNodeEventModel):
     """Model for `firmware update progress` event data."""
 
     event: Literal["firmware update progress"]
     progress: NodeFirmwareUpdateProgressDataType
-
-    @classmethod
-    def from_dict(cls, data: dict) -> FirmwareUpdateProgressEventModel:
-        """Initialize from dict."""
-        return cls(
-            source=data["source"],
-            event=data["event"],
-            nodeId=data["nodeId"],
-            progress=data["progress"],
-        )
 
 
 NODE_EVENT_MODEL_MAP: dict[str, type[BaseNodeEventModel]] = {

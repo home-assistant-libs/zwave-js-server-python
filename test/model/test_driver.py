@@ -651,13 +651,13 @@ async def test_unknown_event(driver, caplog):
         pytest.param(
             # error must be a string
             {"error": 123},
-            "does not match the expected schema",
+            "'type': 'string_type', 'loc': ('error',)",
             id="invalid_error",
         ),
         pytest.param(
             # error is a required key
             {},
-            "missing required key 'error'",
+            "'type': 'missing', 'loc': ('error',)",
             id="missing_error",
         ),
     ],
@@ -674,7 +674,10 @@ async def test_invalid_event_data_does_not_raise(
     event = Event("error", {"source": "driver", "event": "error", **extra_data})
     driver.receive_event(event)
     assert len(events) == 1
-    assert "Received error event data" in caplog.text
+    assert (
+        "Received error event data that does not match the expected schema"
+        in caplog.text
+    )
     assert log_message in caplog.text
 
 

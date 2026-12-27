@@ -18,14 +18,6 @@ class BaseEventModel(BaseModel):
     source: Literal["controller", "driver", "node"]
     event: str
 
-    @classmethod
-    def from_dict(cls, data: dict) -> BaseEventModel:
-        """Initialize from dict."""
-        return cls(
-            source=data["source"],
-            event=data["event"],
-        )
-
 
 def validate_event_data(
     model: type[BaseEventModel], event: Event, logger: logging.Logger
@@ -37,19 +29,13 @@ def validate_event_data(
     out of the client's listen loop and drop the connection.
     """
     try:
-        model.from_dict(event.data)
+        model.model_validate(event.data)
     except ValidationError as err:
         # Leave out the input values: for node events they can be a full node dump
         logger.warning(
             "Received %s event data that does not match the expected schema: %s",
             event.type,
             err.errors(include_url=False, include_input=False),
-        )
-    except KeyError as err:
-        logger.warning(
-            "Received %s event data that is missing required key %s",
-            event.type,
-            err,
         )
 
 
