@@ -298,8 +298,6 @@ class Controller(EventBase):
         Raises FailedZWaveCommand if zwave-js can't parse a QR code string passed as
         `provisioning`.
         """
-        # Most functionality was introduced in Schema 8
-        require_schema = 8
         options: dict[str, Any] = {"strategy": inclusion_strategy}
         # forceSecurity can only be used with the default inclusion strategy
         if force_security is not None:
@@ -321,8 +319,6 @@ class Controller(EventBase):
 
             if dsk is not None:
                 raise ValueError("Only one of `provisioning` and `dsk` can be provided")
-            # Provisioning option was introduced in Schema 11
-            require_schema = 11
             # String is assumed to be the QR code string so we can pass as is
             if isinstance(provisioning, str):
                 options["provisioning"] = provisioning
@@ -347,7 +343,6 @@ class Controller(EventBase):
                     "`dsk` option is only supported with inclusion_strategy=SECURITY_S2"
                 )
 
-            require_schema = 25
             options["dsk"] = dsk
 
         data = await self.client.async_send_command(
@@ -355,7 +350,6 @@ class Controller(EventBase):
                 "command": "controller.begin_inclusion",
                 "options": options,
             },
-            require_schema=require_schema,
         )
         return cast(bool, data["success"])
 
@@ -380,7 +374,6 @@ class Controller(EventBase):
                     else provisioning_info.to_dict()
                 ),
             },
-            require_schema=11,
         )
 
     async def async_unprovision_smart_start_node(
@@ -392,7 +385,6 @@ class Controller(EventBase):
                 "command": "controller.unprovision_smart_start_node",
                 "dskOrNodeId": dsk_or_node_id,
             },
-            require_schema=11,
         )
 
     async def async_get_provisioning_entry(
@@ -404,7 +396,6 @@ class Controller(EventBase):
                 "command": "controller.get_provisioning_entry",
                 "dskOrNodeId": dsk_or_node_id,
             },
-            require_schema=17,
         )
         if "entry" in data:
             return ProvisioningEntry.from_dict(data["entry"])
@@ -416,7 +407,6 @@ class Controller(EventBase):
             {
                 "command": "controller.get_provisioning_entries",
             },
-            require_schema=11,
         )
         return [ProvisioningEntry.from_dict(entry) for entry in data.get("entries", [])]
 
@@ -430,7 +420,7 @@ class Controller(EventBase):
     async def async_cancel_secure_bootstrap_s2(self) -> None:
         """Send cancelSecureBootstrapS2 command to Controller."""
         await self.client.async_send_command(
-            {"command": "controller.cancel_secure_bootstrap_s2"}, require_schema=40
+            {"command": "controller.cancel_secure_bootstrap_s2"}
         )
 
     async def async_begin_exclusion(
@@ -442,7 +432,7 @@ class Controller(EventBase):
         }
         if strategy is not None:
             payload["options"] = {"strategy": strategy}
-        data = await self.client.async_send_command(payload, require_schema=22)
+        data = await self.client.async_send_command(payload)
         return cast(bool, data["success"])
 
     async def async_stop_exclusion(self) -> bool:
@@ -475,8 +465,6 @@ class Controller(EventBase):
         Raises FailedZWaveCommand if zwave-js can't parse a QR code string passed as
         `provisioning`.
         """
-        # Most functionality was introduced in Schema 8
-        require_schema = 8
         options: dict[str, Any] = {"strategy": inclusion_strategy}
         # forceSecurity can only be used with the default inclusion strategy
         if force_security is not None:
@@ -495,8 +483,6 @@ class Controller(EventBase):
                     "`provisioning` option is only supported with inclusion_strategy="
                     "SECURITY_S2"
                 )
-            # Provisioning option was introduced in Schema 11
-            require_schema = 11
             # String is assumed to be the QR code string so we can pass as is
             if isinstance(provisioning, str):
                 options["provisioning"] = provisioning
@@ -511,7 +497,6 @@ class Controller(EventBase):
                 "nodeId": node.node_id,
                 "options": options,
             },
-            require_schema=require_schema,
         )
         return cast(bool, data["success"])
 
@@ -519,7 +504,6 @@ class Controller(EventBase):
         """Send rebuildNodeRoutes command to Controller."""
         data = await self.client.async_send_command(
             {"command": "controller.rebuild_node_routes", "nodeId": node.node_id},
-            require_schema=32,
         )
         return cast(bool, data["success"])
 
@@ -532,13 +516,13 @@ class Controller(EventBase):
         }
         if options:
             msg["options"] = options.to_dict()
-        data = await self.client.async_send_command(msg, require_schema=32)
+        data = await self.client.async_send_command(msg)
         return cast(bool, data["success"])
 
     async def async_stop_rebuilding_routes(self) -> bool:
         """Send stopRebuildingRoutes command to Controller."""
         data = await self.client.async_send_command(
-            {"command": "controller.stop_rebuilding_routes"}, require_schema=32
+            {"command": "controller.stop_rebuilding_routes"}
         )
         success = cast(bool, data["success"])
         if success:
@@ -621,7 +605,6 @@ class Controller(EventBase):
                 "group": group,
                 "association": association_data,
             },
-            require_schema=37,
         )
         return AssociationCheckResult(data["result"])
 
@@ -739,21 +722,18 @@ class Controller(EventBase):
         """
         data = await self.client.async_send_command(
             {"command": "controller.supports_feature", "feature": feature.value},
-            require_schema=12,
         )
         return cast(bool | None, data.get("supported"))
 
     async def async_get_state(self) -> ControllerDataType:
         """Get controller state."""
-        data = await self.client.async_send_command(
-            {"command": "controller.get_state"}, require_schema=14
-        )
+        data = await self.client.async_send_command({"command": "controller.get_state"})
         return cast(ControllerDataType, data["state"])
 
     async def async_backup_nvm_raw(self) -> bytes:
         """Send backupNVMRaw command to Controller."""
         data = await self.client.async_send_command(
-            {"command": "controller.backup_nvm_raw"}, require_schema=14
+            {"command": "controller.backup_nvm_raw"}
         )
         return convert_base64_to_bytes(data["nvmData"])
 
@@ -767,13 +747,12 @@ class Controller(EventBase):
                 "nvmData": convert_bytes_to_base64(file),
                 "migrateOptions": {} if options is None else options,
             },
-            require_schema=42,
         )
 
     async def async_backup_nvm_raw_base64(self) -> str:
         """Send backupNVMRaw command to Controller and return base64 string directly."""
         data = await self.client.async_send_command(
-            {"command": "controller.backup_nvm_raw"}, require_schema=14
+            {"command": "controller.backup_nvm_raw"}
         )
         return data["nvmData"]
 
@@ -787,13 +766,12 @@ class Controller(EventBase):
                 "nvmData": base64_data,
                 "migrateOptions": {} if options is None else options,
             },
-            require_schema=42,
         )
 
     async def async_get_power_level(self) -> dict[str, int]:
         """Send getPowerlevel command to Controller."""
         data = await self.client.async_send_command(
-            {"command": "controller.get_powerlevel"}, require_schema=14
+            {"command": "controller.get_powerlevel"}
         )
         return {
             "power_level": data["powerlevel"],
@@ -810,14 +788,13 @@ class Controller(EventBase):
                 "powerlevel": power_level,
                 "measured0dBm": measured_0_dbm,
             },
-            require_schema=14,
         )
         return cast(bool, data["success"])
 
     async def async_get_rf_region(self) -> RFRegion:
         """Send getRFRegion command to Controller."""
         data = await self.client.async_send_command(
-            {"command": "controller.get_rf_region"}, require_schema=14
+            {"command": "controller.get_rf_region"}
         )
         self.data["rfRegion"] = data["region"]
         return RFRegion(data["region"])
@@ -829,7 +806,6 @@ class Controller(EventBase):
                 "command": "controller.set_rf_region",
                 "region": rf_region.value,
             },
-            require_schema=14,
         )
         success = cast(bool, data["success"])
         # zwave-js may store a different region than the one requested, eg the
@@ -841,7 +817,7 @@ class Controller(EventBase):
     async def async_toggle_rf(self, enabled: bool) -> bool:
         """Send toggleRF command to Controller."""
         data = await self.client.async_send_command(
-            {"command": "controller.toggle_rf", "enabled": enabled}, require_schema=43
+            {"command": "controller.toggle_rf", "enabled": enabled}
         )
         return cast(bool, data["success"])
 
@@ -850,7 +826,7 @@ class Controller(EventBase):
     ) -> dict[Node, ControllerLifelineRoutes]:
         """Send getKnownLifelineRoutes command to Controller."""
         data = await self.client.async_send_command(
-            {"command": "controller.get_known_lifeline_routes"}, require_schema=16
+            {"command": "controller.get_known_lifeline_routes"}
         )
 
         return {
@@ -868,7 +844,6 @@ class Controller(EventBase):
         """
         data = await self.client.async_send_command(
             {"command": "controller.is_any_ota_firmware_update_in_progress"},
-            require_schema=21,
         )
         assert data
         return cast(bool, data["progress"])
@@ -884,7 +859,6 @@ class Controller(EventBase):
                 "apiKey": api_key,
                 "includePrereleases": include_prereleases,
             },
-            require_schema=32,
         )
         assert data
         return [NodeFirmwareUpdateInfo.from_dict(update) for update in data["updates"]]
@@ -899,14 +873,13 @@ class Controller(EventBase):
                 "nodeId": node.node_id,
                 "updateInfo": update_info.to_dict(),
             },
-            require_schema=32,
         )
         return NodeFirmwareUpdateResult(node, data["result"])
 
     async def async_is_firmware_update_in_progress(self) -> bool:
         """Send isFirmwareUpdateInProgress command to Controller."""
         data = await self.client.async_send_command(
-            {"command": "controller.is_firmware_update_in_progress"}, require_schema=26
+            {"command": "controller.is_firmware_update_in_progress"}
         )
         return cast(bool, data["progress"])
 
@@ -914,7 +887,6 @@ class Controller(EventBase):
         """Send getBackgroundRSSI command to Controller."""
         data = await self.client.async_send_command(
             {"command": "controller.get_background_rssi"},
-            require_schema=47,
         )
         return BackgroundRSSI(
             channel_0=data["rssiChannel0"],
@@ -927,7 +899,6 @@ class Controller(EventBase):
         """Send getLongRangeNodes command to Controller."""
         data = await self.client.async_send_command(
             {"command": "controller.get_long_range_nodes"},
-            require_schema=47,
         )
         return [self.nodes[nid] for nid in data["nodeIds"]]
 
@@ -940,7 +911,6 @@ class Controller(EventBase):
                 "command": "controller.get_all_association_groups",
                 "nodeId": node.node_id,
             },
-            require_schema=47,
         )
         return {
             int(endpoint_id): {
@@ -969,7 +939,6 @@ class Controller(EventBase):
                 "command": "controller.get_all_associations",
                 "nodeId": node.node_id,
             },
-            require_schema=47,
         )
         return {
             int(node_id_str): {
@@ -1003,7 +972,7 @@ class Controller(EventBase):
         }
         if rf_region is not None:
             cmd["rfRegion"] = rf_region.value
-        data = await self.client.async_send_command(cmd, require_schema=47)
+        data = await self.client.async_send_command(cmd)
         return {
             int(node_id): [
                 NodeFirmwareUpdateInfo.from_dict(update) for update in updates

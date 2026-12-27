@@ -228,7 +228,6 @@ class Endpoint(EventBase):
             commandClass=command_class.value,
             methodName=method_name,
             args=list(args),
-            require_schema=7,
             wait_for_result=wait_for_result,
         )
         if not result:
@@ -240,7 +239,6 @@ class Endpoint(EventBase):
         result = await self.async_send_command(
             "supports_cc_api",
             commandClass=command_class.value,
-            require_schema=7,
             wait_for_result=True,
         )
         assert result
@@ -251,7 +249,6 @@ class Endpoint(EventBase):
         result = await self.async_send_command(
             "supports_cc",
             commandClass=command_class.value,
-            require_schema=23,
             wait_for_result=True,
         )
         assert result
@@ -262,7 +259,6 @@ class Endpoint(EventBase):
         result = await self.async_send_command(
             "controls_cc",
             commandClass=command_class.value,
-            require_schema=23,
             wait_for_result=True,
         )
         assert result
@@ -273,7 +269,6 @@ class Endpoint(EventBase):
         result = await self.async_send_command(
             "is_cc_secure",
             commandClass=command_class.value,
-            require_schema=23,
             wait_for_result=True,
         )
         assert result
@@ -284,7 +279,6 @@ class Endpoint(EventBase):
         result = await self.async_send_command(
             "get_cc_version",
             commandClass=command_class.value,
-            require_schema=23,
             wait_for_result=True,
         )
         assert result
@@ -294,7 +288,6 @@ class Endpoint(EventBase):
         """Call endpoint.get_node_unsafe command."""
         result = await self.async_send_command(
             "get_node_unsafe",
-            require_schema=23,
             wait_for_result=True,
         )
         assert result
@@ -318,7 +311,7 @@ class Endpoint(EventBase):
         Raises FailedCommand if the server doesn't accept the combination of
         `property_key`, `value_size` and `value_format`.
         """
-        options = {
+        options: dict[str, Any] = {
             "value": new_value,
             "parameter": property_,
             "bitMask": property_key,
@@ -328,7 +321,6 @@ class Endpoint(EventBase):
 
         data = await self.async_send_command(
             "set_raw_config_parameter_value",
-            require_schema=33,
             wait_for_result=None,
             **{k: v for k, v in options.items() if v is not None},
         )
@@ -358,7 +350,6 @@ class Endpoint(EventBase):
 
         result = await self.async_send_command(
             "get_raw_config_parameter_value",
-            require_schema=39,
             wait_for_result=True,
             **{k: v for k, v in options.items() if v is not None},
         )
