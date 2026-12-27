@@ -526,7 +526,19 @@ class Client:
             )
 
         event = Event(type=msg["event"]["event"], data=msg["event"])
-        self.driver.receive_event(event)  # type: ignore
+        try:
+            self.driver.receive_event(event)  # type: ignore
+        except Exception:  # pylint: disable=broad-exception-caught
+            # A handler that fails on unexpected data must not end the listen
+            # loop and close the connection. Skip the event instead. The event
+            # data is left out: it can be a full node dump or hold credentials.
+            LOGGER.exception(
+                "Error handling event, skipping it "
+                "(source: %s, event: %s, node ID: %s)",
+                event.data.get("source"),
+                event.type,
+                event.data.get("nodeId"),
+            )
 
     async def _send_json_message(self, message: dict[str, Any]) -> None:
         """Send a message.

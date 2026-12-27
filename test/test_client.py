@@ -1,9 +1,12 @@
 """Test the client."""
 
 import asyncio
+from collections import deque
+from copy import deepcopy
 from datetime import datetime
 import logging
-from unittest.mock import Mock, patch
+from typing import Any
+from unittest.mock import AsyncMock, Mock, patch
 
 from aiohttp.client_exceptions import ClientError, WSServerHandshakeError
 from aiohttp.client_reqrep import ClientResponse, RequestInfo
@@ -11,8 +14,14 @@ from aiohttp.http_websocket import WSMsgType
 import pytest
 
 from test.common import MockCommandProtocol
+from test.conftest import create_ws_message
 from zwave_js_server.client import LOGGER, Client
-from zwave_js_server.const import MAX_SERVER_SCHEMA_VERSION, LogLevel, __version__
+from zwave_js_server.const import (
+    MAX_SERVER_SCHEMA_VERSION,
+    ControllerStatus,
+    LogLevel,
+    __version__,
+)
 from zwave_js_server.event import Event
 from zwave_js_server.exceptions import (
     CannotConnect,
@@ -605,3 +614,88 @@ async def test_log_server(
         await client.enable_server_logging()
 
     client.disable_server_logging()
+
+
+@pytest.fixture(name="state_nodes")
+def state_nodes_fixture(request: pytest.FixtureRequest, result: dict[str, Any]) -> None:
+    """Add the node states named by the test parameter to the initial state."""
+    result["result"] = {
+        "state": {
+            **result["result"]["state"],
+            "nodes": [
+                deepcopy(request.getfixturevalue(name)) for name in request.param
+            ],
+        }
+    }
+
+
+@pytest.mark.parametrize(
+    ("state_nodes", "event", "error", "log_message"),
+    [
+        (
+            [],
+            {
+                "source": "controller",
+                "event": "rebuild routes progress",
+                "progress": {"52": "pending"},
+            },
+            "KeyError: 52",
+            "Error handling event, skipping it "
+            "(source: controller, event: rebuild routes progress, node ID: None)",
+        ),
+        (
+            ["multisensor_6_state"],
+            {
+                "source": "node",
+                "event": "value removed",
+                "nodeId": 52,
+                "args": {
+                    "commandClassName": "Basic",
+                    "commandClass": 32,
+                    "endpoint": 0,
+                    "property": "unknown",
+                    "propertyName": "unknown",
+                },
+            },
+            "KeyError: '52-32-0-unknown'",
+            "Error handling event, skipping it "
+            "(source: node, event: value removed, node ID: 52)",
+        ),
+    ],
+    indirect=["state_nodes"],
+)
+@pytest.mark.usefixtures("state_nodes")
+async def test_listen_event_handler_error(
+    client_session: AsyncMock,
+    url: str,
+    messages: deque[Mock],
+    caplog: pytest.LogCaptureFixture,
+    event: dict[str, Any],
+    error: str,
+    log_message: str,
+) -> None:
+    """Test an event handler error doesn't stop listen."""
+    client = Client(ws_server_url=url, aiohttp_session=client_session)
+    await client.connect()
+
+    messages.append(create_ws_message(result={"type": "event", "event": event}))
+    messages.append(
+        create_ws_message(
+            result={
+                "type": "event",
+                "event": {
+                    "source": "controller",
+                    "event": "status changed",
+                    "status": ControllerStatus.JAMMED,
+                },
+            }
+        )
+    )
+
+    await client.listen(driver_ready=asyncio.Event())
+
+    assert not messages
+    assert client.driver is not None
+    assert client.driver.controller.status is ControllerStatus.JAMMED
+    assert ("zwave_js_server", logging.ERROR, log_message) in caplog.record_tuples
+    assert error in caplog.text
