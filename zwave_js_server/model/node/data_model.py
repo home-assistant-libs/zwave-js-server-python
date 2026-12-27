@@ -35,11 +35,11 @@ class NodeBaseDataType(TypedDict):
     keepAwake: bool
     ready: bool
     interviewAttempts: int
-    interviewStage: int | str | None
+    interviewStage: str | None
     statistics: NodeStatisticsDataType
     isControllerNode: bool
     protocol: int
-    hasSUCReturnRoute: bool  # Schema 47+
+    hasSUCReturnRoute: bool
     installerIcon: NotRequired[int]
     userIcon: NotRequired[int]
     name: NotRequired[str]
@@ -72,13 +72,11 @@ class NodeBaseDataType(TypedDict):
     defaultVolume: NotRequired[int | float | None]
     defaultTransitionDuration: NotRequired[int | float | None]
     sdkVersion: NotRequired[str | None]
-    # Schema 47+ properties
     canSleep: NotRequired[bool]
     supportsWakeUpOnDemand: NotRequired[bool]
     hardwareVersion: NotRequired[int]
     manufacturer: NotRequired[str]
     dsk: NotRequired[str]
-    # Schema 51+ properties
     endpointGroups: NotRequired[list[EndpointGroupDataType]]
 
 

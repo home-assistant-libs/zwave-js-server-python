@@ -127,7 +127,7 @@ class Endpoint(EventBase):
         """Update the endpoint data."""
         self.data = data
         self.__dict__.pop("command_classes", None)
-        if (device_class := self.data.get("deviceClass")) is None:
+        if (device_class := self.data["deviceClass"]) is None:
             self._device_class = None
         else:
             self._device_class = DeviceClass(device_class)

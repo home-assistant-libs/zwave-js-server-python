@@ -156,6 +156,7 @@ def test_from_state(client: Client) -> None:
     assert node.interview_stage == "Neighbors"
     assert node.is_controller_node
     assert not node.keep_awake
+    assert node.has_suc_return_route is False
     assert len(node.command_classes) == 0
     assert len(node.endpoints) == 1
     assert node.endpoints[0].index == 0
@@ -741,12 +742,36 @@ async def test_abort_firmware_update(multisensor_6, uuid4, mock_command):
     }
 
 
-def test_node_inclusion(multisensor_6_state):
+def _not_interviewed_node_state(node_id: int) -> node_pkg.NodeDataType:
+    """Return the state of a node that is added and not interviewed yet."""
+    return node_pkg.NodeDataType(
+        nodeId=node_id,
+        index=0,
+        status=1,
+        ready=False,
+        deviceClass=None,
+        interviewAttempts=0,
+        interviewStage="None",
+        isControllerNode=False,
+        keepAwake=False,
+        protocol=0,
+        hasSUCReturnRoute=False,
+        statistics={
+            "commandsTX": 0,
+            "commandsRX": 0,
+            "commandsDroppedRX": 0,
+            "commandsDroppedTX": 0,
+            "timeoutResponse": 0,
+        },
+        values=[],
+        endpoints=[],
+    )
+
+
+def test_node_inclusion(multisensor_6_state: node_pkg.NodeDataType) -> None:
     """Emulate a node being added."""
     # when a node node is added, it has minimal info first
-    node = node_pkg.Node(
-        None, {"nodeId": 52, "status": 1, "ready": False, "values": [], "endpoints": []}
-    )
+    node = node_pkg.Node(None, _not_interviewed_node_state(node_id=52))
     assert node.node_id == 52
     assert node.status == 1
     assert not node.ready
@@ -828,12 +853,12 @@ def test_node_inclusion(multisensor_6_state):
     assert 1 not in node.endpoints
 
 
-def test_node_ready_event(switch_enbrighten_zw3010_state):
+def test_node_ready_event(
+    switch_enbrighten_zw3010_state: node_pkg.NodeDataType,
+) -> None:
     """Emulate a node ready event."""
     # when a node node is added, it has minimal info first
-    node = node_pkg.Node(
-        None, {"nodeId": 2, "status": 1, "ready": False, "values": [], "endpoints": []}
-    )
+    node = node_pkg.Node(None, _not_interviewed_node_state(node_id=2))
     assert node.node_id == 2
     assert node.status == 1
     assert not node.ready
@@ -2671,16 +2696,19 @@ async def test_update_endpoints(
         endpoint_pkg.EndpointDataType(
             nodeId=node.node_id,
             index=0,
+            deviceClass=None,
             commandClasses=[],
         ),
         endpoint_pkg.EndpointDataType(
             nodeId=node.node_id,
             index=1,
+            deviceClass=None,
             commandClasses=[],
         ),
         endpoint_pkg.EndpointDataType(
             nodeId=node.node_id,
             index=3,
+            deviceClass=None,
             commandClasses=[],
         ),
     ]
