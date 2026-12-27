@@ -65,10 +65,106 @@
                 "specific": {
                     "key": 6,
                     "label": "General Thermostat V2"
+                }
+            },
+            "commandClasses": [
+                {
+                    "id": 50,
+                    "name": "Meter",
+                    "version": 3,
+                    "isSecure": false
                 },
-                "mandatorySupportedCCs": [32, 114, 64, 67, 134],
-                "mandatoryControlledCCs": []
-            }
+                {
+                    "id": 64,
+                    "name": "Thermostat Mode",
+                    "version": 3,
+                    "isSecure": false
+                },
+                {
+                    "id": 66,
+                    "name": "Thermostat Operating State",
+                    "version": 1,
+                    "isSecure": false
+                },
+                {
+                    "id": 67,
+                    "name": "Thermostat Setpoint",
+                    "version": 3,
+                    "isSecure": false
+                },
+                {
+                    "id": 89,
+                    "name": "Association Group Information",
+                    "version": 1,
+                    "isSecure": false
+                },
+                {
+                    "id": 90,
+                    "name": "Device Reset Locally",
+                    "version": 1,
+                    "isSecure": false
+                },
+                {
+                    "id": 94,
+                    "name": "Z-Wave Plus Info",
+                    "version": 2,
+                    "isSecure": false
+                },
+                {
+                    "id": 96,
+                    "name": "Multi Channel",
+                    "version": 4,
+                    "isSecure": false
+                },
+                {
+                    "id": 108,
+                    "name": "Supervision",
+                    "version": 1,
+                    "isSecure": false
+                },
+                {
+                    "id": 112,
+                    "name": "Configuration",
+                    "version": 3,
+                    "isSecure": false
+                },
+                {
+                    "id": 114,
+                    "name": "Manufacturer Specific",
+                    "version": 1,
+                    "isSecure": false
+                },
+                {
+                    "id": 122,
+                    "name": "Firmware Update Meta Data",
+                    "version": 4,
+                    "isSecure": false
+                },
+                {
+                    "id": 133,
+                    "name": "Association",
+                    "version": 2,
+                    "isSecure": false
+                },
+                {
+                    "id": 134,
+                    "name": "Version",
+                    "version": 3,
+                    "isSecure": false
+                },
+                {
+                    "id": 142,
+                    "name": "Multi Channel Association",
+                    "version": 3,
+                    "isSecure": false
+                },
+                {
+                    "id": 152,
+                    "name": "Security",
+                    "version": 1,
+                    "isSecure": true
+                }
+            ]
         },
         {
             "nodeId": 74,
@@ -85,10 +181,9 @@
                 "specific": {
                     "key": 6,
                     "label": "General Thermostat V2"
-                },
-                "mandatorySupportedCCs": [32, 114, 64, 67, 134],
-                "mandatoryControlledCCs": []
-            }
+                }
+            },
+            "commandClasses": []
         },
         {
             "nodeId": 74,
@@ -107,24 +202,25 @@
                 "specific": {
                     "key": 1,
                     "label": "Routing Multilevel Sensor"
-                },
-                "mandatorySupportedCCs": [32, 49],
-                "mandatoryControlledCCs": []
-            }
+                }
+            },
+            "commandClasses": []
         },
         {
             "nodeId": 74,
             "index": 3,
             "installerIcon": 3328,
             "userIcon": 3329,
-            "deviceClass": null
+            "deviceClass": null,
+            "commandClasses": []
         },
         {
             "nodeId": 74,
             "index": 4,
             "installerIcon": 3328,
             "userIcon": 3329,
-            "deviceClass": null
+            "deviceClass": null,
+            "commandClasses": []
         }
     ],
     "values": [
@@ -1122,7 +1218,6 @@
             "value": 15.3
         }
     ],
-    "neighbors": [1, 24, 25, 87, 88],
     "isFrequentListening": false,
     "maxDataRate": 100000,
     "supportedDataRates": [40000, 100000],
@@ -1144,107 +1239,18 @@
         "specific": {
             "key": 6,
             "label": "General Thermostat V2"
-        },
-        "mandatorySupportedCCs": [32, 114, 64, 67, 134],
-        "mandatoryControlledCCs": []
-    },
-    "commandClasses": [
-        {
-            "id": 50,
-            "name": "Meter",
-            "version": 3,
-            "isSecure": false
-        },
-        {
-            "id": 64,
-            "name": "Thermostat Mode",
-            "version": 3,
-            "isSecure": false
-        },
-        {
-            "id": 66,
-            "name": "Thermostat Operating State",
-            "version": 1,
-            "isSecure": false
-        },
-        {
-            "id": 67,
-            "name": "Thermostat Setpoint",
-            "version": 3,
-            "isSecure": false
-        },
-        {
-            "id": 89,
-            "name": "Association Group Information",
-            "version": 1,
-            "isSecure": false
-        },
-        {
-            "id": 90,
-            "name": "Device Reset Locally",
-            "version": 1,
-            "isSecure": false
-        },
-        {
-            "id": 94,
-            "name": "Z-Wave Plus Info",
-            "version": 2,
-            "isSecure": false
-        },
-        {
-            "id": 96,
-            "name": "Multi Channel",
-            "version": 4,
-            "isSecure": false
-        },
-        {
-            "id": 108,
-            "name": "Supervision",
-            "version": 1,
-            "isSecure": false
-        },
-        {
-            "id": 112,
-            "name": "Configuration",
-            "version": 3,
-            "isSecure": false
-        },
-        {
-            "id": 114,
-            "name": "Manufacturer Specific",
-            "version": 1,
-            "isSecure": false
-        },
-        {
-            "id": 122,
-            "name": "Firmware Update Meta Data",
-            "version": 4,
-            "isSecure": false
-        },
-        {
-            "id": 133,
-            "name": "Association",
-            "version": 2,
-            "isSecure": false
-        },
-        {
-            "id": 134,
-            "name": "Version",
-            "version": 3,
-            "isSecure": false
-        },
-        {
-            "id": 142,
-            "name": "Multi Channel Association",
-            "version": 3,
-            "isSecure": false
-        },
-        {
-            "id": 152,
-            "name": "Security",
-            "version": 1,
-            "isSecure": true
         }
-    ],
-    "interviewStage": "Complete"
+    },
+    "interviewStage": "Complete",
+    "statistics": {
+        "commandsTX": 0,
+        "commandsRX": 0,
+        "commandsDroppedRX": 0,
+        "commandsDroppedTX": 0,
+        "timeoutResponse": 0
+    },
+    "hasSUCReturnRoute": true,
+    "protocol": 0,
+    "keepAwake": false,
+    "isControllerNode": false
 }

@@ -6,22 +6,18 @@
   "deviceClass": {
     "basic": { "key": 1, "label": "Static Controller" },
     "generic": { "key": 2, "label": "Entry Control" },
-    "specific": { "key": 3, "label": "Secure Keypad Door Lock" },
-    "mandatorySupportedCCs": [],
-    "mandatoryControlledCCs": []
+    "specific": { "key": 3, "label": "Secure Keypad Door Lock" }
   },
   "isListening": false,
   "isFrequentListening": true,
   "isRouting": true,
-  "maxBaudRate": 40000,
   "isSecure": true,
-  "version": 4,
-  "isBeaming": true,
   "manufacturerId": 59,
   "productId": 20548,
   "productType": 25409,
   "firmwareVersion": "113.22",
   "deviceConfig": {
+    "filename": "/usr/src/app/node_modules/@zwave-js/config/config/devices/0x003b/be469.json",
     "manufacturerId": 59,
     "manufacturer": "Allegion",
     "label": "BE469",
@@ -39,11 +35,11 @@
     "associations": {},
     "paramInformation": {
       "_map": {}
-    }
+    },
+    "isEmbedded": true
   },
   "label": "BE469",
   "lastSeen": "2023-07-18T15:42:34.701Z",
-  "neighbors": [1, 2, 3, 4, 13],
   "interviewAttempts": 1,
   "endpoints": [
     {
@@ -61,15 +57,7 @@
         "specific": {
           "key": 3,
           "label": "Secure Keypad Door Lock"
-        },
-        "mandatorySupportedCCs": [
-          32,
-          98,
-          99,
-          114,
-          134
-        ],
-        "mandatoryControlledCCs": []
+        }
       },
       "commandClasses": [
         {
@@ -135,7 +123,6 @@
       ]
     }
   ],
-  "commandClasses": [],
   "values": [
     {
       "commandClassName": "Door Lock",
@@ -2128,5 +2115,17 @@
       "value": 0
     }
   ],
-  "highestSecurityClass": 7
+  "highestSecurityClass": 7,
+  "statistics": {
+    "commandsTX": 0,
+    "commandsRX": 0,
+    "commandsDroppedRX": 0,
+    "commandsDroppedTX": 0,
+    "timeoutResponse": 0
+  },
+  "interviewStage": "Complete",
+  "hasSUCReturnRoute": true,
+  "protocol": 0,
+  "keepAwake": false,
+  "isControllerNode": false
 }

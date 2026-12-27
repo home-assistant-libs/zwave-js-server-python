@@ -772,5 +772,6 @@
         }
       ]
     }
-  ]
+  ],
+  "hasSUCReturnRoute": true
 }

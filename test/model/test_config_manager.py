@@ -29,7 +29,7 @@ async def test_lookup_device(
 
     assert result is not None
     assert result.manufacturer == "Test Manufacturer"
-    assert result.manufacturer_id == "0x1234"
+    assert result.manufacturer_id == 0x1234
     assert result.label == "Test Device"
     assert result.description == "Test Device Description"
     assert len(result.devices) == 1

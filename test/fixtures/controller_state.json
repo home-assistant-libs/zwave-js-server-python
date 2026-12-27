@@ -1,15 +1,25 @@
 {
+  "driver": {
+    "logConfig": {
+      "enabled": true,
+      "level": "info",
+      "logToFile": false,
+      "filename": "",
+      "forceConsole": false
+    },
+    "statisticsEnabled": true,
+    "ready": true,
+    "allNodesReady": false,
+    "configVersion": "1.0.0"
+  },
   "controller": {
     "sdkVersion": "Z-Wave 3.95",
     "type": 1,
     "homeId": 3245146787,
     "ownNodeId": 1,
-    "isSecondary": false,
     "isUsingHomeIdFromOtherNetwork": false,
     "isSISPresent": true,
     "wasRealPrimary": true,
-    "isStaticUpdateController": true,
-    "isSlave": false,
     "firmwareVersion": "1.0",
     "manufacturerId": 134,
     "productType": 257,
@@ -93,7 +103,19 @@
     "sucNodeId": 1,
     "supportsTimers": false,
     "isRebuildingRoutes": false,
-    "inclusionState": 0
+    "inclusionState": 0,
+    "statistics": {
+      "messagesTX": 0,
+      "messagesRX": 0,
+      "messagesDroppedRX": 0,
+      "messagesDroppedTX": 0,
+      "NAK": 0,
+      "CAN": 0,
+      "timeoutACK": 0,
+      "timeoutResponse": 0,
+      "timeoutCallback": 0
+    },
+    "status": 0
   },
   "nodes": []
 }

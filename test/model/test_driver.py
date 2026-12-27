@@ -680,7 +680,7 @@ async def test_invalid_event_data_does_not_raise(
 
 async def test_all_nodes_ready_event(driver: Driver) -> None:
     """`all nodes ready` event marks the driver as having all nodes ready."""
-    assert driver.all_nodes_ready is None  # not set yet
+    assert driver.all_nodes_ready is False
     event = Event("all nodes ready", {"source": "driver", "event": "all nodes ready"})
     driver.receive_event(event)
     assert driver.all_nodes_ready is True
@@ -696,7 +696,8 @@ async def test_driver_ready_event(driver: Driver) -> None:
         assert data == event_data
 
     driver.on(event_type, callback)
-    assert driver.ready is None  # not set yet
+    driver.data["ready"] = False
+    assert driver.ready is False
     driver.receive_event(event)
     assert driver.ready is True
 
@@ -720,7 +721,14 @@ async def test_schema_47_driver_state_properties(
     assert driver.config_version == "2026.3.0"
 
     # Properties default to None when state["driver"] is absent.
-    bare = Driver(client, controller_state, log_config)
+    bare = Driver(
+        client,
+        {
+            "controller": controller_state["controller"],
+            "nodes": controller_state["nodes"],
+        },
+        log_config,
+    )
     assert bare.ready is None
     assert bare.all_nodes_ready is None
     assert bare.config_version is None

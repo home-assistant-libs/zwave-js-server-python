@@ -8,41 +8,50 @@
   "deviceClass": {
     "basic": { "key": 1, "label": "Routing Slave" },
     "generic": { "key": 2, "label": "Multilevel Switch" },
-    "specific": { "key": 3, "label": "Motor Control Class C" },
-    "mandatorySupportedCCs": [],
-    "mandatoryControlledCCs": []
+    "specific": { "key": 3, "label": "Motor Control Class C" }
   },
   "isListening": true,
   "isFrequentListening": false,
   "isRouting": true,
-  "maxBaudRate": 40000,
   "isSecure": false,
-  "version": 4,
-  "isBeaming": true,
   "manufacturerId": 345,
   "productId": 83,
   "productType": 3,
   "firmwareVersion": "7.2",
   "zwavePlusVersion": 1,
   "nodeType": 0,
-  "roleType": 5,
   "deviceConfig": {
+    "filename": "/usr/src/app/node_modules/@zwave-js/config/config/devices/0x0159/zmnhod.json",
     "manufacturerId": 345,
     "manufacturer": "Qubino",
     "label": "ZMNHOD",
     "description": "Flush Shutter DC",
     "devices": [{ "productType": "0x0003", "productId": "0x0053" }],
     "firmwareVersion": { "min": "0.0", "max": "255.255" },
-    "paramInformation": { "_map": {} }
+    "paramInformation": { "_map": {} },
+    "isEmbedded": true
   },
   "deviceDatabaseUrl": "https://devices.zwave-js.io/?jumpTo=0x0159:0x0003:0x0053:0.0",
   "label": "ZMNHOD",
-  "neighbors": [1, 2],
   "interviewAttempts": 1,
   "endpoints": [
-    { "nodeId": 5, "index": 0, "installerIcon": 6656, "userIcon": 6656 }
+    { "nodeId": 5, "index": 0, "installerIcon": 6656, "userIcon": 6656,
+    "commandClasses": [],
+    "deviceClass": {
+      "basic": {
+        "key": 1,
+        "label": "Routing Slave"
+      },
+      "generic": {
+        "key": 2,
+        "label": "Multilevel Switch"
+      },
+      "specific": {
+        "key": 3,
+        "label": "Motor Control Class C"
+      }
+    } }
   ],
-  "commandClasses": [],
   "values": [
     {
       "endpoint": 0,
@@ -762,5 +771,17 @@
       },
       "value": 5
     }
-  ]
+  ],
+  "statistics": {
+    "commandsTX": 0,
+    "commandsRX": 0,
+    "commandsDroppedRX": 0,
+    "commandsDroppedTX": 0,
+    "timeoutResponse": 0
+  },
+  "interviewStage": "Complete",
+  "hasSUCReturnRoute": true,
+  "protocol": 0,
+  "keepAwake": false,
+  "isControllerNode": false
 }

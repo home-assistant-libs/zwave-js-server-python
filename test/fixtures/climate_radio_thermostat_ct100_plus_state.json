@@ -8,35 +8,30 @@
   "deviceClass": {
     "basic": { "key": 1, "label": "Static Controller" },
     "generic": { "key": 2, "label": "Thermostat" },
-    "specific": { "key": 3, "label": "Thermostat General V2" },
-    "mandatorySupportedCCs": [],
-    "mandatoryControlledCCs": []
+    "specific": { "key": 3, "label": "Thermostat General V2" }
   },
   "isListening": true,
   "isFrequentListening": false,
   "isRouting": true,
-  "maxBaudRate": 40000,
   "isSecure": false,
-  "version": 4,
-  "isBeaming": true,
   "manufacturerId": 152,
   "productId": 256,
   "productType": 25602,
   "firmwareVersion": "10.7",
   "zwavePlusVersion": 1,
   "nodeType": 0,
-  "roleType": 5,
   "deviceConfig": {
+    "filename": "/usr/src/app/node_modules/@zwave-js/config/config/devices/0x0098/ct100_plus.json",
     "manufacturerId": 152,
     "manufacturer": "Radio Thermostat Company of America (RTC)",
     "label": "CT100 Plus",
     "description": "Z-Wave Thermostat",
     "devices": [{ "productType": "0x6402", "productId": "0x0100" }],
     "firmwareVersion": { "min": "0.0", "max": "255.255" },
-    "paramInformation": { "_map": {} }
+    "paramInformation": { "_map": {} },
+    "isEmbedded": true
   },
   "label": "CT100 Plus",
-  "neighbors": [1, 2, 3, 4, 20],
   "endpointCountIsDynamic": false,
   "endpointsHaveIdenticalCapabilities": false,
   "individualEndpointCount": 2,
@@ -47,17 +42,35 @@
       "nodeId": 13,
       "index": 0,
       "installerIcon": 4608,
-      "userIcon": 4608
+      "userIcon": 4608,
+      "commandClasses": [],
+      "deviceClass": {
+        "basic": {
+          "key": 1,
+          "label": "Static Controller"
+        },
+        "generic": {
+          "key": 2,
+          "label": "Thermostat"
+        },
+        "specific": {
+          "key": 3,
+          "label": "Thermostat General V2"
+        }
+      }
     },
     {
       "nodeId": 13,
       "index": 1,
       "installerIcon": 4608,
-      "userIcon": 4608
+      "userIcon": 4608,
+      "commandClasses": [],
+      "deviceClass": null
     },
-    { "nodeId": 13, "index": 2 }
+    { "nodeId": 13, "index": 2,
+    "commandClasses": [],
+    "deviceClass": null }
   ],
-  "commandClasses": [],
   "values": [
     {
       "commandClassName": "Manufacturer Specific",
@@ -697,5 +710,17 @@
           "label": "High battery level"
       }
     }
-  ]
+  ],
+  "statistics": {
+    "commandsTX": 0,
+    "commandsRX": 0,
+    "commandsDroppedRX": 0,
+    "commandsDroppedTX": 0,
+    "timeoutResponse": 0
+  },
+  "interviewStage": "Complete",
+  "hasSUCReturnRoute": true,
+  "protocol": 0,
+  "keepAwake": false,
+  "isControllerNode": false
 }

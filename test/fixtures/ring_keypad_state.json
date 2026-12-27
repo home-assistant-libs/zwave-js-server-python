@@ -31,14 +31,114 @@
     },
     "metadata": {
       "manual": "https://support.ring.com/hc/en-us/article_attachments/360051851012/Keypad_Zwave_UK.pdf"
-    }
+    },
+    "isEmbedded": true
   },
   "label": "4AK1S7-0EN0 / 4AK1E9-0EU0",
-  "neighbors": [1, 7, 16],
   "interviewAttempts": 1,
   "interviewStage": "Neighbors",
   "endpoints": [
-    { "nodeId": 10, "index": 0, "installerIcon": 8193, "userIcon": 8193 }
+    { "nodeId": 10, "index": 0, "installerIcon": 8193, "userIcon": 8193,
+    "commandClasses": [
+      {
+        "id": 90,
+        "name": "Device Reset Locally",
+        "version": 1,
+        "isSecure": true
+      },
+      {
+        "id": 111,
+        "name": "Entry Control",
+        "version": 1,
+        "isSecure": true
+      },
+      {
+        "id": 114,
+        "name": "Manufacturer Specific",
+        "version": 2,
+        "isSecure": true
+      },
+      {
+        "id": 152,
+        "name": "Security",
+        "version": 1,
+        "isSecure": true
+      },
+      {
+        "id": 134,
+        "name": "Version",
+        "version": 2,
+        "isSecure": true
+      },
+      {
+        "id": 94,
+        "name": "Z-Wave Plus Info",
+        "version": 2,
+        "isSecure": false
+      },
+      {
+        "id": 133,
+        "name": "Association",
+        "version": 2,
+        "isSecure": true
+      },
+      {
+        "id": 89,
+        "name": "Association Group Information",
+        "version": 1,
+        "isSecure": true
+      },
+      {
+        "id": 128,
+        "name": "Battery",
+        "version": 1,
+        "isSecure": true
+      },
+      {
+        "id": 112,
+        "name": "Configuration",
+        "version": 1,
+        "isSecure": true
+      },
+      {
+        "id": 135,
+        "name": "Indicator",
+        "version": 1,
+        "isSecure": true
+      },
+      {
+        "id": 113,
+        "name": "Notification",
+        "version": 8,
+        "isSecure": true
+      },
+      {
+        "id": 108,
+        "name": "Supervision",
+        "version": 1,
+        "isSecure": true
+      },
+      {
+        "id": 122,
+        "name": "Firmware Update Meta Data",
+        "version": 4,
+        "isSecure": true
+      }
+    ],
+    "deviceClass": {
+      "basic": {
+        "key": 4,
+        "label": "Routing Slave"
+      },
+      "generic": {
+        "key": 64,
+        "label": "Entry Control"
+      },
+      "specific": {
+        "key": 11,
+        "label": "Secure Keypad"
+      }
+    } }
   ],
   "values": [
     {
@@ -783,49 +883,17 @@
   "deviceClass": {
     "basic": { "key": 4, "label": "Routing Slave" },
     "generic": { "key": 64, "label": "Entry Control" },
-    "specific": { "key": 11, "label": "Secure Keypad" },
-    "mandatorySupportedCCs": [90, 111, 114, 152, 134],
-    "mandatoryControlledCCs": []
+    "specific": { "key": 11, "label": "Secure Keypad" }
   },
-  "commandClasses": [
-    {
-      "id": 90,
-      "name": "Device Reset Locally",
-      "version": 1,
-      "isSecure": true
-    },
-    { "id": 111, "name": "Entry Control", "version": 1, "isSecure": true },
-    {
-      "id": 114,
-      "name": "Manufacturer Specific",
-      "version": 2,
-      "isSecure": true
-    },
-    { "id": 152, "name": "Security", "version": 1, "isSecure": true },
-    { "id": 134, "name": "Version", "version": 2, "isSecure": true },
-    {
-      "id": 94,
-      "name": "Z-Wave Plus Info",
-      "version": 2,
-      "isSecure": false
-    },
-    { "id": 133, "name": "Association", "version": 2, "isSecure": true },
-    {
-      "id": 89,
-      "name": "Association Group Information",
-      "version": 1,
-      "isSecure": true
-    },
-    { "id": 128, "name": "Battery", "version": 1, "isSecure": true },
-    { "id": 112, "name": "Configuration", "version": 1, "isSecure": true },
-    { "id": 135, "name": "Indicator", "version": 1, "isSecure": true },
-    { "id": 113, "name": "Notification", "version": 8, "isSecure": true },
-    { "id": 108, "name": "Supervision", "version": 1, "isSecure": true },
-    {
-      "id": 122,
-      "name": "Firmware Update Meta Data",
-      "version": 4,
-      "isSecure": true
-    }
-  ]
+  "statistics": {
+    "commandsTX": 0,
+    "commandsRX": 0,
+    "commandsDroppedRX": 0,
+    "commandsDroppedTX": 0,
+    "timeoutResponse": 0
+  },
+  "hasSUCReturnRoute": true,
+  "protocol": 0,
+  "keepAwake": false,
+  "isControllerNode": false
 }

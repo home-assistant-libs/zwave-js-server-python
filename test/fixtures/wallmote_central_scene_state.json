@@ -28,24 +28,18 @@
     "specific": {
       "key": 1,
       "label": "Basic Wall Controller"
-    },
-    "mandatorySupportedCCs": [],
-    "mandatoryControlledCCs": []
+    }
   },
   "isListening": false,
   "isFrequentListening": false,
   "isRouting": true,
-  "maxBaudRate": 40000,
   "isSecure": false,
-  "version": 4,
-  "isBeaming": true,
   "manufacturerId": 134,
   "productId": 130,
   "productType": 258,
   "firmwareVersion": "2.3",
   "zwavePlusVersion": 1,
   "nodeType": 0,
-  "roleType": 4,
   "name": "mbr_wallmote_quad",
   "deviceConfig": {
     "filename": "/usr/src/app/node_modules/@zwave-js/config/config/devices/0x0086/zw130.json",
@@ -87,99 +81,12 @@
     "isEmbedded": true
   },
   "label": "ZW130",
-  "neighbors": [1, 14, 15, 16, 22, 30, 31, 5, 6, 7, 8],
   "endpointCountIsDynamic": false,
   "endpointsHaveIdenticalCapabilities": true,
   "individualEndpointCount": 4,
   "aggregatedEndpointCount": 0,
   "interviewAttempts": 1,
   "interviewStage": "NodeInfo",
-  "commandClasses": [
-    {
-      "id": 89,
-      "name": "Association Group Information",
-      "version": 1,
-      "isSecure": false
-    },
-    {
-      "id": 90,
-      "name": "Device Reset Locally",
-      "version": 1,
-      "isSecure": false
-    },
-    {
-      "id": 91,
-      "name": "Central Scene",
-      "version": 2,
-      "isSecure": false
-    },
-    {
-      "id": 94,
-      "name": "Z-Wave Plus Info",
-      "version": 2,
-      "isSecure": false
-    },
-    {
-      "id": 96,
-      "name": "Multi Channel",
-      "version": 4,
-      "isSecure": false
-    },
-    {
-      "id": 112,
-      "name": "Configuration",
-      "version": 1,
-      "isSecure": false
-    },
-    {
-      "id": 113,
-      "name": "Notification",
-      "version": 4,
-      "isSecure": false
-    },
-    {
-      "id": 114,
-      "name": "Manufacturer Specific",
-      "version": 2,
-      "isSecure": false
-    },
-    {
-      "id": 122,
-      "name": "Firmware Update Meta Data",
-      "version": 2,
-      "isSecure": false
-    },
-    {
-      "id": 128,
-      "name": "Battery",
-      "version": 1,
-      "isSecure": false
-    },
-    {
-      "id": 132,
-      "name": "Wake Up",
-      "version": 1,
-      "isSecure": false
-    },
-    {
-      "id": 133,
-      "name": "Association",
-      "version": 2,
-      "isSecure": false
-    },
-    {
-      "id": 134,
-      "name": "Version",
-      "version": 2,
-      "isSecure": false
-    },
-    {
-      "id": 142,
-      "name": "Multi Channel Association",
-      "version": 3,
-      "isSecure": false
-    }
-  ],
   "endpoints": [
     {
       "nodeId": 35,
@@ -196,9 +103,7 @@
         "specific": {
           "key": 1,
           "label": "Basic Wall Controller"
-        },
-        "mandatorySupportedCCs": [],
-        "mandatoryControlledCCs": []
+        }
       },
       "commandClasses": [
         {
@@ -304,9 +209,7 @@
         "specific": {
           "key": 1,
           "label": "Basic Wall Controller"
-        },
-        "mandatorySupportedCCs": [],
-        "mandatoryControlledCCs": []
+        }
       },
       "commandClasses": [],
       "installerIcon": 7169,
@@ -327,9 +230,7 @@
         "specific": {
           "key": 1,
           "label": "Basic Wall Controller"
-        },
-        "mandatorySupportedCCs": [],
-        "mandatoryControlledCCs": []
+        }
       },
       "commandClasses": [],
       "installerIcon": 7169,
@@ -350,9 +251,7 @@
         "specific": {
           "key": 1,
           "label": "Basic Wall Controller"
-        },
-        "mandatorySupportedCCs": [],
-        "mandatoryControlledCCs": []
+        }
       },
       "commandClasses": [],
       "installerIcon": 7169,
@@ -373,9 +272,7 @@
         "specific": {
           "key": 1,
           "label": "Basic Wall Controller"
-        },
-        "mandatorySupportedCCs": [],
-        "mandatoryControlledCCs": []
+        }
       },
       "commandClasses": [],
       "installerIcon": 7169,

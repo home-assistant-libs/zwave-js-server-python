@@ -8,46 +8,49 @@
   "deviceClass": {
     "basic": { "key": 4, "label": "Routing Slave" },
     "generic": { "key": 2, "label": "Entry Control" },
-    "specific": { "key": 3, "label": "Secure Keypad Door Lock" },
-    "mandatorySupportedCCs": [
-      "Basic",
-      "Door Lock",
-      "User Code",
-      "Manufacturer Specific",
-      "Security",
-      "Version"
-    ],
-    "mandatoryControlledCCs": []
+    "specific": { "key": 3, "label": "Secure Keypad Door Lock" }
   },
   "isListening": false,
   "isFrequentListening": true,
   "isRouting": true,
-  "maxBaudRate": 40000,
   "isSecure": true,
-  "version": 4,
-  "isBeaming": true,
   "manufacturerId": 560,
   "productId": 1,
   "productType": 3,
   "firmwareVersion": "1.0",
   "zwavePlusVersion": 1,
   "nodeType": 0,
-  "roleType": 7,
   "deviceConfig": {
+    "filename": "/usr/src/app/node_modules/@zwave-js/config/config/devices/0x0230/idl-101.json",
     "manufacturerId": 560,
     "manufacturer": "Alphonsus Tech",
     "label": "IDL-101",
     "description": "Z-Wave Lock",
     "devices": [{ "productType": "0x0003", "productId": "0x0001" }],
     "firmwareVersion": { "min": "0.0", "max": "255.255" },
-    "paramInformation": { "_map": {} }
+    "paramInformation": { "_map": {} },
+    "isEmbedded": true
   },
   "label": "IDL-101",
-  "neighbors": [1, 6, 8, 9, 10, 21, 54, 55, 59, 60, 61, 62, 65],
   "interviewAttempts": 1,
   "interviewStage": "Complete",
   "endpoints": [
-    { "nodeId": 26, "index": 0, "installerIcon": 768, "userIcon": 768 }
+    { "nodeId": 26, "index": 0, "installerIcon": 768, "userIcon": 768,
+    "commandClasses": [],
+    "deviceClass": {
+      "basic": {
+        "key": 4,
+        "label": "Routing Slave"
+      },
+      "generic": {
+        "key": 2,
+        "label": "Entry Control"
+      },
+      "specific": {
+        "key": 3,
+        "label": "Secure Keypad Door Lock"
+      }
+    } }
   ],
   "values": [
     {
@@ -2406,5 +2409,16 @@
         "label": "Z-Wave chip hardware version"
       }
     }
-  ]
+  ],
+  "statistics": {
+    "commandsTX": 0,
+    "commandsRX": 0,
+    "commandsDroppedRX": 0,
+    "commandsDroppedTX": 0,
+    "timeoutResponse": 0
+  },
+  "hasSUCReturnRoute": true,
+  "protocol": 0,
+  "keepAwake": false,
+  "isControllerNode": false
 }

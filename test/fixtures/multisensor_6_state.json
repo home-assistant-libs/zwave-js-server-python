@@ -19,24 +19,18 @@
   "deviceClass": {
     "basic": { "key": 1, "label": "Static Controller" },
     "generic": { "key": 2, "label": "Multilevel Sensor" },
-    "specific": { "key": 3, "label": "Routing Multilevel Sensor" },
-    "mandatorySupportedCCs": [],
-    "mandatoryControlledCCs": []
+    "specific": { "key": 3, "label": "Routing Multilevel Sensor" }
   },
   "isListening": true,
   "isFrequentListening": false,
   "isRouting": true,
-  "maxBaudRate": 40000,
   "isSecure": false,
-  "version": 4,
-  "isBeaming": true,
   "manufacturerId": 134,
   "productId": 100,
   "productType": 258,
   "firmwareVersion": "1.12",
   "zwavePlusVersion": 1,
   "nodeType": 0,
-  "roleType": 5,
   "deviceConfig": {
     "filename": "/usr/src/app/node_modules/@zwave-js/config/config/devices/0x0086/zw100.json",
     "isEmbedded": true,
@@ -67,7 +61,6 @@
     }
   },
   "label": "ZW100",
-  "neighbors": [1, 32],
   "interviewAttempts": 1,
   "keepAwake": true,
   "endpoints": [
@@ -86,16 +79,13 @@
         "specific": {
           "key": 3,
           "label": "Routing Multilevel Sensor"
-        },
-        "mandatorySupportedCCs": [],
-        "mandatoryControlledCCs": []
+        }
       },
       "commandClasses": [],
       "installerIcon": 3079,
       "userIcon": 3079
     }
   ],
-  "commandClasses": [],
   "values": [
     {
       "commandClassName": "Basic",

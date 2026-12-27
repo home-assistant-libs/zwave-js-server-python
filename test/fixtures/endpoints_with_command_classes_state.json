@@ -7,7 +7,6 @@
   "ready": false,
   "isListening": true,
   "isRouting": true,
-  "isSecure": "unknown",
   "manufacturerId": 798,
   "productId": 1,
   "productType": 1,
@@ -41,9 +40,7 @@
       "deviceClass": {
         "basic": { "key": 4, "label": "Routing Slave" },
         "generic": { "key": 17, "label": "Multilevel Switch" },
-        "specific": { "key": 1, "label": "Multilevel Power Switch" },
-        "mandatorySupportedCCs": [32, 38, 39],
-        "mandatoryControlledCCs": []
+        "specific": { "key": 1, "label": "Multilevel Power Switch" }
       },
       "commandClasses": [
         {
@@ -114,9 +111,7 @@
   "deviceClass": {
     "basic": { "key": 4, "label": "Routing Slave" },
     "generic": { "key": 17, "label": "Multilevel Switch" },
-    "specific": { "key": 1, "label": "Multilevel Power Switch" },
-    "mandatorySupportedCCs": [32, 38, 39],
-    "mandatoryControlledCCs": []
+    "specific": { "key": 1, "label": "Multilevel Power Switch" }
   },
   "interviewStage": "Complete",
   "deviceDatabaseUrl": "https://devices.zwave-js.io/?jumpTo=0x031e:0x0001:0x0001:1.57",
@@ -128,5 +123,7 @@
     "timeoutResponse": 0
   },
   "isControllerNode": false,
-  "keepAwake": false
+  "keepAwake": false,
+  "hasSUCReturnRoute": true,
+  "protocol": 0
 }
