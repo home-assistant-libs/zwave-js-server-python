@@ -616,62 +616,44 @@ async def test_log_server(
     client.disable_server_logging()
 
 
-@pytest.fixture(name="state_nodes")
-def state_nodes_fixture(request: pytest.FixtureRequest, result: dict[str, Any]) -> None:
-    """Add the node states named by the test parameter to the initial state."""
+@pytest.fixture(name="multisensor_6_in_state")
+def multisensor_6_in_state_fixture(
+    result: dict[str, Any], multisensor_6_state: dict[str, Any]
+) -> None:
+    """Add the multisensor 6 node to the initial state."""
     result["result"] = {
         "state": {
             **result["result"]["state"],
-            "nodes": [
-                deepcopy(request.getfixturevalue(name)) for name in request.param
-            ],
+            "nodes": [deepcopy(multisensor_6_state)],
         }
     }
 
 
 @pytest.mark.parametrize(
-    ("state_nodes", "event", "error", "log_message"),
+    ("handler", "event", "log_message"),
     [
         (
-            [],
-            {
-                "source": "controller",
-                "event": "rebuild routes progress",
-                "progress": {"52": "pending"},
-            },
-            "KeyError: 52",
+            "zwave_js_server.model.controller.Controller.handle_inclusion_aborted",
+            {"source": "controller", "event": "inclusion aborted"},
             "Error handling event, skipping it "
-            "(source: controller, event: rebuild routes progress, node ID: None)",
+            "(source: controller, event: inclusion aborted, node ID: None)",
         ),
         (
-            ["multisensor_6_state"],
-            {
-                "source": "node",
-                "event": "value removed",
-                "nodeId": 52,
-                "args": {
-                    "commandClassName": "Basic",
-                    "commandClass": 32,
-                    "endpoint": 0,
-                    "property": "unknown",
-                    "propertyName": "unknown",
-                },
-            },
-            "KeyError: '52-32-0-unknown'",
+            "zwave_js_server.model.node.Node.handle_dead",
+            {"source": "node", "event": "dead", "nodeId": 52, "oldStatus": 4},
             "Error handling event, skipping it "
-            "(source: node, event: value removed, node ID: 52)",
+            "(source: node, event: dead, node ID: 52)",
         ),
     ],
-    indirect=["state_nodes"],
 )
-@pytest.mark.usefixtures("state_nodes")
+@pytest.mark.usefixtures("multisensor_6_in_state")
 async def test_listen_event_handler_error(
     client_session: AsyncMock,
     url: str,
     messages: deque[Mock],
     caplog: pytest.LogCaptureFixture,
+    handler: str,
     event: dict[str, Any],
-    error: str,
     log_message: str,
 ) -> None:
     """Test an event handler error doesn't stop listen."""
@@ -692,10 +674,12 @@ async def test_listen_event_handler_error(
         )
     )
 
-    await client.listen(driver_ready=asyncio.Event())
+    with patch(handler, side_effect=ValueError("Unexpected data")) as mock_handler:
+        await client.listen(driver_ready=asyncio.Event())
 
+    mock_handler.assert_called_once()
     assert not messages
     assert client.driver is not None
     assert client.driver.controller.status is ControllerStatus.JAMMED
     assert ("zwave_js_server", logging.ERROR, log_message) in caplog.record_tuples
-    assert error in caplog.text
+    assert "ValueError: Unexpected data" in caplog.text
