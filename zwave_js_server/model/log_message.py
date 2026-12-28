@@ -62,8 +62,8 @@ class LogMessageContext:
         object.__setattr__(self, "internal", self.data.get("internal"))
         object.__setattr__(self, "endpoint", self.data.get("endpoint"))
         # CommandClass stays strict, so leave command_class unset for an ID this
-        # library doesn't know yet rather than raising out of the listen loop.
-        # The raw ID is still in data.
+        # library doesn't know yet rather than raising, which would skip the
+        # event. The raw ID is still in data.
         if (command_class := self.data.get("commandClass")) is not None:
             with suppress(ValueError):
                 object.__setattr__(self, "command_class", CommandClass(command_class))
