@@ -1,9 +1,12 @@
 """Test the client."""
 
 import asyncio
+from collections import deque
+from copy import deepcopy
 from datetime import datetime
 import logging
-from unittest.mock import Mock, patch
+from typing import Any
+from unittest.mock import AsyncMock, Mock, patch
 
 from aiohttp.client_exceptions import ClientError, WSServerHandshakeError
 from aiohttp.client_reqrep import ClientResponse, RequestInfo
@@ -11,8 +14,14 @@ from aiohttp.http_websocket import WSMsgType
 import pytest
 
 from test.common import MockCommandProtocol
+from test.conftest import create_ws_message
 from zwave_js_server.client import LOGGER, Client
-from zwave_js_server.const import MAX_SERVER_SCHEMA_VERSION, LogLevel, __version__
+from zwave_js_server.const import (
+    MAX_SERVER_SCHEMA_VERSION,
+    ControllerStatus,
+    LogLevel,
+    __version__,
+)
 from zwave_js_server.event import Event
 from zwave_js_server.exceptions import (
     CannotConnect,
@@ -605,3 +614,72 @@ async def test_log_server(
         await client.enable_server_logging()
 
     client.disable_server_logging()
+
+
+@pytest.fixture(name="multisensor_6_in_state")
+def multisensor_6_in_state_fixture(
+    result: dict[str, Any], multisensor_6_state: dict[str, Any]
+) -> None:
+    """Add the multisensor 6 node to the initial state."""
+    result["result"] = {
+        "state": {
+            **result["result"]["state"],
+            "nodes": [deepcopy(multisensor_6_state)],
+        }
+    }
+
+
+@pytest.mark.parametrize(
+    ("handler", "event", "log_message"),
+    [
+        (
+            "zwave_js_server.model.controller.Controller.handle_inclusion_aborted",
+            {"source": "controller", "event": "inclusion aborted"},
+            "Error handling event, skipping it "
+            "(source: controller, event: inclusion aborted, node ID: None)",
+        ),
+        (
+            "zwave_js_server.model.node.Node.handle_dead",
+            {"source": "node", "event": "dead", "nodeId": 52, "oldStatus": 4},
+            "Error handling event, skipping it "
+            "(source: node, event: dead, node ID: 52)",
+        ),
+    ],
+)
+@pytest.mark.usefixtures("multisensor_6_in_state")
+async def test_listen_event_handler_error(
+    client_session: AsyncMock,
+    url: str,
+    messages: deque[Mock],
+    caplog: pytest.LogCaptureFixture,
+    handler: str,
+    event: dict[str, Any],
+    log_message: str,
+) -> None:
+    """Test an event handler error doesn't stop listen."""
+    client = Client(ws_server_url=url, aiohttp_session=client_session)
+    await client.connect()
+
+    messages.append(create_ws_message(result={"type": "event", "event": event}))
+    messages.append(
+        create_ws_message(
+            result={
+                "type": "event",
+                "event": {
+                    "source": "controller",
+                    "event": "status changed",
+                    "status": ControllerStatus.JAMMED,
+                },
+            }
+        )
+    )
+
+    with patch(handler, side_effect=ValueError("Unexpected data")) as mock_handler:
+        await client.listen(driver_ready=asyncio.Event())
+
+    mock_handler.assert_called_once()
+    assert not messages
+    assert client.driver is not None
+    assert client.driver.controller.status is ControllerStatus.JAMMED
+    assert ("zwave_js_server", logging.ERROR, log_message) in caplog.record_tuples
+    assert "ValueError: Unexpected data" in caplog.text
