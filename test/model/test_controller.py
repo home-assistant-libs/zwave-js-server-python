@@ -1570,13 +1570,17 @@ async def test_rebuild_routes_active(client, multisensor_6):
 
 def test_rebuild_routes_removed_node_in_state(client: Client) -> None:
     """Test that a removed node in the rebuild routes progress is ignored."""
-    state = json.loads(load_fixture("basic_dump.txt").split("\n")[0])["result"]["state"]
+    state = json.loads(load_fixture(name="basic_dump.txt").split("\n")[0])["result"][
+        "state"
+    ]
     state["controller"]["rebuildRoutesProgress"] = {"1": "pending", "44": "pending"}
 
-    ctrl = Controller(client=client, state=state)
+    controller = Controller(client=client, state=state)
 
-    assert 44 not in ctrl.nodes
-    assert ctrl.rebuild_routes_progress == {ctrl.nodes[1]: RebuildRoutesStatus.PENDING}
+    assert 44 not in controller.nodes
+    assert controller.rebuild_routes_progress == {
+        controller.nodes[1]: RebuildRoutesStatus.PENDING
+    }
 
 
 def test_rebuild_routes_removed_node_in_events(
