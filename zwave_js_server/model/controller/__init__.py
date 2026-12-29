@@ -78,8 +78,11 @@ class Controller(EventBase):
         self._rebuild_routes_progress: dict[Node, RebuildRoutesStatus] | None = None
         self._last_rebuild_routes_result: dict[Node, RebuildRoutesStatus] | None = None
         self._statistics = ControllerStatistics(DEFAULT_CONTROLLER_STATISTICS)
+        # The driver is not set on the client yet, so the nodes can't read the
+        # home ID from it.
+        home_id = state["controller"].get("homeId")
         for node_state in state["nodes"]:
-            node = Node(client, node_state)
+            node = Node(client, node_state, home_id=home_id)
             self.nodes[node.node_id] = node
         self.update(state["controller"])
 
@@ -1080,7 +1083,9 @@ class Controller(EventBase):
 
     def handle_node_added(self, event: Event) -> None:
         """Process a node added event."""
-        node = event.data["node"] = Node(self.client, event.data["node"])
+        node = event.data["node"] = Node(
+            self.client, event.data["node"], home_id=self.home_id
+        )
         self.nodes[node.node_id] = node
 
     def handle_node_removed(self, event: Event) -> None:

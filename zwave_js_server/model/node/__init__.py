@@ -116,10 +116,17 @@ class Node(EventBase):
 
     data: NodeBaseDataType
 
-    def __init__(self, client: Client, data: NodeDataType) -> None:
+    def __init__(
+        self, client: Client, data: NodeDataType, *, home_id: int | None = None
+    ) -> None:
         """Initialize the node."""
         super().__init__()
         self.client = client
+        # Identity must not depend on the client: the client is removed when the
+        # node is removed and has no driver while disconnected.
+        if home_id is None and client is not None and client.driver is not None:
+            home_id = client.driver.controller.home_id
+        self._home_id = home_id
         self._device_config = DeviceConfig({})
         self._statistics = NodeStatistics(
             client, data.get("statistics", DEFAULT_NODE_STATISTICS)
@@ -139,15 +146,13 @@ class Node(EventBase):
 
     def __hash__(self) -> int:
         """Return the hash."""
-        return hash((self.client.driver, self.node_id))
+        return hash((self._home_id, self.node_id))
 
     def __eq__(self, other: object) -> bool:
         """Return whether this instance equals another."""
         if not isinstance(other, Node):
             return False
-        return (
-            self.client.driver == other.client.driver and self.node_id == other.node_id
-        )
+        return self._home_id == other._home_id and self.node_id == other.node_id
 
     def _init_value(self, val: ValueDataType) -> Value | ConfigurationValue:
         """Initialize a Value object from ValueDataType."""

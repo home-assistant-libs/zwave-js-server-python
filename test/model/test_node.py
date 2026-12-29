@@ -47,6 +47,7 @@ from zwave_js_server.exceptions import (
     UnwriteableValue,
 )
 from zwave_js_server.model import endpoint as endpoint_pkg, node as node_pkg
+from zwave_js_server.model.driver import Driver
 from zwave_js_server.model.node import Node
 from zwave_js_server.model.node.firmware import (
     NodeFirmwareUpdateInfo,
@@ -113,7 +114,7 @@ def test_firmware():
     assert firmware_update_info.to_dict() == FIRMWARE_UPDATE_INFO
 
 
-def test_from_state(client):
+def test_from_state(client: Client) -> None:
     """Test from_state method."""
     state = json.loads(load_fixture("basic_dump.txt").split("\n")[0])["result"]["state"]
 
@@ -178,12 +179,12 @@ def test_from_state(client):
     )
     assert node == node_pkg.Node(client, state["nodes"][0])
     assert node != node.node_id
-    assert hash(node) == hash((client.driver, node.node_id))
+    assert hash(node) == hash((None, node.node_id))
     assert node.endpoints[0] == endpoint_pkg.Endpoint(
         client, node, state["nodes"][0]["endpoints"][0], {}
     )
     assert node.endpoints[0] != node.endpoints[0].index
-    assert hash(node.endpoints[0]) == hash((client.driver, node.node_id, 0))
+    assert hash(node.endpoints[0]) == hash((node, 0))
     assert node.last_seen is None
     event = Event(
         "statistics updated",
@@ -336,10 +337,10 @@ async def test_values_without_property_key_name(multisensor_6):
     assert "52-112-0-101-16" in node.values
 
 
-async def test_hash(climate_radio_thermostat_ct100_plus):
+async def test_hash(driver: Driver, climate_radio_thermostat_ct100_plus: Node) -> None:
     """Test node hash."""
     node = climate_radio_thermostat_ct100_plus
-    assert hash(node) == hash((node.client.driver, node.node_id))
+    assert hash(node) == hash((driver.controller.home_id, node.node_id))
 
 
 async def test_command_class_values(climate_radio_thermostat_ct100_plus):
