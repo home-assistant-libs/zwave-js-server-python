@@ -3,9 +3,9 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import cast
+from typing import Any, cast
 
-from ...const import SET_VALUE_SUCCESS, CommandClass
+from ...const import SET_VALUE_SUCCESS, CommandClass, SupervisionStatus
 from ...const.command_class.meter import (
     CC_SPECIFIC_METER_TYPE,
     CC_SPECIFIC_SCALE,
@@ -26,7 +26,7 @@ from ...exceptions import (
     UnknownValueData,
 )
 from ...model.endpoint import Endpoint
-from ...model.value import Value
+from ...model.value import SupervisionResult, Value
 
 
 def get_meter_type(value: Value) -> MeterType:
@@ -113,8 +113,9 @@ async def async_reset_meters(
     NotFoundError before sending anything when the endpoint has none (of the meter
     type).
 
-    Raise SetValueFailed when writing a reset value fails, and NotFoundError when
-    the endpoint doesn't support the Meter CC.
+    Raise SetValueFailed when writing a reset value fails or the device rejects a
+    supervised reset, and NotFoundError when the endpoint doesn't support the
+    Meter CC.
     """
     if meter_type is None and target_value is None:
         reset_all_value = next(
@@ -131,7 +132,7 @@ async def async_reset_meters(
             await _async_write_reset_value(endpoint, reset_all_value)
             return
         if not (reset_values := get_meter_reset_values(endpoint)):
-            await endpoint.async_invoke_cc_api(CommandClass.METER, RESET_METER_CC_API)
+            await _async_invoke_reset(endpoint)
             return
     elif not (reset_values := get_meter_reset_values(endpoint, meter_type)):
         meter_type_text = "" if meter_type is None else f" of meter type {meter_type}"
@@ -144,9 +145,8 @@ async def async_reset_meters(
             await _async_write_reset_value(endpoint, value)
             continue
         key = split_meter_property_key(cast(int, value.property_key))
-        await endpoint.async_invoke_cc_api(
-            CommandClass.METER,
-            RESET_METER_CC_API,
+        await _async_invoke_reset(
+            endpoint,
             {
                 RESET_METER_OPTION_TYPE: key.meter_type,
                 RESET_METER_OPTION_SCALE: key.scale,
@@ -161,3 +161,16 @@ async def _async_write_reset_value(endpoint: Endpoint, value: Value) -> None:
     result = await endpoint.node.async_set_value(value, True)
     if result is not None and result.status not in SET_VALUE_SUCCESS:
         raise SetValueFailed(str(result))
+
+
+async def _async_invoke_reset(endpoint: Endpoint, *args: dict[str, Any]) -> None:
+    """Call the Meter CC API reset method and raise SetValueFailed on failure."""
+    response = await endpoint.async_invoke_cc_api(
+        CommandClass.METER, RESET_METER_CC_API, *args
+    )
+    # The driver returns a supervision result only when the reset is supervised
+    if (
+        response is not None
+        and SupervisionResult(response).status == SupervisionStatus.FAIL
+    ):
+        raise SetValueFailed(f"The device rejected the meter reset on {endpoint}")

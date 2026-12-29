@@ -389,6 +389,80 @@ async def test_reset_meters_set_value_failed(
 
 
 @pytest.mark.parametrize(
+    "response",
+    [
+        pytest.param({"status": 255}, id="success"),
+        pytest.param(
+            {"status": 1, "remainingDuration": {"unit": "seconds", "value": 5}},
+            id="working",
+        ),
+    ],
+)
+async def test_reset_meters_cc_api_supervised(
+    meter_reset_single_only: Node,
+    mock_command: MockCommandProtocol,
+    uuid4: str,
+    response: dict[str, Any],
+) -> None:
+    """Test async_reset_meters accepts a supervised reset that isn't rejected."""
+    node = meter_reset_single_only
+    ack_commands = mock_command(
+        {"command": "endpoint.invoke_cc_api", "nodeId": node.node_id},
+        {"response": response},
+    )
+
+    await async_reset_meters(endpoint=node.endpoints[0])
+
+    assert ack_commands == [
+        _invoke_cc_api_command(
+            node_id=node.node_id, endpoint=0, message_id=uuid4, args=[]
+        )
+    ]
+
+
+@pytest.mark.parametrize(
+    ("endpoint", "target_value", "expected_args"),
+    [
+        pytest.param(0, None, [], id="no_reset_values"),
+        pytest.param(
+            1,
+            5,
+            [{"type": 1, "scale": 0, "rateType": 1, "targetValue": 5}],
+            id="target_value",
+        ),
+    ],
+)
+async def test_reset_meters_cc_api_rejected(
+    meter_reset_single_only: Node,
+    mock_command: MockCommandProtocol,
+    uuid4: str,
+    endpoint: int,
+    target_value: int | None,
+    expected_args: list[dict[str, int]],
+) -> None:
+    """Test async_reset_meters raises when the device rejects a supervised reset."""
+    node = meter_reset_single_only
+    ack_commands = mock_command(
+        {"command": "endpoint.invoke_cc_api", "nodeId": node.node_id},
+        {"response": {"status": 2}},
+    )
+
+    with pytest.raises(SetValueFailed, match="^The device rejected the meter reset"):
+        await async_reset_meters(
+            endpoint=node.endpoints[endpoint], target_value=target_value
+        )
+
+    assert ack_commands == [
+        _invoke_cc_api_command(
+            node_id=node.node_id,
+            endpoint=endpoint,
+            message_id=uuid4,
+            args=expected_args,
+        )
+    ]
+
+
+@pytest.mark.parametrize(
     ("command", "endpoint", "expected_command"),
     [
         pytest.param(
