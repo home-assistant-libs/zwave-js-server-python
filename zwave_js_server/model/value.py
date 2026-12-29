@@ -318,6 +318,9 @@ class Value:
         """Initialize value."""
         self.node = node
         self.data: ValueDataType = data.copy()
+        # The value ID is the identity of the value. It never changes after
+        # creation: the node only updates a value that it found by this ID.
+        self._value_id = _get_value_id_str_from_dict(node, data)
         self._value: Any = None
         # Placeholder until metadata is received. readable and writeable are left
         # out on purpose so they read as unknown (None) rather than a real value.
@@ -340,8 +343,11 @@ class Value:
 
     @property
     def value_id(self) -> str:
-        """Return value ID."""
-        return _get_value_id_str_from_dict(self.node, self.data)
+        """Return value ID.
+
+        The value ID is computed once at creation and update does not change it.
+        """
+        return self._value_id
 
     @property
     def metadata(self) -> ValueMetadata:
