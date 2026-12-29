@@ -1318,7 +1318,7 @@ class Node(EventBase):
         """Process a node notification event."""
         # CommandClass stays strict so consumers can use it to validate
         # untrusted input, so guard the conversion here rather than letting a
-        # device-reported id escape the listen loop.
+        # device-reported id raise, which would skip the event.
         try:
             command_class = CommandClass(event.data["ccId"])
         except ValueError:

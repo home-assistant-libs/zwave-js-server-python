@@ -73,8 +73,8 @@ class UnknownValueIntEnum(IntEnum):
     A device can report a value outside the range we know about, either because
     it is non-compliant or because the frame was corrupted in transit. A strict
     IntEnum raises ValueError for such a value, and on an event path that
-    exception escapes the listen loop and tears down the connection, so these
-    enums fall back to a member carrying the reported value instead.
+    exception makes the client skip the whole event, so these enums fall back
+    to a member carrying the reported value instead.
     """
 
     @property

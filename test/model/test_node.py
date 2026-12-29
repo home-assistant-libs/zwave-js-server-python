@@ -1491,7 +1491,7 @@ async def test_notification_with_unknown_command_class(
 
     CommandClass stays strict so consumers can use it to validate untrusted
     input, so handle_notification guards the conversion itself rather than
-    letting ValueError escape the listen loop.
+    raising ValueError, which would skip the event.
     """
     node = lock_schlage_be469
     event = Event(

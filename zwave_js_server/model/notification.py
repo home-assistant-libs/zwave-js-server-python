@@ -123,8 +123,8 @@ class EntryControlNotification(BaseNotification):
                 object.__setattr__(self, "event_data", parse_buffer(event_data))
             except UnparseableValue:
                 # A device can report a malformed buffer. Leave event_data unset
-                # rather than letting the error escape the listen loop, the same
-                # way Node._update_values skips unparseable value payloads.
+                # rather than raising, which would skip the event, the same way
+                # Node._update_values skips unparseable value payloads.
                 #
                 # The payload is deliberately not logged: for ENTER and RFID
                 # events it carries keypad input or credential data, so only
