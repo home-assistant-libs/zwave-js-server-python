@@ -482,14 +482,6 @@ class SupervisionResult:
         if remaining_duration := self.data.get("remainingDuration"):
             object.__setattr__(self, "remaining_duration", Duration(remaining_duration))
 
-        if self.status == SupervisionStatus.WORKING ^ bool(
-            self.remaining_duration is not None
-        ):
-            raise ValueError(
-                "SupervisionStatus of WORKING requires a remaining duration, all "
-                "other statuses don't include it"
-            )
-
 
 def parse_supervision_result(
     data: dict[str, Any] | None,

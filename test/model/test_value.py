@@ -5,8 +5,13 @@ from typing import Any
 
 import pytest
 
-from zwave_js_server.const import ConfigurationValueType, SetValueStatus
+from zwave_js_server.const import (
+    ConfigurationValueType,
+    SetValueStatus,
+    SupervisionStatus,
+)
 from zwave_js_server.event import Event
+from zwave_js_server.model.duration import Duration
 from zwave_js_server.model.node import Node
 from zwave_js_server.model.value import (
     AllowedRangeValue,
@@ -15,6 +20,7 @@ from zwave_js_server.model.value import (
     ConfigurationValueFormat,
     MetaDataType,
     SetValueResult,
+    SupervisionResult,
     Value,
     ValueDataType,
     ValueMetadata,
@@ -285,6 +291,30 @@ def test_set_value_result_str():
     result = SetValueResult({"status": 1, "remainingDuration": "unknown"})
     assert result.status == SetValueStatus.WORKING
     assert str(result) == "Working (unknown duration)"
+
+
+@pytest.mark.parametrize("status", list(SupervisionStatus), ids=lambda s: s.name)
+@pytest.mark.parametrize(
+    ("duration_data", "expected_duration"),
+    [
+        ({}, None),
+        ({"remainingDuration": "unknown"}, Duration("unknown")),
+        (
+            {"remainingDuration": {"unit": "seconds", "value": 5}},
+            Duration({"unit": "seconds", "value": 5}),
+        ),
+    ],
+    ids=["no_duration", "unknown_duration", "seconds_duration"],
+)
+def test_supervision_result(
+    status: SupervisionStatus,
+    duration_data: dict[str, Any],
+    expected_duration: Duration | None,
+) -> None:
+    """Test that a supervision result keeps any status and duration from the driver."""
+    result = SupervisionResult({"status": status, **duration_data})
+    assert result.status is status
+    assert result.remaining_duration == expected_duration
 
 
 def test_configuration_value_metadata(inovelli_switch: Node) -> None:
