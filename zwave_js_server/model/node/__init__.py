@@ -460,7 +460,7 @@ class Node(EventBase):
             values = {
                 value_id: value
                 for value_id, value in self.values.items()
-                if endpoint_idx == value.endpoint
+                if endpoint_idx == (value.endpoint or 0)
             }
             if endpoint_idx in self.endpoints:
                 self.endpoints[endpoint_idx].update(endpoint, values)
@@ -1256,6 +1256,9 @@ class Node(EventBase):
         if value is None:
             value = self._init_value(evt_val_data)
             self.values[value.value_id] = event.data["value"] = value
+            # Endpoint values are otherwise only set on a full state update.
+            if (endpoint := self._get_value_endpoint(value)) is not None:
+                endpoint.values[value.value_id] = value
         else:
             value.receive_event(event)
             event.data["value"] = value
@@ -1263,7 +1266,14 @@ class Node(EventBase):
     def handle_value_removed(self, event: Event) -> None:
         """Process a node value removed event."""
         value_id = _get_value_id_str_from_dict(self, event.data["args"])
-        event.data["value"] = self.values.pop(value_id)
+        value = event.data["value"] = self.values.pop(value_id)
+        # Endpoint values are otherwise only set on a full state update.
+        if (endpoint := self._get_value_endpoint(value)) is not None:
+            endpoint.values.pop(value_id, None)
+
+    def _get_value_endpoint(self, value: Value) -> Endpoint | None:
+        """Return the endpoint of a value, if the node has that endpoint."""
+        return self.endpoints.get(value.endpoint or 0)
 
     def handle_value_notification(self, event: Event) -> None:
         """Process a node value notification event."""
