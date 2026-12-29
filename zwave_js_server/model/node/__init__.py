@@ -561,6 +561,17 @@ class Node(EventBase):
             return
 
         validate_event_data(NODE_EVENT_MODEL_MAP[event_type], event, _LOGGER)
+
+        # The driver can remove a value that this client never stored, for
+        # example one that could not be parsed, so there is nothing to remove.
+        if (
+            event_type == "value removed"
+            and (value_id := _get_value_id_str_from_dict(self, event.data["args"]))
+            not in self.values
+        ):
+            _LOGGER.debug("Ignoring value removed event for unknown value %s", value_id)
+            return
+
         self._handle_event_protocol(event)
         event.data["node"] = self
 

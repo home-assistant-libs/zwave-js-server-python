@@ -6,7 +6,7 @@ from datetime import UTC, datetime
 import json
 import logging
 from typing import Any
-from unittest.mock import AsyncMock, patch
+from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
@@ -994,6 +994,45 @@ async def test_value_removed_events(multisensor_6):
     assert node.values.get(value_id) is None
     # ensure that the value was removed from the node's state data
     assert value_id not in node.values
+
+
+async def test_value_removed_unknown_value(
+    multisensor_6: Node, caplog: pytest.LogCaptureFixture
+) -> None:
+    """Test that a value removed event for an unknown value is ignored."""
+    node = multisensor_6
+    value_id = f"{node.node_id}-112-0-9999"
+    assert value_id not in node.values
+    values_before = dict(node.values)
+    listener = MagicMock()
+    node.on("value removed", listener)
+    event = Event(
+        type="value removed",
+        data={
+            "source": "node",
+            "event": "value removed",
+            "nodeId": node.node_id,
+            "args": {
+                "commandClassName": "Configuration",
+                "commandClass": 112,
+                "endpoint": 0,
+                "property": 9999,
+                "propertyName": "Unknown parameter",
+                "prevValue": 0,
+            },
+        },
+    )
+
+    with caplog.at_level(logging.DEBUG, logger="zwave_js_server"):
+        node.receive_event(event)
+
+    listener.assert_not_called()
+    assert node.values == values_before
+    assert "value" not in event.data
+    assert (
+        f"Ignoring value removed event for unknown value {value_id}" in caplog.messages
+    )
+    assert [record.levelno for record in caplog.records] == [logging.DEBUG]
 
 
 async def test_value_notification(wallmote_central_scene: node_pkg.Node):
