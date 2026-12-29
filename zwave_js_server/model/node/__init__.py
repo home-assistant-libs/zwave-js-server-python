@@ -116,10 +116,17 @@ class Node(EventBase):
 
     data: NodeBaseDataType
 
-    def __init__(self, client: Client, data: NodeDataType) -> None:
+    def __init__(
+        self, client: Client, data: NodeDataType, *, home_id: int | None = None
+    ) -> None:
         """Initialize the node."""
         super().__init__()
         self.client = client
+        # Identity must not depend on the client: the client is removed when the
+        # node is removed and has no driver while disconnected.
+        if home_id is None and client is not None and client.driver is not None:
+            home_id = client.driver.controller.home_id
+        self._home_id = home_id
         self._device_config = DeviceConfig({})
         self._statistics = NodeStatistics(
             client, data.get("statistics", DEFAULT_NODE_STATISTICS)
@@ -139,15 +146,13 @@ class Node(EventBase):
 
     def __hash__(self) -> int:
         """Return the hash."""
-        return hash((self.client.driver, self.node_id))
+        return hash((self._home_id, self.node_id))
 
     def __eq__(self, other: object) -> bool:
         """Return whether this instance equals another."""
         if not isinstance(other, Node):
             return False
-        return (
-            self.client.driver == other.client.driver and self.node_id == other.node_id
-        )
+        return self._home_id == other._home_id and self.node_id == other.node_id
 
     def _init_value(self, val: ValueDataType) -> Value | ConfigurationValue:
         """Initialize a Value object from ValueDataType."""
@@ -455,7 +460,7 @@ class Node(EventBase):
             values = {
                 value_id: value
                 for value_id, value in self.values.items()
-                if endpoint_idx == value.endpoint
+                if endpoint_idx == (value.endpoint or 0)
             }
             if endpoint_idx in self.endpoints:
                 self.endpoints[endpoint_idx].update(endpoint, values)
@@ -556,6 +561,17 @@ class Node(EventBase):
             return
 
         validate_event_data(NODE_EVENT_MODEL_MAP[event_type], event, _LOGGER)
+
+        # The driver can remove a value that this client never stored, for
+        # example one that could not be parsed, so there is nothing to remove.
+        if (
+            event_type == "value removed"
+            and (value_id := _get_value_id_str_from_dict(self, event.data["args"]))
+            not in self.values
+        ):
+            _LOGGER.debug("Ignoring value removed event for unknown value %s", value_id)
+            return
+
         self._handle_event_protocol(event)
         event.data["node"] = self
 
@@ -1251,6 +1267,9 @@ class Node(EventBase):
         if value is None:
             value = self._init_value(evt_val_data)
             self.values[value.value_id] = event.data["value"] = value
+            # Endpoint values are otherwise only set on a full state update.
+            if (endpoint := self._get_value_endpoint(value)) is not None:
+                endpoint.values[value.value_id] = value
         else:
             value.receive_event(event)
             event.data["value"] = value
@@ -1258,7 +1277,14 @@ class Node(EventBase):
     def handle_value_removed(self, event: Event) -> None:
         """Process a node value removed event."""
         value_id = _get_value_id_str_from_dict(self, event.data["args"])
-        event.data["value"] = self.values.pop(value_id)
+        value = event.data["value"] = self.values.pop(value_id)
+        # Endpoint values are otherwise only set on a full state update.
+        if (endpoint := self._get_value_endpoint(value)) is not None:
+            endpoint.values.pop(value_id, None)
+
+    def _get_value_endpoint(self, value: Value) -> Endpoint | None:
+        """Return the endpoint of a value, if the node has that endpoint."""
+        return self.endpoints.get(value.endpoint or 0)
 
     def handle_value_notification(self, event: Event) -> None:
         """Process a node value notification event."""
@@ -1292,7 +1318,7 @@ class Node(EventBase):
         """Process a node notification event."""
         # CommandClass stays strict so consumers can use it to validate
         # untrusted input, so guard the conversion here rather than letting a
-        # device-reported id escape the listen loop.
+        # device-reported id raise, which would skip the event.
         try:
             command_class = CommandClass(event.data["ccId"])
         except ValueError:

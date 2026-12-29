@@ -57,6 +57,20 @@ LOGGER = logging.getLogger(__package__)
 SERVER_LOGGER = logging.getLogger(f"{__package__}.server")
 
 
+def _match_server_log_level(log_level: LogLevel | None) -> None:
+    """Make the library log level match a more verbose server log level."""
+    if not log_level or (level := LOG_LEVEL_MAP[log_level]) >= LOGGER.level:
+        return
+    LOGGER.warning(
+        (
+            "Server logging is currently more verbose than library logging, "
+            "setting library log level to %s to match."
+        ),
+        logging.getLevelName(level),
+    )
+    LOGGER.setLevel(level)
+
+
 class Client:
     """Class to manage the IoT connection."""
 
@@ -83,7 +97,8 @@ class Client:
         }
         self._loop = asyncio.get_running_loop()
         self._result_futures: dict[str, asyncio.Future] = {}
-        self._shutdown_complete_event: asyncio.Event | None = None
+        # Set while 'listen' runs. 'listen' sets the event when it has finished.
+        self._listen_done: asyncio.Event | None = None
 
         self._server_logger_unsubs: list[Callable[[], None]] = []
         self._server_logging_enabled: bool = False
@@ -152,6 +167,9 @@ class Client:
         """Connect to the websocket server."""
         if self.driver is not None:
             raise InvalidState("Re-connected with existing driver")
+
+        if self._listen_done is not None:
+            raise InvalidState("Re-connected while listening")
 
         LOGGER.debug("Trying to connect")
         try:
@@ -230,7 +248,12 @@ class Client:
         if not self.connected:
             raise InvalidState("Not connected when start listening")
 
+        if self._listen_done is not None:
+            raise InvalidState("Already listening")
+
         assert self._client
+
+        self._listen_done = listen_done = asyncio.Event()
 
         try:
             await self.initialize()
@@ -265,7 +288,12 @@ class Client:
                     state_msg["messageId"], state_msg["errorCode"], state_msg["message"]
                 )
 
-            self.driver = cast(
+            # No old driver is set while the new driver and its nodes are created:
+            # 'connect' refuses an existing driver and a running 'listen', and
+            # only one 'listen' runs at a time.
+            assert self.driver is None
+
+            driver = cast(
                 Driver,
                 await self._loop.run_in_executor(
                     None,
@@ -275,6 +303,12 @@ class Client:
                     log_msg["result"]["config"],
                 ),
             )
+
+            if self._client.closed:
+                # The connection was closed while the driver was created.
+                raise ConnectionClosed("Connection was closed.")
+
+            self.driver = driver
 
             driver_ready.set()
 
@@ -294,32 +328,36 @@ class Client:
                     future.set_exception(NotConnected("Connection closed"))
             self._result_futures.clear()
 
-            if not self._client.closed:
-                await self._client.close()
-
-            if self._shutdown_complete_event:
-                self._shutdown_complete_event.set()
+            try:
+                if not self._client.closed:
+                    await self._client.close()
+            finally:
+                self._listen_done = None
+                listen_done.set()
 
     async def disconnect(self) -> None:
         """Disconnect the client."""
         LOGGER.debug("Closing client connection")
 
-        if not self.connected:
+        driver = self.driver
+        listen_done = self._listen_done
+
+        if not self.connected and listen_done is None:
             return
 
-        assert self._client
-
-        # 'listen' was never called
-        if self.driver is None:
+        if self.connected:
+            assert self._client
             await self._client.close()
-            return
 
-        self._shutdown_complete_event = asyncio.Event()
-        await self._client.close()
-        await self._shutdown_complete_event.wait()
+        # A running 'listen' can still create the driver. Wait until it has
+        # finished, so that a new connect is possible.
+        if listen_done is not None:
+            await listen_done.wait()
 
-        self._shutdown_complete_event = None
-        self.driver = None
+        # Another task can have connected again while this one waited. Don't
+        # remove the driver of the new connection.
+        if self.driver is driver:
+            self.driver = None
 
     async def async_start_listening_logs(self) -> None:
         """Send command to start listening to log events."""
@@ -371,17 +409,7 @@ class Client:
             raise InvalidState(
                 "Can't enable server logging when not connected to server"
             )
-        if (log_level := self.driver.log_config.level) and (
-            level := LOG_LEVEL_MAP[log_level]
-        ) < LOGGER.level:
-            LOGGER.warning(
-                (
-                    "Server logging is currently more verbose than library logging, "
-                    "setting library log level to %s to match."
-                ),
-                logging.getLevelName(level),
-            )
-            LOGGER.setLevel(level)
+        _match_server_log_level(self.driver.log_config.level)
 
         if self._server_logging_enabled:
             return
@@ -401,17 +429,7 @@ class Client:
 
         def handle_log_config_updates(event: dict) -> None:
             """Handle driver `log config updated` events."""
-            if (log_level := event["config"]["level"].lower()) and (
-                level := LOG_LEVEL_MAP[log_level]
-            ) < LOGGER.level:
-                LOGGER.warning(
-                    (
-                        "Server logging is currently more verbose than library "
-                        "logging, setting library log level to %s to match."
-                    ),
-                    logging.getLevelName(level),
-                )
-            LOGGER.setLevel(level)
+            _match_server_log_level(event["log_config"].level)
 
         self._server_logger_unsubs = [
             self.driver.on("logging", handle_server_logs),

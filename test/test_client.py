@@ -2,15 +2,18 @@
 
 import asyncio
 from collections import deque
+from collections.abc import Generator
 from copy import deepcopy
+from dataclasses import dataclass, field
 from datetime import datetime
 import logging
+import threading
 from typing import Any
 from unittest.mock import AsyncMock, Mock, patch
 
 from aiohttp.client_exceptions import ClientError, WSServerHandshakeError
 from aiohttp.client_reqrep import ClientResponse, RequestInfo
-from aiohttp.http_websocket import WSMsgType
+from aiohttp.http_websocket import WSMessage, WSMsgType
 import pytest
 
 from test.common import MockCommandProtocol
@@ -37,6 +40,76 @@ from zwave_js_server.model.driver import Driver
 from zwave_js_server.model.log_config import LogConfig
 
 
+@dataclass
+class DriverBuild:
+    """Control the creation of the driver in the executor."""
+
+    started: threading.Event = field(default_factory=threading.Event)
+    release: threading.Event = field(default_factory=threading.Event)
+
+    async def wait_started(self) -> None:
+        """Wait until the creation of the driver has started."""
+        await asyncio.get_running_loop().run_in_executor(None, self.started.wait)
+
+
+@pytest.fixture(name="driver_build")
+def driver_build_fixture() -> Generator[DriverBuild, None, None]:
+    """Block the creation of the driver until it is released."""
+    driver_build = DriverBuild()
+
+    def create_driver(*args: Any) -> Driver:
+        """Create the driver when it is released."""
+        driver_build.started.set()
+        driver_build.release.wait()
+        return Driver(*args)
+
+    with patch("zwave_js_server.client.Driver", side_effect=create_driver):
+        yield driver_build
+        # Don't leave a blocked executor thread after a failed test.
+        driver_build.started.set()
+        driver_build.release.set()
+
+
+@pytest.fixture(name="ws_closed")
+def ws_closed_fixture(ws_client: AsyncMock) -> asyncio.Event:
+    """Return an event that is set when the websocket is closed."""
+    ws_closed = asyncio.Event()
+
+    async def close() -> None:
+        """Close the websocket."""
+        ws_client.closed = True
+        ws_closed.set()
+
+    ws_client.close.side_effect = close
+    return ws_closed
+
+
+def block_receive_after(
+    ws_client: AsyncMock, ws_closed: asyncio.Event, count: int
+) -> asyncio.Event:
+    """Block the websocket receive after a number of messages.
+
+    Return an event that is set when the receive call is blocked.
+    """
+    receive = ws_client.receive.side_effect
+    receive_blocked = asyncio.Event()
+
+    async def receive_closed() -> WSMessage:
+        """Wait until the websocket is closed."""
+        receive_blocked.set()
+        await ws_closed.wait()
+        return WSMessage(WSMsgType.CLOSED, None, None)
+
+    receivers = iter([*[receive] * count, receive_closed])
+
+    async def receive_next() -> Mock | WSMessage:
+        """Receive with the next receiver."""
+        return await next(receivers)()
+
+    ws_client.receive.side_effect = receive_next
+    return receive_blocked
+
+
 async def test_connect_disconnect(client_session, url):
     """Test client connect and disconnect."""
     async with Client(url, client_session) as client:
@@ -61,13 +134,15 @@ async def test_cannot_connect(client_session, url, error):
 
 
 async def test_send_command_schema(
-    client_session, url, ws_client, driver_ready, driver
-):
+    client_session: AsyncMock,
+    url: str,
+    ws_client: AsyncMock,
+    driver_ready: asyncio.Event,
+) -> None:
     """Test sending unsupported command."""
     client = Client(url, client_session)
     await client.connect()
     assert client.connected
-    client.driver = driver
     await client.listen(driver_ready)
     ws_client.receive.assert_awaited()
 
@@ -303,16 +378,18 @@ async def test_listen_event(
 
 
 async def test_listen_unknown_result_type(
-    client_session, url, ws_client, result, driver_ready, driver
-):
+    client_session: AsyncMock,
+    url: str,
+    ws_client: AsyncMock,
+    result: dict[str, Any],
+    driver_ready: asyncio.Event,
+) -> None:
     """Test websocket message with unknown type on listen."""
     client = Client(url, client_session)
     await client.connect()
 
     assert client.connected
 
-    # Make sure there's a driver so we can test an unknown event.
-    client.driver = driver
     result["type"] = "unknown"
 
     # Receiving an unknown message type should not error.
@@ -616,6 +693,78 @@ async def test_log_server(
     client.disable_server_logging()
 
 
+@pytest.mark.parametrize(
+    ("server_level", "expected_level", "expected_warnings"),
+    [
+        (LogLevel.DEBUG, logging.DEBUG, 1),
+        (LogLevel.ERROR, logging.INFO, 0),
+        (LogLevel.INFO, logging.INFO, 0),
+        (None, logging.INFO, 0),
+    ],
+    ids=["more_verbose", "less_verbose", "equal", "no_level"],
+)
+async def test_enable_server_logging_log_level(
+    client: Client,
+    driver: Driver,
+    caplog: pytest.LogCaptureFixture,
+    mock_command: MockCommandProtocol,
+    server_level: LogLevel | None,
+    expected_level: int,
+    expected_warnings: int,
+) -> None:
+    """Test library log level when server logging is enabled."""
+    mock_command({"command": "start_listening_logs"}, {})
+    caplog.set_level(logging.INFO, logger=LOGGER.name)
+    driver.log_config = LogConfig(level=server_level)
+
+    await client.enable_server_logging()
+
+    assert client.server_logging_enabled
+    assert LOGGER.level == expected_level
+    assert caplog.text.count("more verbose than library logging") == expected_warnings
+
+
+@pytest.mark.parametrize(
+    ("config", "expected_level", "expected_warnings"),
+    [
+        ({"level": "silly"}, logging.DEBUG, 1),
+        ({"level": "error"}, logging.INFO, 0),
+        ({"level": "info"}, logging.INFO, 0),
+        ({}, logging.INFO, 0),
+    ],
+    ids=["more_verbose", "less_verbose", "equal", "no_level"],
+)
+async def test_log_config_updated_log_level(
+    client: Client,
+    driver: Driver,
+    caplog: pytest.LogCaptureFixture,
+    mock_command: MockCommandProtocol,
+    config: dict[str, Any],
+    expected_level: int,
+    expected_warnings: int,
+) -> None:
+    """Test library log level on a log config updated event."""
+    mock_command({"command": "start_listening_logs"}, {})
+    caplog.set_level(logging.INFO, logger=LOGGER.name)
+    await client.enable_server_logging()
+    assert "more verbose than library logging" not in caplog.text
+
+    driver.receive_event(
+        Event(
+            type="log config updated",
+            data={
+                "source": "driver",
+                "event": "log config updated",
+                "config": config,
+            },
+        )
+    )
+
+    assert LOGGER.level == expected_level
+    assert caplog.text.count("more verbose than library logging") == expected_warnings
+    assert "Error handling event" not in caplog.text
+
+
 @pytest.fixture(name="multisensor_6_in_state")
 def multisensor_6_in_state_fixture(
     result: dict[str, Any], multisensor_6_state: dict[str, Any]
@@ -683,3 +832,255 @@ async def test_listen_event_handler_error(
     assert client.driver.controller.status is ControllerStatus.JAMMED
     assert ("zwave_js_server", logging.ERROR, log_message) in caplog.record_tuples
     assert "ValueError: Unexpected data" in caplog.text
+
+
+async def test_connect_existing_driver(
+    client: Client, driver: Driver, client_session: AsyncMock
+) -> None:
+    """Test that connect refuses an existing driver."""
+    with pytest.raises(InvalidState, match="Re-connected with existing driver"):
+        await client.connect()
+
+    client_session.ws_connect.assert_not_called()
+    assert client.driver is driver
+
+
+@pytest.mark.parametrize(
+    "received_messages",
+    [
+        pytest.param(0, id="initialize"),
+        pytest.param(1, id="get_log_config"),
+        pytest.param(2, id="state"),
+    ],
+)
+async def test_disconnect_during_listen_handshake(
+    client_session: AsyncMock,
+    url: str,
+    ws_client: AsyncMock,
+    ws_closed: asyncio.Event,
+    driver_ready: asyncio.Event,
+    received_messages: int,
+) -> None:
+    """Test that disconnect waits for listen during the handshake."""
+    client = Client(url, client_session)
+    await client.connect()
+    receive_blocked = block_receive_after(ws_client, ws_closed, count=received_messages)
+    listen_task = asyncio.create_task(client.listen(driver_ready))
+    await receive_blocked.wait()
+
+    await client.disconnect()
+
+    assert listen_task.done()
+    assert listen_task.exception() is None
+    assert not client.connected
+    assert client.driver is None
+    assert not driver_ready.is_set()
+    ws_client.close.assert_awaited_once_with()
+
+
+async def test_disconnect_during_driver_build(
+    client_session: AsyncMock,
+    url: str,
+    ws_client: AsyncMock,
+    driver_ready: asyncio.Event,
+    driver_build: DriverBuild,
+) -> None:
+    """Test that disconnect waits for listen while the driver is created."""
+    client = Client(url, client_session)
+    await client.connect()
+    listen_task = asyncio.create_task(client.listen(driver_ready))
+    await driver_build.wait_started()
+
+    # Listen can only continue when disconnect waits for it.
+    driver_build.release.set()
+    await client.disconnect()
+
+    assert listen_task.done()
+    assert listen_task.exception() is None
+    assert not client.connected
+    assert client.driver is None
+    assert not driver_ready.is_set()
+    ws_client.close.assert_awaited_once_with()
+
+
+async def test_disconnect_twice_during_driver_build(
+    client_session: AsyncMock,
+    url: str,
+    ws_closed: asyncio.Event,
+    driver_ready: asyncio.Event,
+    driver_build: DriverBuild,
+) -> None:
+    """Test that a second disconnect also waits for listen."""
+    client = Client(url, client_session)
+    await client.connect()
+    listen_task = asyncio.create_task(client.listen(driver_ready))
+    await driver_build.wait_started()
+    disconnect_task = asyncio.create_task(client.disconnect())
+    await ws_closed.wait()
+
+    driver_build.release.set()
+    await client.disconnect()
+
+    assert listen_task.done()
+    assert listen_task.exception() is None
+    assert client.driver is None
+
+    await disconnect_task
+
+    assert client.driver is None
+
+
+async def test_listen_twice(
+    client_session: AsyncMock,
+    url: str,
+    driver_ready: asyncio.Event,
+    driver_build: DriverBuild,
+) -> None:
+    """Test that a second listen is refused and the first one continues."""
+    client = Client(url, client_session)
+    await client.connect()
+    listen_task = asyncio.create_task(client.listen(driver_ready))
+    await driver_build.wait_started()
+
+    with pytest.raises(InvalidState, match="Already listening"):
+        await client.listen(driver_ready=asyncio.Event())
+
+    assert client.connected
+    assert not listen_task.done()
+
+    driver_build.release.set()
+    await driver_ready.wait()
+
+    assert client.driver is not None
+
+    await client.disconnect()
+
+    assert listen_task.done()
+    assert client.driver is None
+
+
+async def test_disconnect_after_listen_cancelled(
+    client_session: AsyncMock,
+    url: str,
+    ws_client: AsyncMock,
+    ws_closed: asyncio.Event,
+    driver_ready: asyncio.Event,
+) -> None:
+    """Test that disconnect does not wait for a cancelled listen."""
+    client = Client(url, client_session)
+    await client.connect()
+    receive_blocked = block_receive_after(ws_client, ws_closed, count=0)
+    listen_task = asyncio.create_task(client.listen(driver_ready))
+    await receive_blocked.wait()
+    listen_task.cancel()
+
+    with pytest.raises(asyncio.CancelledError):
+        await listen_task
+
+    assert not client.connected
+
+    await client.disconnect()
+
+    assert client.driver is None
+
+
+async def test_connect_after_cancelled_disconnect(
+    client_session: AsyncMock,
+    url: str,
+    ws_closed: asyncio.Event,
+    driver_ready: asyncio.Event,
+    driver_build: DriverBuild,
+) -> None:
+    """Test that connect is refused while listen still creates the driver."""
+    client = Client(url, client_session)
+    await client.connect()
+    listen_task = asyncio.create_task(client.listen(driver_ready))
+    await driver_build.wait_started()
+    disconnect_task = asyncio.create_task(client.disconnect())
+    await ws_closed.wait()
+    disconnect_task.cancel()
+
+    with pytest.raises(asyncio.CancelledError):
+        await disconnect_task
+
+    with pytest.raises(InvalidState, match="Re-connected while listening"):
+        await client.connect()
+
+    client_session.ws_connect.assert_called_once()
+
+    driver_build.release.set()
+    await listen_task
+
+    assert client.driver is None
+    assert not driver_ready.is_set()
+
+
+async def test_slow_disconnect_keeps_new_driver(
+    client_session: AsyncMock,
+    url: str,
+    ws_client: AsyncMock,
+    messages: deque[Mock],
+    driver_ready: asyncio.Event,
+) -> None:
+    """Test that a slow disconnect keeps the driver of a new connection."""
+    all_messages = list(messages)
+    closed = asyncio.Event()
+    release_close = asyncio.Event()
+
+    async def close() -> None:
+        """Mark the websocket as closed and wait for the server."""
+        ws_client.closed = True
+        closed.set()
+        await release_close.wait()
+
+    ws_client.close.side_effect = close
+    client = Client(url, client_session)
+    await client.connect()
+    disconnect_task = asyncio.create_task(client.disconnect())
+    await closed.wait()
+
+    # Connect again while the first disconnect waits for the server.
+    messages.clear()
+    messages.extend(all_messages)
+    ws_client.closed = False
+    await client.connect()
+    await client.listen(driver_ready)
+    driver = client.driver
+
+    assert driver is not None
+
+    release_close.set()
+    await disconnect_task
+
+    assert client.driver is driver
+
+
+async def test_disconnect_after_listen_close_error(
+    client_session: AsyncMock,
+    url: str,
+    ws_client: AsyncMock,
+    ws_closed: asyncio.Event,
+    driver_ready: asyncio.Event,
+) -> None:
+    """Test that disconnect does not wait for a listen that failed to close."""
+    client = Client(url, client_session)
+    await client.connect()
+    receive_blocked = block_receive_after(ws_client, ws_closed, count=0)
+
+    async def close() -> None:
+        """Close the websocket with an error."""
+        ws_client.closed = True
+        raise ClientError("Close failed")
+
+    ws_client.close.side_effect = close
+    listen_task = asyncio.create_task(client.listen(driver_ready))
+    await receive_blocked.wait()
+    listen_task.cancel()
+
+    with pytest.raises(ClientError, match="Close failed"):
+        await listen_task
+
+    await client.disconnect()
+
+    assert not client.connected
+    assert client.driver is None

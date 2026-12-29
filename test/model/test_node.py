@@ -6,7 +6,7 @@ from datetime import UTC, datetime
 import json
 import logging
 from typing import Any
-from unittest.mock import AsyncMock, patch
+from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
@@ -47,6 +47,7 @@ from zwave_js_server.exceptions import (
     UnwriteableValue,
 )
 from zwave_js_server.model import endpoint as endpoint_pkg, node as node_pkg
+from zwave_js_server.model.driver import Driver
 from zwave_js_server.model.duration import Duration
 from zwave_js_server.model.node import Node
 from zwave_js_server.model.node.firmware import (
@@ -114,7 +115,7 @@ def test_firmware():
     assert firmware_update_info.to_dict() == FIRMWARE_UPDATE_INFO
 
 
-def test_from_state(client):
+def test_from_state(client: Client) -> None:
     """Test from_state method."""
     state = json.loads(load_fixture("basic_dump.txt").split("\n")[0])["result"]["state"]
 
@@ -179,12 +180,12 @@ def test_from_state(client):
     )
     assert node == node_pkg.Node(client, state["nodes"][0])
     assert node != node.node_id
-    assert hash(node) == hash((client.driver, node.node_id))
+    assert hash(node) == hash((None, node.node_id))
     assert node.endpoints[0] == endpoint_pkg.Endpoint(
         client, node, state["nodes"][0]["endpoints"][0], {}
     )
     assert node.endpoints[0] != node.endpoints[0].index
-    assert hash(node.endpoints[0]) == hash((client.driver, node.node_id, 0))
+    assert hash(node.endpoints[0]) == hash((node, 0))
     assert node.last_seen is None
     event = Event(
         "statistics updated",
@@ -337,10 +338,10 @@ async def test_values_without_property_key_name(multisensor_6):
     assert "52-112-0-101-16" in node.values
 
 
-async def test_hash(climate_radio_thermostat_ct100_plus):
+async def test_hash(driver: Driver, climate_radio_thermostat_ct100_plus: Node) -> None:
     """Test node hash."""
     node = climate_radio_thermostat_ct100_plus
-    assert hash(node) == hash((node.client.driver, node.node_id))
+    assert hash(node) == hash((driver.controller.home_id, node.node_id))
 
 
 async def test_command_class_values(climate_radio_thermostat_ct100_plus):
@@ -996,6 +997,45 @@ async def test_value_removed_events(multisensor_6):
     assert value_id not in node.values
 
 
+async def test_value_removed_unknown_value(
+    multisensor_6: Node, caplog: pytest.LogCaptureFixture
+) -> None:
+    """Test that a value removed event for an unknown value is ignored."""
+    node = multisensor_6
+    value_id = f"{node.node_id}-112-0-9999"
+    assert value_id not in node.values
+    values_before = dict(node.values)
+    listener = MagicMock()
+    node.on("value removed", listener)
+    event = Event(
+        type="value removed",
+        data={
+            "source": "node",
+            "event": "value removed",
+            "nodeId": node.node_id,
+            "args": {
+                "commandClassName": "Configuration",
+                "commandClass": 112,
+                "endpoint": 0,
+                "property": 9999,
+                "propertyName": "Unknown parameter",
+                "prevValue": 0,
+            },
+        },
+    )
+
+    with caplog.at_level(logging.DEBUG, logger="zwave_js_server"):
+        node.receive_event(event)
+
+    listener.assert_not_called()
+    assert node.values == values_before
+    assert "value" not in event.data
+    assert (
+        f"Ignoring value removed event for unknown value {value_id}" in caplog.messages
+    )
+    assert [record.levelno for record in caplog.records] == [logging.DEBUG]
+
+
 async def test_value_notification(wallmote_central_scene: node_pkg.Node):
     """Test value notification events."""
     node = wallmote_central_scene
@@ -1452,7 +1492,7 @@ async def test_notification_with_unknown_command_class(
 
     CommandClass stays strict so consumers can use it to validate untrusted
     input, so handle_notification guards the conversion itself rather than
-    letting ValueError escape the listen loop.
+    raising ValueError, which would skip the event.
     """
     node = lock_schlage_be469
     event = Event(
@@ -1883,6 +1923,247 @@ async def test_value_added_new_value(climate_radio_thermostat_ct100_plus):
     )
     node.receive_event(event)
     assert f"{node.node_id}-128-1-isMedium" in node.values
+
+
+def _value_event(node: Node, event_type: str, args: dict[str, Any]) -> Event:
+    """Return a value event for a node."""
+    return Event(
+        type=event_type,
+        data={
+            "source": "node",
+            "event": event_type,
+            "nodeId": node.node_id,
+            "args": args,
+        },
+    )
+
+
+METER_VALUE_ARGS = {
+    "commandClassName": "Meter",
+    "commandClass": 50,
+    "property": "value",
+    "propertyKey": 65793,
+    "propertyName": "value",
+    "propertyKeyName": "Electric_V_Consumed",
+}
+
+
+@pytest.mark.parametrize(
+    ("event_type", "event_args"),
+    [
+        ("value added", {"newValue": 230}),
+        ("value updated", {"newValue": 230, "prevValue": 0}),
+        (
+            "metadata updated",
+            {"metadata": {"type": "number", "readable": True, "writeable": False}},
+        ),
+    ],
+)
+@pytest.mark.parametrize(("endpoint", "other_endpoints"), [(0, (1, 2)), (1, (0, 2))])
+async def test_new_value_event_updates_endpoint_values(
+    shelly_wave_shutter: Node,
+    event_type: str,
+    event_args: dict[str, Any],
+    endpoint: int,
+    other_endpoints: tuple[int, int],
+) -> None:
+    """Test that a new value from an event is added to its endpoint."""
+    node = shelly_wave_shutter
+    value_id = f"{node.node_id}-50-{endpoint}-value-65793"
+    assert value_id not in node.values
+    assert value_id not in node.endpoints[endpoint].values
+
+    event = _value_event(
+        node, event_type, args={**METER_VALUE_ARGS, "endpoint": endpoint, **event_args}
+    )
+    node.receive_event(event)
+
+    value = event.data["value"]
+    assert node.values[value_id] is value
+    assert node.endpoints[endpoint].values[value_id] is value
+    assert (
+        node.endpoints[endpoint].get_command_class_values(
+            command_class=CommandClass.METER
+        )[value_id]
+        is value
+    )
+    assert value_id not in node.endpoints[other_endpoints[0]].values
+    assert value_id not in node.endpoints[other_endpoints[1]].values
+
+
+async def test_value_added_event_updates_endpoint_configuration_values(
+    shelly_wave_shutter: Node,
+) -> None:
+    """Test that a new configuration value is added to the endpoint."""
+    node = shelly_wave_shutter
+    value_id = f"{node.node_id}-112-0-200"
+    assert value_id not in node.endpoints[0].get_configuration_values()
+
+    node.receive_event(
+        event=_value_event(
+            node,
+            event_type="value added",
+            args={
+                "commandClassName": "Configuration",
+                "commandClass": 112,
+                "endpoint": 0,
+                "property": 200,
+                "propertyName": "New parameter",
+                "newValue": 1,
+            },
+        )
+    )
+
+    value = node.endpoints[0].get_configuration_values()[value_id]
+    assert isinstance(value, ConfigurationValue)
+    assert value is node.values[value_id]
+
+
+@pytest.mark.parametrize(
+    ("endpoint", "command_class", "value_id_suffix", "value_args"),
+    [
+        (
+            0,
+            CommandClass.CONFIGURATION,
+            "112-0-1",
+            {
+                "commandClassName": "Configuration",
+                "commandClass": 112,
+                "property": 1,
+                "propertyName": "SW1 Switch Type",
+            },
+        ),
+        (
+            1,
+            CommandClass.METER,
+            "50-1-value-65537",
+            {
+                "commandClassName": "Meter",
+                "commandClass": 50,
+                "property": "value",
+                "propertyKey": 65537,
+                "propertyName": "value",
+            },
+        ),
+    ],
+)
+async def test_value_removed_event_updates_endpoint_values(
+    shelly_wave_shutter: Node,
+    endpoint: int,
+    command_class: CommandClass,
+    value_id_suffix: str,
+    value_args: dict[str, Any],
+) -> None:
+    """Test that a removed value is removed from its endpoint."""
+    node = shelly_wave_shutter
+    value_id = f"{node.node_id}-{value_id_suffix}"
+    value = node.values[value_id]
+    assert node.endpoints[endpoint].values[value_id] is value
+
+    event = _value_event(
+        node,
+        event_type="value removed",
+        args={**value_args, "endpoint": endpoint, "prevValue": 0},
+    )
+    node.receive_event(event)
+
+    assert event.data["value"] is value
+    assert value_id not in node.values
+    assert value_id not in node.endpoints[endpoint].values
+    assert value_id not in node.endpoints[endpoint].get_command_class_values(
+        command_class
+    )
+
+
+async def test_value_removed_and_added_again_updates_endpoint_values(
+    shelly_wave_shutter: Node, shelly_wave_shutter_state: node_pkg.NodeDataType
+) -> None:
+    """Test that a value removed and added again is the same on node and endpoint."""
+    node = shelly_wave_shutter
+    value_id = f"{node.node_id}-50-1-value-65537"
+    value_args = {
+        "commandClassName": "Meter",
+        "commandClass": 50,
+        "endpoint": 1,
+        "property": "value",
+        "propertyKey": 65537,
+        "propertyName": "value",
+    }
+    old_value = node.values[value_id]
+
+    node.receive_event(
+        event=_value_event(
+            node, event_type="value removed", args={**value_args, "prevValue": 0}
+        )
+    )
+    node.receive_event(
+        event=_value_event(
+            node, event_type="value added", args={**value_args, "newValue": 1}
+        )
+    )
+
+    new_value = node.values[value_id]
+    assert new_value is not old_value
+    assert node.endpoints[1].values[value_id] is new_value
+
+    node.update(data=deepcopy(shelly_wave_shutter_state))
+
+    assert node.endpoints[1].values[value_id] is node.values[value_id]
+
+
+async def test_value_without_endpoint_updates_root_endpoint_values(
+    shelly_wave_shutter: Node, shelly_wave_shutter_state: node_pkg.NodeDataType
+) -> None:
+    """Test that a value without endpoint in its data belongs to endpoint 0."""
+    node = shelly_wave_shutter
+    value_id = f"{node.node_id}-50-0-value-65793"
+
+    event = _value_event(
+        node, event_type="value added", args={**METER_VALUE_ARGS, "newValue": 230}
+    )
+    node.receive_event(event)
+
+    value = event.data["value"]
+    assert node.values[value_id] is value
+    assert node.endpoints[0].values[value_id] is value
+
+    # A full state update keeps the value on endpoint 0.
+    new_state = deepcopy(shelly_wave_shutter_state)
+    new_state["values"].append({**METER_VALUE_ARGS, "value": 231})
+    node.update(data=new_state)
+
+    assert value.value == 231
+    assert node.values[value_id] is value
+    assert node.endpoints[0].values[value_id] is value
+    assert value_id not in node.endpoints[1].values
+    assert value_id not in node.endpoints[2].values
+
+
+async def test_value_events_for_unknown_endpoint(shelly_wave_shutter: Node) -> None:
+    """Test value events for an endpoint that the node doesn't have."""
+    node = shelly_wave_shutter
+    value_id = f"{node.node_id}-50-3-value-65793"
+    value_args = {**METER_VALUE_ARGS, "endpoint": 3}
+
+    node.receive_event(
+        event=_value_event(
+            node, event_type="value added", args={**value_args, "newValue": 1}
+        )
+    )
+
+    assert value_id in node.values
+    assert set(node.endpoints) == {0, 1, 2}
+    assert value_id not in node.endpoints[0].values
+    assert value_id not in node.endpoints[1].values
+    assert value_id not in node.endpoints[2].values
+
+    node.receive_event(
+        event=_value_event(
+            node, event_type="value removed", args={**value_args, "prevValue": 1}
+        )
+    )
+
+    assert value_id not in node.values
 
 
 async def test_invoke_cc_api(client, lock_schlage_be469, uuid4, mock_command):
