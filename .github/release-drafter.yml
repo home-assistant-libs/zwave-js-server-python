@@ -1,16 +1,19 @@
-change-template: "- #$NUMBER - $TITLE (@$AUTHOR)"
+change-template: "- $CHANGE_REFERENCE - $CHANGE_TITLE (@$CHANGE_AUTHOR)"
 categories:
   - title: "⚠ Breaking Changes"
-    labels:
-      - "breaking-change"
+    when:
+      labels:
+        - "breaking-change"
   - title: "🤖 Automated Updates"
     collapse-after: 1
-    labels:
-      - "ci-generated"
+    when:
+      labels:
+        - "ci-generated"
   - title: "⬆️ Dependencies"
     collapse-after: 1
-    labels:
-      - "dependencies"
+    when:
+      labels:
+        - "dependencies"
 template: |
   ## What’s Changed
 
