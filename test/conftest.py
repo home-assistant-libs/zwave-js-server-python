@@ -141,6 +141,58 @@ def shelly_wave_shutter_fixture(
     return node
 
 
+@pytest.fixture(name="meter_reset_state", scope="session")
+def meter_reset_state_fixture() -> NodeDataType:
+    """Load the meter reset node state fixture data.
+
+    Endpoints 0, 1 and 9 and their Meter CC values of an Aeotec Home Energy Meter 8.
+    """
+    return json.loads(load_fixture("meter_reset_state.json"))
+
+
+@pytest.fixture(name="meter_reset")
+def meter_reset_fixture(driver: Driver, meter_reset_state: NodeDataType) -> Node:
+    """Mock a node with Meter CC version 6 reset values."""
+    node = Node(driver.client, deepcopy(meter_reset_state))
+    driver.controller.nodes[node.node_id] = node
+    return node
+
+
+@pytest.fixture(name="meter_reset_single_only")
+def meter_reset_single_only_fixture(
+    driver: Driver, meter_reset_state: NodeDataType
+) -> Node:
+    """Mock a node with only single meter reset values.
+
+    Synthetic: the reset all values are removed, and endpoint 1 gets a gas meter
+    reset value.
+    """
+    state = deepcopy(meter_reset_state)
+    gas_reset_value = deepcopy(
+        next(
+            value
+            for value in state["values"]
+            if value["endpoint"] == 1
+            and value["property"] == "reset"
+            and value.get("propertyKey") == 65537
+        )
+    )
+    gas_reset_value["propertyKey"] = 131073
+    gas_reset_value["metadata"]["ccSpecific"] = {
+        "meterType": 2,
+        "rateType": 1,
+        "scale": 0,
+    }
+    state["values"] = [
+        value
+        for value in state["values"]
+        if not (value["property"] == "reset" and "propertyKey" not in value)
+    ] + [gas_reset_value]
+    node = Node(driver.client, state)
+    driver.controller.nodes[node.node_id] = node
+    return node
+
+
 @pytest.fixture(name="endpoints_with_command_classes_state", scope="session")
 def endpoints_with_command_classes_state_fixture():
     """Load the node state fixture data with command classes on the endpoint."""
