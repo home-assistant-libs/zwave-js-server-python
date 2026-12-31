@@ -1056,10 +1056,12 @@ async def test_set_name_keeps_shared_data(
 
 
 def test_default_statistics_not_changed(
-    client: Client, lock_schlage_be469_state: dict[str, Any]
+    client: Client, node_state: dict[str, Any]
 ) -> None:
     """Test that last seen isn't written to the default statistics."""
-    node = Node(client, data=deepcopy(lock_schlage_be469_state))
+    del node_state["statistics"]
+
+    node = Node(client, data=node_state)
 
     assert node.statistics.last_seen == datetime(2023, 7, 18, 15, 42, 34, 701000, UTC)
     assert node.data["statistics"] is not node_pkg.DEFAULT_NODE_STATISTICS
