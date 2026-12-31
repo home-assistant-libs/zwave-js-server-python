@@ -2731,32 +2731,35 @@ async def test_get_background_rssi(
     )
 
 
+@pytest.mark.parametrize(
+    ("node_ids", "expected_log_messages"),
+    [
+        ([52], []),
+        ([52, 273], ["Ignoring unknown long range node 273"]),
+    ],
+)
 async def test_get_long_range_nodes(
-    controller: Controller,
     multisensor_6: Node,
     uuid4: str,
     mock_command: MockCommandProtocol,
+    caplog: pytest.LogCaptureFixture,
+    node_ids: list[int],
+    expected_log_messages: list[str],
 ) -> None:
-    """Test get long range nodes command."""
-    mock_command({"command": "controller.get_long_range_nodes"}, {"nodeIds": [52]})
+    """Test get long range nodes command skips node IDs not in controller.nodes."""
+    caplog.set_level(logging.DEBUG, logger="zwave_js_server.model.controller")
+    ack_commands = mock_command(
+        {"command": "controller.get_long_range_nodes"}, {"nodeIds": node_ids}
+    )
     assert (
         await multisensor_6.client.driver.controller.async_get_long_range_nodes()
         == [multisensor_6]
     )
 
-
-async def test_get_long_range_nodes_unknown_node(
-    controller: Controller,
-    multisensor_6: Node,
-    uuid4: str,
-    mock_command: MockCommandProtocol,
-) -> None:
-    """Test get long range nodes skips node IDs not in controller.nodes."""
-    mock_command({"command": "controller.get_long_range_nodes"}, {"nodeIds": [52, 273]})
-    assert (
-        await multisensor_6.client.driver.controller.async_get_long_range_nodes()
-        == [multisensor_6]
-    )
+    assert ack_commands == [
+        {"command": "controller.get_long_range_nodes", "messageId": uuid4}
+    ]
+    assert caplog.messages == expected_log_messages
 
 
 async def test_get_all_association_groups(
