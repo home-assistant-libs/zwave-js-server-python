@@ -503,6 +503,8 @@ class Node(EventBase):
 
         The given data is not changed. The node keeps references to its nested data.
         """
+        values_data = data["values"]
+        endpoints_data = data["endpoints"]
         # Values and endpoints are kept as objects on the node, not in its data.
         # The given data is not copied in depth: nested data is shared with it,
         # so the node must never change nested data in place.
@@ -537,8 +539,8 @@ class Node(EventBase):
             for group in self.data.get("endpointGroups", [])
         }
 
-        self._update_values(data["values"])
-        self._update_endpoints(data["endpoints"])
+        self._update_values(values_data)
+        self._update_endpoints(endpoints_data)
 
     def get_command_class_values(
         self, command_class: CommandClass, endpoint: int | None = None
