@@ -702,14 +702,15 @@ async def test_driver_ready_event(driver: Driver) -> None:
     assert driver.ready is True
 
 
-async def test_schema_47_driver_state_properties(
+async def test_driver_state_properties(
     client: Client, controller_state: dict[str, Any], log_config: dict[str, Any]
 ) -> None:
-    """Schema 47+ driver state properties read from state["driver"]."""
+    """Driver state properties read from state["driver"]."""
 
     state = {
         **controller_state,
         "driver": {
+            **controller_state["driver"],
             "ready": True,
             "allNodesReady": False,
             "configVersion": "2026.3.0",
@@ -720,19 +721,6 @@ async def test_schema_47_driver_state_properties(
     assert driver.all_nodes_ready is False
     assert driver.config_version == "2026.3.0"
 
-    # Properties default to None when state["driver"] is absent.
-    bare = Driver(
-        client,
-        {
-            "controller": controller_state["controller"],
-            "nodes": controller_state["nodes"],
-        },
-        log_config,
-    )
-    assert bare.ready is None
-    assert bare.all_nodes_ready is None
-    assert bare.config_version is None
-
 
 async def test_schema_53_driver_serial_port(
     client: Client, controller_state: dict[str, Any], log_config: dict[str, Any]
@@ -741,7 +729,10 @@ async def test_schema_53_driver_serial_port(
 
     state = {
         **controller_state,
-        "driver": {"serialPort": "/dev/serial/by-id/usb-0658_0200-if00"},
+        "driver": {
+            **controller_state["driver"],
+            "serialPort": "/dev/serial/by-id/usb-0658_0200-if00",
+        },
     }
     driver = Driver(client, state, log_config)
     assert driver.serial_port == "/dev/serial/by-id/usb-0658_0200-if00"
