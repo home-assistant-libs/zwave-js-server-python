@@ -67,9 +67,7 @@
     "specific": {
       "key": 6,
       "label": "Motor Control Class B"
-    },
-    "mandatorySupportedCCs": [32, 38, 37, 114, 134],
-    "mandatoryControlledCCs": []
+    }
   },
   "interviewStage": "Complete",
   "deviceDatabaseUrl": "https://devices.zwave-js.io/?jumpTo=0x0460:0x0003:0x0082:12.17.0",
@@ -1762,9 +1760,7 @@
         "specific": {
           "key": 6,
           "label": "Motor Control Class B"
-        },
-        "mandatorySupportedCCs": [32, 38, 37, 114, 134],
-        "mandatoryControlledCCs": []
+        }
       },
       "commandClasses": [
         {
@@ -1894,9 +1890,7 @@
         "specific": {
           "key": 6,
           "label": "Motor Control Class B"
-        },
-        "mandatorySupportedCCs": [32, 38, 37, 114, 134],
-        "mandatoryControlledCCs": []
+        }
       },
       "commandClasses": [
         {
@@ -1978,9 +1972,7 @@
         "specific": {
           "key": 6,
           "label": "Motor Control Class B"
-        },
-        "mandatorySupportedCCs": [32, 38, 37, 114, 134],
-        "mandatoryControlledCCs": []
+        }
       },
       "commandClasses": [
         {
@@ -2045,5 +2037,7 @@
         }
       ]
     }
-  ]
+  ],
+  "hasSUCReturnRoute": true,
+  "protocol": 0
 }

@@ -58,12 +58,7 @@
         "specific": {
           "key": 1,
           "label": "Door Lock"
-        },
-        "mandatorySupportedCCs": [
-          32,
-          118
-        ],
-        "mandatoryControlledCCs": []
+        }
       },
       "commandClasses": [
         {
@@ -2815,12 +2810,7 @@
     "specific": {
       "key": 1,
       "label": "Door Lock"
-    },
-    "mandatorySupportedCCs": [
-      32,
-      118
-    ],
-    "mandatoryControlledCCs": []
+    }
   },
   "interviewStage": "Complete",
   "deviceDatabaseUrl": "https://devices.zwave-js.io/?jumpTo=0x0452:0x0004:0x0001:1.1.3",
@@ -2841,5 +2831,7 @@
   },
   "highestSecurityClass": 2,
   "isControllerNode": false,
-  "keepAwake": false
+  "keepAwake": false,
+  "hasSUCReturnRoute": true,
+  "protocol": 0
 }

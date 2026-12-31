@@ -67,13 +67,7 @@
                 "specific": {
                     "key": 1,
                     "label": "Multilevel Power Switch"
-                },
-                "mandatorySupportedCCs": [
-                    32,
-                    38,
-                    39
-                ],
-                "mandatoryControlledCCs": []
+                }
             },
             "commandClasses": [
                 {
@@ -945,13 +939,7 @@
         "specific": {
             "key": 1,
             "label": "Multilevel Power Switch"
-        },
-        "mandatorySupportedCCs": [
-            32,
-            38,
-            39
-        ],
-        "mandatoryControlledCCs": []
+        }
     },
     "interviewStage": "Complete",
     "deviceDatabaseUrl": "https://devices.zwave-js.io/?jumpTo=0x0063:0x4944:0x3235:5.54",

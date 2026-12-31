@@ -23,9 +23,7 @@
         "specific": {
           "key": 1,
           "label": "General Appliance"
-        },
-        "mandatorySupportedCCs": [],
-        "mandatoryControlledCCs": []
+        }
       },
       "commandClasses": [
         {
@@ -226,9 +224,7 @@
     "specific": {
       "key": 1,
       "label": "General Appliance"
-    },
-    "mandatorySupportedCCs": [],
-    "mandatoryControlledCCs": []
+    }
   },
   "interviewStage": "Complete",
   "statistics": {
@@ -241,5 +237,7 @@
   },
   "highestSecurityClass": -1,
   "isControllerNode": false,
-  "keepAwake": false
+  "keepAwake": false,
+  "hasSUCReturnRoute": true,
+  "protocol": 0
 }

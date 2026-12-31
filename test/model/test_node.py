@@ -156,7 +156,7 @@ def test_from_state(client: Client) -> None:
     assert node.individual_endpoint_count is None
     assert node.aggregated_endpoint_count is None
     assert node.interview_stage == "Neighbors"
-    assert not node.is_controller_node
+    assert node.is_controller_node
     assert not node.keep_awake
     assert len(node.command_classes) == 0
     assert len(node.endpoints) == 1
@@ -305,9 +305,11 @@ async def test_protocol(client, wallmote_central_scene_state):
     assert node.protocol is Protocols.ZWAVE
 
 
-async def test_endpoint_no_device_class(climate_radio_thermostat_ct100_plus):
+async def test_endpoint_no_device_class(
+    climate_radio_thermostat_ct100_plus: node_pkg.Node,
+) -> None:
     """Test endpoint without a device class."""
-    assert climate_radio_thermostat_ct100_plus.endpoints[0].device_class is None
+    assert climate_radio_thermostat_ct100_plus.endpoints[1].device_class is None
 
 
 async def test_unknown_values(cover_qubino_shutter):
