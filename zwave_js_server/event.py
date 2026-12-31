@@ -33,8 +33,8 @@ def validate_event_data(
     """Validate event data against its model without interrupting processing.
 
     Validation is a schema check only; callers keep using the raw event data, so
-    a mismatch is reported instead of being raised. Raising here would propagate
-    out of the client's listen loop and drop the connection.
+    a mismatch is reported instead of being raised. Raising here would make the
+    client skip the event.
     """
     try:
         model.from_dict(event.data)

@@ -69,17 +69,13 @@ class Endpoint(EventBase):
 
     def __hash__(self) -> int:
         """Return the hash."""
-        return hash((self.client.driver, self.node_id, self.index))
+        return hash((self.node, self.index))
 
     def __eq__(self, other: object) -> bool:
         """Return whether this instance equals another."""
         if not isinstance(other, Endpoint):
             return False
-        return (
-            self.client.driver == other.client.driver
-            and self.node_id == other.node_id
-            and self.index == other.index
-        )
+        return self.node == other.node and self.index == other.index
 
     @property
     def node_id(self) -> int:

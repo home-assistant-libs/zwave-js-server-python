@@ -38,6 +38,7 @@ from zwave_js_server.model.controller.rebuild_routes import (
     RebuildRoutesStatus,
 )
 from zwave_js_server.model.controller.statistics import ControllerStatistics
+from zwave_js_server.model.driver import Driver
 from zwave_js_server.model.node import Node
 from zwave_js_server.model.node.firmware import NodeFirmwareUpdateInfo
 
@@ -1568,6 +1569,50 @@ async def test_rebuild_routes_active(client, multisensor_6):
     assert controller.is_rebuilding_routes is False
 
 
+def test_rebuild_routes_removed_node_in_state(client: Client) -> None:
+    """Test that a removed node in the rebuild routes progress is ignored."""
+    state = json.loads(load_fixture("basic_dump.txt").split("\n")[0])["result"]["state"]
+    state["controller"]["rebuildRoutesProgress"] = {"1": "pending", "44": "pending"}
+
+    ctrl = Controller(client=client, state=state)
+
+    assert 44 not in ctrl.nodes
+    assert ctrl.rebuild_routes_progress == {ctrl.nodes[1]: RebuildRoutesStatus.PENDING}
+
+
+def test_rebuild_routes_removed_node_in_events(
+    client: Client, multisensor_6: Node
+) -> None:
+    """Test that a removed node in the rebuild routes events is ignored."""
+    controller = client.driver.controller
+    assert 44 not in controller.nodes
+    event = Event(
+        type="rebuild routes progress",
+        data={
+            "source": "controller",
+            "event": "rebuild routes progress",
+            "progress": {"44": "pending", "52": "pending"},
+        },
+    )
+    controller.receive_event(event)
+    assert controller.rebuild_routes_progress == {
+        multisensor_6: RebuildRoutesStatus.PENDING
+    }
+    event = Event(
+        type="rebuild routes done",
+        data={
+            "source": "controller",
+            "event": "rebuild routes done",
+            "result": {"44": "failed", "52": "done"},
+        },
+    )
+    controller.receive_event(event)
+    assert controller.rebuild_routes_progress is None
+    assert controller.last_rebuild_routes_result == {
+        multisensor_6: RebuildRoutesStatus.DONE
+    }
+
+
 async def test_statistics_updated(controller):
     """Test that statistics get updated on events."""
     assert controller.statistics.nak == 0
@@ -2700,6 +2745,20 @@ async def test_get_long_range_nodes(
     )
 
 
+async def test_get_long_range_nodes_unknown_node(
+    controller: Controller,
+    multisensor_6: Node,
+    uuid4: str,
+    mock_command: MockCommandProtocol,
+) -> None:
+    """Test get long range nodes skips node IDs not in controller.nodes."""
+    mock_command({"command": "controller.get_long_range_nodes"}, {"nodeIds": [52, 273]})
+    assert (
+        await multisensor_6.client.driver.controller.async_get_long_range_nodes()
+        == [multisensor_6]
+    )
+
+
 async def test_get_all_association_groups(
     controller: Controller,
     multisensor_6: Node,
@@ -2852,3 +2911,157 @@ def test_invalid_event_data_does_not_raise(
     assert len(events) == 1
     assert "Received inclusion started event data" in caplog.text
     assert log_message in caplog.text
+
+
+def _remove_node(driver: Driver, node_state: dict[str, Any]) -> Event:
+    """Send a node removed event for the node and return the event."""
+    event = Event(
+        type="node removed",
+        data={
+            "source": "controller",
+            "event": "node removed",
+            "node": node_state,
+            "reason": 0,
+        },
+    )
+    driver.controller.receive_event(event)
+    return event
+
+
+async def test_removed_node_hash(
+    driver: Driver, multisensor_6: Node, multisensor_6_state: dict[str, Any]
+) -> None:
+    """Test that a removed node, its endpoints and its values keep their hash."""
+    node = multisensor_6
+    endpoint = node.endpoints[0]
+    value = node.values["52-32-0-currentValue"]
+    hashes = (hash(node), hash(endpoint), hash(value))
+    event = _remove_node(driver=driver, node_state=multisensor_6_state)
+
+    assert event.data["node"] is node
+    assert node.client is None
+    assert (hash(node), hash(endpoint), hash(value)) == hashes
+    assert hash(node) == hash((driver.controller.home_id, 52))
+
+
+async def test_removed_node_containers(
+    driver: Driver, multisensor_6: Node, multisensor_6_state: dict[str, Any]
+) -> None:
+    """Test that a removed node, its endpoints and its values can be looked up."""
+    node = multisensor_6
+    endpoint = node.endpoints[0]
+    value = node.values["52-32-0-currentValue"]
+    lookup = {node: "node", endpoint: "endpoint", value: "value"}
+    objects = {node, endpoint, value}
+    _remove_node(driver=driver, node_state=multisensor_6_state)
+
+    assert lookup[node] == "node"
+    assert lookup[endpoint] == "endpoint"
+    assert lookup[value] == "value"
+    assert node in objects
+    assert endpoint in objects
+    assert value in objects
+
+
+async def test_removed_node_equality(
+    client: Client,
+    driver: Driver,
+    multisensor_6: Node,
+    multisensor_6_state: dict[str, Any],
+) -> None:
+    """Test that a removed node, its endpoints and its values can be compared."""
+    node = multisensor_6
+    endpoint = node.endpoints[0]
+    value = node.values["52-32-0-currentValue"]
+    other_node = Node(client, data=deepcopy(multisensor_6_state))
+    other_network_node = Node(client, data=deepcopy(multisensor_6_state), home_id=1)
+    _remove_node(driver=driver, node_state=multisensor_6_state)
+
+    assert node == other_node
+    assert other_node == node
+    assert endpoint == other_node.endpoints[0]
+    assert value == other_node.values["52-32-0-currentValue"]
+    assert node != other_network_node
+    assert other_network_node != node
+
+
+async def test_disconnected_node_hash(client: Client, multisensor_6: Node) -> None:
+    """Test that a node, its endpoints and its values keep their hash on disconnect."""
+    node = multisensor_6
+    endpoint = node.endpoints[0]
+    value = node.values["52-32-0-currentValue"]
+    hashes = (hash(node), hash(endpoint), hash(value))
+
+    client.driver = None
+
+    assert (hash(node), hash(endpoint), hash(value)) == hashes
+
+
+async def test_node_added_hash(
+    controller: Controller, multisensor_6_state: dict[str, Any]
+) -> None:
+    """Test the hash of a node from a node added event."""
+    # Without a driver the node can only get the home ID from the controller.
+    controller.client.driver = None
+    event = Event(
+        type="node added",
+        data={
+            "source": "controller",
+            "event": "node added",
+            "node": multisensor_6_state,
+            "result": {},
+        },
+    )
+    controller.receive_event(event)
+
+    assert hash(event.data["node"]) == hash((controller.home_id, 52))
+    assert event.data["node"] is controller.nodes[52]
+    assert event.data["node"] == Node(
+        client=controller.client,
+        data=deepcopy(multisensor_6_state),
+        home_id=controller.home_id,
+    )
+
+
+async def test_initial_nodes_hash(client: Client, log_config: dict[str, Any]) -> None:
+    """Test that nodes from the initial state hash on the home ID."""
+    state = json.loads(load_fixture(name="basic_dump.txt").split("\n")[0])["result"][
+        "state"
+    ]
+    state["controller"]["rebuildRoutesProgress"] = {1: "pending"}
+
+    client.driver = Driver(client, state, log_config)
+    controller = client.driver.controller
+
+    assert controller.rebuild_routes_progress is not None
+    assert controller.rebuild_routes_progress[controller.nodes[1]] == (
+        RebuildRoutesStatus.PENDING
+    )
+    assert hash(controller.nodes[1]) == hash((controller.home_id, 1))
+
+
+@pytest.mark.parametrize(
+    ("home_id", "other_home_id", "equal"),
+    [(1, 1, True), (1, 2, False)],
+)
+async def test_node_home_id_equality(
+    client: Client,
+    multisensor_6_state: dict[str, Any],
+    home_id: int,
+    other_home_id: int,
+    equal: bool,
+) -> None:
+    """Test that the home ID is part of node, endpoint and value equality and hash."""
+    node = Node(client, data=deepcopy(multisensor_6_state), home_id=home_id)
+    other_node = Node(client, data=deepcopy(multisensor_6_state), home_id=other_home_id)
+    endpoint = node.endpoints[0]
+    other_endpoint = other_node.endpoints[0]
+    value = node.values["52-32-0-currentValue"]
+    other_value = other_node.values["52-32-0-currentValue"]
+
+    assert (node == other_node) is equal
+    assert (hash(node) == hash(other_node)) is equal
+    assert (endpoint == other_endpoint) is equal
+    assert (hash(endpoint) == hash(other_endpoint)) is equal
+    assert (value == other_value) is equal
+    assert (hash(value) == hash(other_value)) is equal

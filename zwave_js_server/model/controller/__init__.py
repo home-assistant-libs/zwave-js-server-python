@@ -78,8 +78,11 @@ class Controller(EventBase):
         self._rebuild_routes_progress: dict[Node, RebuildRoutesStatus] | None = None
         self._last_rebuild_routes_result: dict[Node, RebuildRoutesStatus] | None = None
         self._statistics = ControllerStatistics(DEFAULT_CONTROLLER_STATISTICS)
+        # The driver is not set on the client yet, so the nodes can't read the
+        # home ID from it.
+        home_id = state["controller"].get("homeId")
         for node_state in state["nodes"]:
-            node = Node(client, node_state)
+            node = Node(client, node_state, home_id=home_id)
             self.nodes[node.node_id] = node
         self.update(state["controller"])
 
@@ -100,10 +103,14 @@ class Controller(EventBase):
     def _generate_rebuild_routes_status(
         self, data: dict[str, str]
     ) -> dict[Node, RebuildRoutesStatus]:
-        """Generate rebuild routes status."""
+        """Generate rebuild routes status.
+
+        The driver can still list a node that was removed while routes were rebuilt.
+        """
         return {
-            self.nodes[int(node_id)]: RebuildRoutesStatus(status)
+            node: RebuildRoutesStatus(status)
             for node_id, status in data.items()
+            if (node := self.nodes.get(int(node_id))) is not None
         }
 
     @property
@@ -929,7 +936,15 @@ class Controller(EventBase):
             {"command": "controller.get_long_range_nodes"},
             require_schema=47,
         )
-        return [self.nodes[nid] for nid in data["nodeIds"]]
+        # A node being included may not be in self.nodes yet (no "node added"
+        # event until security setup finishes), so skip unknown node IDs.
+        nodes: list[Node] = []
+        for nid in data["nodeIds"]:
+            if node := self.nodes.get(nid):
+                nodes.append(node)
+            else:
+                _LOGGER.debug("Ignoring unknown long range node %s", nid)
+        return nodes
 
     async def async_get_all_association_groups(
         self, node: Node
@@ -1076,7 +1091,9 @@ class Controller(EventBase):
 
     def handle_node_added(self, event: Event) -> None:
         """Process a node added event."""
-        node = event.data["node"] = Node(self.client, event.data["node"])
+        node = event.data["node"] = Node(
+            self.client, event.data["node"], home_id=self.home_id
+        )
         self.nodes[node.node_id] = node
 
     def handle_node_removed(self, event: Event) -> None:

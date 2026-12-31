@@ -10,7 +10,7 @@ from typing import NotRequired, Self, TypedDict, cast
 LOGGER = logging.getLogger(__package__)
 
 PACKAGE_NAME = "zwave-js-server-python"
-__version__ = "0.76.0"
+__version__ = "0.77.0"
 
 # minimal server schema version we can handle
 MIN_SERVER_SCHEMA_VERSION = 53
@@ -73,8 +73,8 @@ class UnknownValueIntEnum(IntEnum):
     A device can report a value outside the range we know about, either because
     it is non-compliant or because the frame was corrupted in transit. A strict
     IntEnum raises ValueError for such a value, and on an event path that
-    exception escapes the listen loop and tears down the connection, so these
-    enums fall back to a member carrying the reported value instead.
+    exception makes the client skip the whole event, so these enums fall back
+    to a member carrying the reported value instead.
     """
 
     @property
