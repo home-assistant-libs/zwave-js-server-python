@@ -605,7 +605,6 @@ class AccessControlAPI:
         """Return whether the endpoint supports access-control methods."""
         result = await self._endpoint.async_send_command(
             "access_control.is_supported",
-            require_schema=48,
             wait_for_result=True,
         )
         assert result
@@ -615,7 +614,6 @@ class AccessControlAPI:
         """Return cached user capabilities for access control."""
         result = await self._endpoint.async_send_command(
             "access_control.get_user_capabilities_cached",
-            require_schema=48,
             wait_for_result=True,
         )
         assert result
@@ -629,7 +627,6 @@ class AccessControlAPI:
         """Return cached credential capabilities for access control."""
         result = await self._endpoint.async_send_command(
             "access_control.get_credential_capabilities_cached",
-            require_schema=48,
             wait_for_result=True,
         )
         assert result
@@ -644,7 +641,6 @@ class AccessControlAPI:
         result = await self._endpoint.async_send_command(
             "access_control.get_user",
             userId=user_id,
-            require_schema=48,
             wait_for_result=True,
         )
         assert result is not None
@@ -657,7 +653,6 @@ class AccessControlAPI:
         result = await self._endpoint.async_send_command(
             "access_control.get_user_cached",
             userId=user_id,
-            require_schema=48,
             wait_for_result=True,
         )
         assert result is not None
@@ -669,7 +664,6 @@ class AccessControlAPI:
         """Return fresh data for all configured access-control users."""
         result = await self._endpoint.async_send_command(
             "access_control.get_users",
-            require_schema=48,
             wait_for_result=True,
         )
         assert result
@@ -681,7 +675,6 @@ class AccessControlAPI:
         """Return cached data for all configured access-control users."""
         result = await self._endpoint.async_send_command(
             "access_control.get_users_cached",
-            require_schema=48,
             wait_for_result=True,
         )
         assert result
@@ -695,7 +688,6 @@ class AccessControlAPI:
             "access_control.set_user",
             userId=user_id,
             options=options.to_dict(),
-            require_schema=48,
             wait_for_result=True,
         )
         assert result is not None
@@ -719,7 +711,6 @@ class AccessControlAPI:
             "access_control.add_user",
             userId=user_id,
             options=options.to_dict(),
-            require_schema=49,
             wait_for_result=True,
             **cmd_kwargs,
         )
@@ -731,7 +722,6 @@ class AccessControlAPI:
         result = await self._endpoint.async_send_command(
             "access_control.delete_user",
             userId=user_id,
-            require_schema=48,
             wait_for_result=True,
         )
         assert result is not None
@@ -741,7 +731,6 @@ class AccessControlAPI:
         """Delete all configured access-control users."""
         result = await self._endpoint.async_send_command(
             "access_control.delete_all_users",
-            require_schema=48,
             wait_for_result=True,
         )
         assert result is not None
@@ -757,7 +746,6 @@ class AccessControlAPI:
             "access_control.get_credential",
             credentialType=credential_type,
             credentialSlot=credential_slot,
-            require_schema=48,
             wait_for_result=True,
         )
         assert result is not None
@@ -775,7 +763,6 @@ class AccessControlAPI:
             "access_control.get_credential_cached",
             credentialType=credential_type,
             credentialSlot=credential_slot,
-            require_schema=48,
             wait_for_result=True,
         )
         assert result is not None
@@ -788,7 +775,6 @@ class AccessControlAPI:
         result = await self._endpoint.async_send_command(
             "access_control.get_credentials",
             userId=user_id,
-            require_schema=48,
             wait_for_result=True,
         )
         assert result
@@ -804,7 +790,6 @@ class AccessControlAPI:
         result = await self._endpoint.async_send_command(
             "access_control.get_credentials_cached",
             userId=user_id,
-            require_schema=48,
             wait_for_result=True,
         )
         assert result
@@ -822,7 +807,6 @@ class AccessControlAPI:
         result = await self._endpoint.async_send_command(
             "access_control.get_credentials_by_type",
             credentialType=credential_type,
-            require_schema=48,
             wait_for_result=True,
         )
         assert result
@@ -840,7 +824,6 @@ class AccessControlAPI:
         result = await self._endpoint.async_send_command(
             "access_control.get_credentials_by_type_cached",
             credentialType=credential_type,
-            require_schema=48,
             wait_for_result=True,
         )
         assert result
@@ -855,7 +838,6 @@ class AccessControlAPI:
         """Return fresh data for all credentials regardless of type or user."""
         result = await self._endpoint.async_send_command(
             "access_control.get_all_credentials",
-            require_schema=48,
             wait_for_result=True,
         )
         assert result
@@ -870,7 +852,6 @@ class AccessControlAPI:
         """Return cached data for all credentials regardless of type or user."""
         result = await self._endpoint.async_send_command(
             "access_control.get_all_credentials_cached",
-            require_schema=48,
             wait_for_result=True,
         )
         assert result
@@ -893,7 +874,6 @@ class AccessControlAPI:
             credentialType=credential_type,
             credentialSlot=credential_slot,
             destinationUserId=destination_user_id,
-            require_schema=48,
             wait_for_result=True,
         )
         assert result is not None
@@ -913,7 +893,6 @@ class AccessControlAPI:
             credentialType=credential_type,
             credentialSlot=credential_slot,
             data=serialize_credential_data(data),
-            require_schema=48,
             wait_for_result=True,
         )
         assert result is not None
@@ -931,7 +910,6 @@ class AccessControlAPI:
             userId=user_id,
             credentialType=credential_type,
             credentialSlot=credential_slot,
-            require_schema=48,
             wait_for_result=True,
         )
         assert result is not None
@@ -953,7 +931,6 @@ class AccessControlAPI:
             userId=user_id,
             credentialType=credential_type,
             credentialSlot=credential_slot,
-            require_schema=48,
             wait_for_result=None,
             **cmd_kwargs,
         )
@@ -963,7 +940,6 @@ class AccessControlAPI:
         """Cancel any active credential learn operation."""
         result = await self._endpoint.async_send_command(
             "access_control.cancel_credential_learn",
-            require_schema=48,
             wait_for_result=None,
         )
         return parse_supervision_result(result)
@@ -972,7 +948,6 @@ class AccessControlAPI:
         """Return the configured admin code for access control."""
         result = await self._endpoint.async_send_command(
             "access_control.get_admin_code",
-            require_schema=48,
             wait_for_result=True,
         )
         assert result
@@ -983,7 +958,6 @@ class AccessControlAPI:
         result = await self._endpoint.async_send_command(
             "access_control.set_admin_code",
             code=code,
-            require_schema=48,
             wait_for_result=None,
         )
         return parse_supervision_result(result)

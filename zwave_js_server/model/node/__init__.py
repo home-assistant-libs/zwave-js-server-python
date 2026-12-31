@@ -696,7 +696,7 @@ class Node(EventBase):
 
         # the value object needs to be send to the server
         result = await self.async_send_command(
-            "set_value", **cmd_args, require_schema=29, wait_for_result=wait_for_result
+            "set_value", **cmd_args, wait_for_result=wait_for_result
         )
 
         if result is None:
@@ -710,9 +710,7 @@ class Node(EventBase):
 
     async def async_refresh_values(self) -> None:
         """Send refreshValues command to Node."""
-        await self.async_send_command(
-            "refresh_values", wait_for_result=False, require_schema=4
-        )
+        await self.async_send_command("refresh_values", wait_for_result=False)
 
     async def async_refresh_cc_values(self, command_class: CommandClass) -> None:
         """Send refreshCCValues command to Node."""
@@ -720,7 +718,6 @@ class Node(EventBase):
             "refresh_cc_values",
             commandClass=command_class,
             wait_for_result=False,
-            require_schema=4,
         )
 
     async def async_get_defined_value_ids(self) -> list[Value]:
@@ -753,7 +750,6 @@ class Node(EventBase):
         """Send getFirmwareUpdateCapabilities command to Node."""
         data = await self.async_send_command(
             "get_firmware_update_capabilities",
-            require_schema=7,
             wait_for_result=True,
         )
         assert data
@@ -767,7 +763,6 @@ class Node(EventBase):
         """Send getFirmwareUpdateCapabilitiesCached command to Node."""
         data = await self.async_send_command(
             "get_firmware_update_capabilities_cached",
-            require_schema=21,
             wait_for_result=True,
         )
         assert data
@@ -787,17 +782,11 @@ class Node(EventBase):
         await self.async_send_command(
             "poll_value",
             valueId=_get_value_id_dict_from_value_data(val.data),
-            require_schema=1,
         )
 
     async def async_ping(self) -> bool:
         """Send ping command to Node."""
-        data = (
-            await self.async_send_command(
-                "ping", require_schema=5, wait_for_result=True
-            )
-            or {}
-        )
+        data = await self.async_send_command("ping", wait_for_result=True) or {}
         return cast(bool, data.get("responded", False))
 
     async def async_invoke_cc_api(
@@ -848,7 +837,6 @@ class Node(EventBase):
         data = await self.async_send_command(
             "has_security_class",
             securityClass=security_class,
-            require_schema=8,
             wait_for_result=True,
         )
         if data and (has_security_class := data.get("hasSecurityClass")) is not None:
@@ -858,7 +846,7 @@ class Node(EventBase):
     async def async_get_highest_security_class(self) -> SecurityClass | None:
         """Get the highest security class that a node supports."""
         data = await self.async_send_command(
-            "get_highest_security_class", require_schema=8, wait_for_result=True
+            "get_highest_security_class", wait_for_result=True
         )
         if data and (security_class := data.get("highestSecurityClass")) is not None:
             return SecurityClass(security_class)
@@ -873,7 +861,6 @@ class Node(EventBase):
             testNodeId=test_node.node_id,
             powerlevel=power_level,
             testFrameCount=test_frame_count,
-            require_schema=13,
             wait_for_result=True,
         )
         assert data
@@ -888,7 +875,6 @@ class Node(EventBase):
             kwargs["rounds"] = rounds
         data = await self.async_send_command(
             "check_lifeline_health",
-            require_schema=13,
             wait_for_result=True,
             **kwargs,
         )
@@ -904,7 +890,6 @@ class Node(EventBase):
             kwargs["rounds"] = rounds
         data = await self.async_send_command(
             "check_route_health",
-            require_schema=13,
             wait_for_result=True,
             **kwargs,
         )
@@ -913,9 +898,7 @@ class Node(EventBase):
 
     async def async_get_state(self) -> NodeDataType:
         """Get node state."""
-        data = await self.async_send_command(
-            "get_state", require_schema=14, wait_for_result=True
-        )
+        data = await self.async_send_command("get_state", wait_for_result=True)
         assert data
         return cast(NodeDataType, data["state"])
 
@@ -932,7 +915,6 @@ class Node(EventBase):
             name=name,
             updateCC=update_cc,
             wait_for_result=wait_for_result,
-            require_schema=14,
         )
         self.data["name"] = name
 
@@ -952,7 +934,6 @@ class Node(EventBase):
             location=location,
             updateCC=update_cc,
             wait_for_result=wait_for_result,
-            require_schema=14,
         )
         self.data["location"] = location
 
@@ -963,7 +944,7 @@ class Node(EventBase):
         If `True`, a firmware update for this node is in progress.
         """
         data = await self.async_send_command(
-            "is_firmware_update_in_progress", require_schema=21, wait_for_result=True
+            "is_firmware_update_in_progress", wait_for_result=True
         )
         assert data
         return cast(bool, data["progress"])
@@ -974,7 +955,6 @@ class Node(EventBase):
             "set_keep_awake",
             keepAwake=keep_awake,
             wait_for_result=True,
-            require_schema=14,
         )
         self.data["keepAwake"] = keep_awake
 
@@ -983,7 +963,6 @@ class Node(EventBase):
         await self.async_send_command(
             "interview",
             wait_for_result=False,
-            require_schema=22,
         )
 
     async def async_get_value_timestamp(self, val: Value | str) -> int:
@@ -994,7 +973,6 @@ class Node(EventBase):
         data = await self.async_send_command(
             "get_value_timestamp",
             valueId=_get_value_id_dict_from_value_data(val.data),
-            require_schema=27,
             wait_for_result=True,
         )
         assert data
@@ -1012,7 +990,6 @@ class Node(EventBase):
         await self.async_send_command(
             "manually_idle_notification_value",
             valueId=_get_value_id_dict_from_value_data(val.data),
-            require_schema=28,
             wait_for_result=False,
         )
 
@@ -1020,13 +997,12 @@ class Node(EventBase):
         self, datetime_: datetime | None = None, wait_for_result: bool | None = None
     ) -> bool | None:
         """Send setDateAndTime command to Node."""
-        args = {}
+        args: dict[str, Any] = {}
         if datetime_:
             args["date"] = datetime_.isoformat()
         data = await self.async_send_command(
             "set_date_and_time",
             **args,
-            require_schema=28,
             wait_for_result=wait_for_result,
         )
         if data:
@@ -1037,7 +1013,6 @@ class Node(EventBase):
         """Send getDateAndTime command to Node."""
         data = await self.async_send_command(
             "get_date_and_time",
-            require_schema=31,
             wait_for_result=True,
         )
         assert data
@@ -1047,7 +1022,6 @@ class Node(EventBase):
         """Send isHealthCheckInProgress command to Node."""
         data = await self.async_send_command(
             "is_health_check_in_progress",
-            require_schema=31,
             wait_for_result=True,
         )
         assert data
@@ -1057,7 +1031,6 @@ class Node(EventBase):
         """Send abortHealthCheck command to Node."""
         await self.async_send_command(
             "abort_health_check",
-            require_schema=31,
             wait_for_result=False,
         )
 
@@ -1065,13 +1038,12 @@ class Node(EventBase):
         self, default_volume: int | float | None
     ) -> None:
         """Send setDefaultVolume command to Node."""
-        cmd_kwargs = {}
+        cmd_kwargs: dict[str, Any] = {}
         self.data["defaultVolume"] = default_volume
         if default_volume is not None:
             cmd_kwargs["defaultVolume"] = default_volume
         await self.async_send_command(
             "set_default_volume",
-            require_schema=31,
             wait_for_result=None,
             **cmd_kwargs,
         )
@@ -1080,13 +1052,12 @@ class Node(EventBase):
         self, default_duration_transition: int | float | None
     ) -> None:
         """Send setDefaultTransitionDuration command to Node."""
-        cmd_kwargs = {}
+        cmd_kwargs: dict[str, Any] = {}
         self.data["defaultTransitionDuration"] = default_duration_transition
         if default_duration_transition is not None:
             cmd_kwargs["defaultTransitionDuration"] = default_duration_transition
         await self.async_send_command(
             "set_default_transition_duration",
-            require_schema=31,
             wait_for_result=None,
             **cmd_kwargs,
         )
@@ -1095,7 +1066,6 @@ class Node(EventBase):
         """Send hasDeviceConfigChanged command to Node."""
         data = await self.async_send_command(
             "has_device_config_changed",
-            require_schema=31,
             wait_for_result=True,
         )
         if data and (changed := data.get("changed")) is not None:

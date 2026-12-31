@@ -48,7 +48,6 @@ async def async_multicast_set_value(
         valueId=_get_value_id_dict_from_value_data(value_data),
         value=new_value,
         options=options,
-        require_schema=29,
     )
     return SetValueResult(result["result"])
 
@@ -57,9 +56,7 @@ async def async_multicast_get_endpoint_count(
     client: Client, nodes: list[Node] | None = None
 ) -> int:
     """Send a multicast get_endpoint_count command."""
-    result = await _async_send_command(
-        client, "get_endpoint_count", nodes, require_schema=5
-    )
+    result = await _async_send_command(client, "get_endpoint_count", nodes)
     return cast(int, result["count"])
 
 
@@ -76,7 +73,6 @@ async def async_multicast_endpoint_supports_cc(
         nodes,
         index=endpoint,
         commandClass=command_class,
-        require_schema=5,
     )
     return cast(bool, result["supported"])
 
@@ -94,7 +90,6 @@ async def async_multicast_endpoint_get_cc_version(
         nodes,
         index=endpoint,
         commandClass=command_class,
-        require_schema=5,
     )
     return cast(int, result["version"])
 
@@ -116,7 +111,6 @@ async def async_multicast_endpoint_invoke_cc_api(
         commandClass=command_class,
         methodName=method_name,
         args=args,
-        require_schema=5,
     )
     return result["response"]
 
@@ -134,6 +128,5 @@ async def async_multicast_endpoint_supports_cc_api(
         nodes,
         index=endpoint,
         commandClass=command_class,
-        require_schema=5,
     )
     return cast(bool, result["supported"])

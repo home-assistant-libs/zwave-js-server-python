@@ -270,13 +270,11 @@ class Driver(EventBase):
 
     async def async_update_log_config(self, log_config: LogConfig) -> None:
         """Update log config for driver."""
-        await self._async_send_command(
-            "update_log_config", config=log_config.to_dict(), require_schema=4
-        )
+        await self._async_send_command("update_log_config", config=log_config.to_dict())
 
     async def async_get_log_config(self) -> LogConfig:
         """Return current log config for driver."""
-        result = await self._async_send_command("get_log_config", require_schema=4)
+        result = await self._async_send_command("get_log_config")
         return LogConfig.from_dict(result["config"])
 
     async def async_enable_statistics(
@@ -287,32 +285,25 @@ class Driver(EventBase):
             "enable_statistics",
             applicationName=application_name,
             applicationVersion=application_version,
-            require_schema=4,
         )
 
     async def async_disable_statistics(self) -> None:
         """Send command to stop listening to log events."""
-        await self._async_send_command("disable_statistics", require_schema=4)
+        await self._async_send_command("disable_statistics")
 
     async def async_is_statistics_enabled(self) -> bool:
         """Send command to start listening to log events."""
-        result = await self._async_send_command(
-            "is_statistics_enabled", require_schema=4
-        )
+        result = await self._async_send_command("is_statistics_enabled")
         return cast(bool, result["statisticsEnabled"])
 
     async def async_check_for_config_updates(self) -> CheckConfigUpdates:
         """Send command to check for config updates."""
-        result = await self._async_send_command(
-            "check_for_config_updates", require_schema=5
-        )
+        result = await self._async_send_command("check_for_config_updates")
         return CheckConfigUpdates(result)
 
     async def async_install_config_update(self) -> bool:
         """Send command to install config update."""
-        result = await self._async_send_command(
-            "install_config_update", require_schema=5
-        )
+        result = await self._async_send_command("install_config_update")
         return cast(bool, result["success"])
 
     async def async_firmware_update_otw(
@@ -335,54 +326,48 @@ class Driver(EventBase):
             params = update_data.to_dict()
         elif update_info is not None:
             params = {"updateInfo": update_info.to_dict()}
-        data = await self._async_send_command(
-            "firmware_update_otw", require_schema=44, **params
-        )
+        data = await self._async_send_command("firmware_update_otw", **params)
         return DriverFirmwareUpdateResult(data["result"])
 
     async def async_is_otw_firmware_update_in_progress(self) -> bool:
         """Send isOTWFirmwareUpdateInProgress command to Driver."""
-        result = await self._async_send_command(
-            "is_otw_firmware_update_in_progress", require_schema=41
-        )
+        result = await self._async_send_command("is_otw_firmware_update_in_progress")
         return cast(bool, result["progress"])
 
     async def async_set_preferred_scales(
         self, scales: dict[str | int, str | int]
     ) -> None:
         """Send command to set preferred sensor scales."""
-        await self._async_send_command(
-            "set_preferred_scales", scales=scales, require_schema=6
-        )
+        await self._async_send_command("set_preferred_scales", scales=scales)
 
     async def async_hard_reset(self) -> None:
         """Send command to hard reset controller."""
-        await self._async_send_command("hard_reset", require_schema=25)
+        await self._async_send_command("hard_reset")
 
     async def async_try_soft_reset(self) -> None:
         """Send command to try to soft reset controller."""
-        await self._async_send_command("try_soft_reset", require_schema=25)
+        await self._async_send_command("try_soft_reset")
 
     async def async_soft_reset(self) -> None:
         """Send command to soft reset controller."""
-        await self._async_send_command("soft_reset", require_schema=25)
+        await self._async_send_command("soft_reset")
 
     async def async_shutdown(self) -> bool:
         """Send command to shutdown controller."""
-        data = await self._async_send_command("shutdown", require_schema=27)
+        data = await self._async_send_command("shutdown")
         return cast(bool, data["success"])
 
     async def async_soft_reset_and_restart(self) -> None:
         """Send command to soft reset the controller and restart the driver."""
-        await self._async_send_command("soft_reset_and_restart", require_schema=47)
+        await self._async_send_command("soft_reset_and_restart")
 
     async def async_enter_bootloader(self) -> None:
         """Send command to enter the bootloader."""
-        await self._async_send_command("enter_bootloader", require_schema=47)
+        await self._async_send_command("enter_bootloader")
 
     async def async_leave_bootloader(self) -> None:
         """Send command to leave the bootloader."""
-        await self._async_send_command("leave_bootloader", require_schema=47)
+        await self._async_send_command("leave_bootloader")
 
     async def async_get_supported_cc_version(
         self, cc: CommandClass, node_id: int, endpoint_index: int = 0
@@ -390,7 +375,6 @@ class Driver(EventBase):
         """Get the version of a CC the given node/endpoint supports."""
         data = await self._async_send_command(
             "get_supported_cc_version",
-            require_schema=47,
             cc=cc.value,
             nodeId=node_id,
             endpointIndex=endpoint_index,
@@ -403,7 +387,6 @@ class Driver(EventBase):
         """Get the safe version of a CC the given node/endpoint supports."""
         data = await self._async_send_command(
             "get_safe_cc_version",
-            require_schema=47,
             cc=cc.value,
             nodeId=node_id,
             endpointIndex=endpoint_index,
@@ -412,23 +395,18 @@ class Driver(EventBase):
 
     async def async_update_user_agent(self, components: dict[str, str | None]) -> None:
         """Update the user agent components sent to the controller."""
-        await self._async_send_command(
-            "update_user_agent", require_schema=47, components=components
-        )
+        await self._async_send_command("update_user_agent", components=components)
 
     async def async_enable_frequent_rssi_monitoring(self, duration_ms: int) -> None:
         """Enable frequent RSSI monitoring for the specified duration."""
         await self._async_send_command(
             "enable_frequent_rssi_monitoring",
-            require_schema=47,
             durationMs=duration_ms,
         )
 
     async def async_disable_frequent_rssi_monitoring(self) -> None:
         """Disable frequent RSSI monitoring."""
-        await self._async_send_command(
-            "disable_frequent_rssi_monitoring", require_schema=47
-        )
+        await self._async_send_command("disable_frequent_rssi_monitoring")
 
     def handle_logging(self, event: Event) -> None:
         """Process a driver logging event."""

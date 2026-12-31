@@ -34,7 +34,7 @@ async def update_firmware(
         "updates": [update.to_dict() for update in updates],
     }
 
-    data = await client.async_send_command(cmd, require_schema=29)
+    data = await client.async_send_command(cmd)
     await client.disconnect()
     if not receive_task.done():
         receive_task.cancel()
@@ -68,7 +68,6 @@ async def driver_firmware_update_otw(
             "command": "driver.firmware_update_otw",
             **firmware_file.to_dict(),
         },
-        require_schema=29,
     )
     await client.disconnect()
     if not receive_task.done():
