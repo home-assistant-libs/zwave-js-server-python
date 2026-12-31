@@ -4,6 +4,7 @@
       "enabled": true,
       "level": "info",
       "logToFile": false,
+      "maxFiles": 7,
       "filename": "",
       "forceConsole": false
     },

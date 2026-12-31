@@ -30,7 +30,12 @@ _UNMODELED_NODE_KEYS = (
     "deviceConfig.preferred",
 )
 UNMODELED_KEYS = frozenset(
-    (*_UNMODELED_NODE_KEYS, *(f"nodes.*.{key}" for key in _UNMODELED_NODE_KEYS))
+    (
+        *_UNMODELED_NODE_KEYS,
+        *(f"nodes.*.{key}" for key in _UNMODELED_NODE_KEYS),
+        # Driver log config
+        "driver.logConfig.maxFiles",
+    )
 )
 
 
