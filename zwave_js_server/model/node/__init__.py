@@ -524,9 +524,9 @@ class Node(EventBase):
 
         # Last seen is written to the statistics data below, so the node needs
         # its own copy of it.
-        self.data["statistics"] = statistics = self.data.get(
-            "statistics", DEFAULT_NODE_STATISTICS
-        ).copy()
+        statistics = data.get("statistics", DEFAULT_NODE_STATISTICS).copy()
+        if "statistics" in data:
+            self.data["statistics"] = statistics
         self._statistics = NodeStatistics(self.client, statistics)
         if last_seen := data.get("lastSeen"):
             self._last_seen = datetime.fromisoformat(last_seen)

@@ -1064,7 +1064,7 @@ def test_default_statistics_not_changed(
     node = Node(client, data=node_state)
 
     assert node.statistics.last_seen == datetime(2023, 7, 18, 15, 42, 34, 701000, UTC)
-    assert node.data["statistics"] is not node_pkg.DEFAULT_NODE_STATISTICS
+    assert "statistics" not in node.data
     assert node_pkg.DEFAULT_NODE_STATISTICS == NodeStatisticsDataType(
         commandsTX=0,
         commandsRX=0,
