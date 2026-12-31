@@ -2745,6 +2745,22 @@ async def test_get_long_range_nodes(
     )
 
 
+async def test_get_long_range_nodes_unknown_node(
+    controller: Controller,
+    multisensor_6: Node,
+    uuid4: str,
+    mock_command: MockCommandProtocol,
+) -> None:
+    """Test get long range nodes skips node IDs not in controller.nodes."""
+    mock_command(
+        {"command": "controller.get_long_range_nodes"}, {"nodeIds": [52, 273]}
+    )
+    assert (
+        await multisensor_6.client.driver.controller.async_get_long_range_nodes()
+        == [multisensor_6]
+    )
+
+
 async def test_get_all_association_groups(
     controller: Controller,
     multisensor_6: Node,
