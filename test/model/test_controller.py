@@ -2122,6 +2122,36 @@ async def test_get_known_lifeline_routes(
     }
 
 
+async def test_get_known_lifeline_routes_unknown_node(
+    multisensor_6: Node,
+    uuid4: str,
+    mock_command: MockCommandProtocol,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """Test get known lifeline routes skips node IDs not in controller.nodes."""
+    caplog.set_level(logging.DEBUG)
+    route = {"protocolDataRate": 1, "repeaters": [], "repeaterRSSI": []}
+    ack_commands = mock_command(
+        {"command": "controller.get_known_lifeline_routes"},
+        {
+            "routes": {
+                f"{multisensor_6.node_id}": {"lwr": route},
+                "273": {"lwr": route},
+            }
+        },
+    )
+    routes = (
+        await multisensor_6.client.driver.controller.async_get_known_lifeline_routes()
+    )
+    assert ack_commands == [
+        {"command": "controller.get_known_lifeline_routes", "messageId": uuid4}
+    ]
+    assert list(routes) == [multisensor_6]
+    assert routes[multisensor_6].lwr
+    assert routes[multisensor_6].lwr.repeaters == []
+    assert "Ignoring lifeline routes of unknown node 273" in caplog.text
+
+
 async def test_get_known_lifeline_routes_bad_protocol_data_rates(
     multisensor_6, uuid4, mock_command
 ):
