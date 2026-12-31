@@ -936,7 +936,15 @@ class Controller(EventBase):
             {"command": "controller.get_long_range_nodes"},
             require_schema=47,
         )
-        return [self.nodes[nid] for nid in data["nodeIds"]]
+        # A node being included may not be in self.nodes yet (no "node added"
+        # event until security setup finishes), so skip unknown node IDs.
+        nodes: list[Node] = []
+        for nid in data["nodeIds"]:
+            if node := self.nodes.get(nid):
+                nodes.append(node)
+            else:
+                _LOGGER.debug("Ignoring unknown long range node %s", nid)
+        return nodes
 
     async def async_get_all_association_groups(
         self, node: Node
