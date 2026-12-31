@@ -78,7 +78,7 @@ from .health_check import (
     RouteHealthCheckSummary,
     TestPowerLevelProgress,
 )
-from .statistics import NodeStatistics, NodeStatisticsDataType
+from .statistics import NodeStatistics
 
 if TYPE_CHECKING:
     from ...client import Client
@@ -86,14 +86,6 @@ if TYPE_CHECKING:
 
 # pylint: disable=too-many-lines
 _LOGGER = logging.getLogger(__package__)
-
-DEFAULT_NODE_STATISTICS = NodeStatisticsDataType(
-    commandsTX=0,
-    commandsRX=0,
-    commandsDroppedTX=0,
-    commandsDroppedRX=0,
-    timeoutResponse=0,
-)
 
 
 def _get_value_id_dict_from_value_data(value_data: ValueDataType) -> dict[str, Any]:
@@ -128,9 +120,7 @@ class Node(EventBase):
             home_id = client.driver.controller.home_id
         self._home_id = home_id
         self._device_config = DeviceConfig({})
-        self._statistics = NodeStatistics(
-            client, data.get("statistics", DEFAULT_NODE_STATISTICS)
-        )
+        self._statistics = NodeStatistics(client, data["statistics"])
         self._firmware_update_progress: NodeFirmwareUpdateProgress | None = None
         self._device_class: DeviceClass | None = None
         self._last_seen: datetime | None = None
@@ -191,9 +181,9 @@ class Node(EventBase):
         return NodeStatus(self.data["status"])
 
     @property
-    def ready(self) -> bool | None:
+    def ready(self) -> bool:
         """Return the ready."""
-        return self.data.get("ready")
+        return self.data["ready"]
 
     @property
     def is_listening(self) -> bool | None:
@@ -323,14 +313,14 @@ class Node(EventBase):
         return self.data.get("aggregatedEndpointCount")
 
     @property
-    def interview_attempts(self) -> int | None:
+    def interview_attempts(self) -> int:
         """Return the interview_attempts."""
-        return self.data.get("interviewAttempts")
+        return self.data["interviewAttempts"]
 
     @property
-    def interview_stage(self) -> int | str | None:
+    def interview_stage(self) -> str | None:
         """Return the interview_stage."""
-        return self.data.get("interviewStage")
+        return self.data["interviewStage"]
 
     @property
     def in_interview(self) -> bool:
@@ -380,27 +370,27 @@ class Node(EventBase):
 
     @property
     def can_sleep(self) -> bool | None:
-        """Return whether the node can sleep (schema 47+)."""
+        """Return whether the node can sleep."""
         return self.data.get("canSleep")
 
     @property
     def supports_wake_up_on_demand(self) -> bool | None:
-        """Return whether the node supports wake up on demand (schema 47+)."""
+        """Return whether the node supports wake up on demand."""
         return self.data.get("supportsWakeUpOnDemand")
 
     @property
     def hardware_version(self) -> int | None:
-        """Return the hardware version (schema 47+)."""
+        """Return the hardware version."""
         return self.data.get("hardwareVersion")
 
     @property
-    def has_suc_return_route(self) -> bool | None:
-        """Return whether the node has a SUC return route (schema 47+)."""
-        return self.data.get("hasSUCReturnRoute")
+    def has_suc_return_route(self) -> bool:
+        """Return whether the node has a SUC return route."""
+        return self.data["hasSUCReturnRoute"]
 
     @property
     def manufacturer(self) -> str | None:
-        """Return the resolved manufacturer name (schema 47+).
+        """Return the resolved manufacturer name.
 
         This is the human-readable name resolved from the device config files,
         distinct from `manufacturer_id` (the numeric Z-Wave manufacturer ID).
@@ -409,7 +399,7 @@ class Node(EventBase):
 
     @property
     def dsk(self) -> str | None:
-        """Return the human-readable DSK string (schema 47+)."""
+        """Return the human-readable DSK string."""
         return self.data.get("dsk")
 
     @property
@@ -514,14 +504,12 @@ class Node(EventBase):
             },
         )
         self._device_config = DeviceConfig(self.data.get("deviceConfig", {}))
-        if (device_class := self.data.get("deviceClass")) is None:
+        if (device_class := self.data["deviceClass"]) is None:
             self._device_class = None
         else:
             self._device_class = DeviceClass(device_class)
 
-        self._statistics = NodeStatistics(
-            self.client, self.data.get("statistics", DEFAULT_NODE_STATISTICS)
-        )
+        self._statistics = NodeStatistics(self.client, self.data["statistics"])
         if last_seen := data.get("lastSeen"):
             self._last_seen = datetime.fromisoformat(last_seen)
         if not self._statistics.last_seen and self.last_seen:
