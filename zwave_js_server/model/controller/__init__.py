@@ -860,12 +860,16 @@ class Controller(EventBase):
             {"command": "controller.get_known_lifeline_routes"}, require_schema=16
         )
 
-        return {
-            self.nodes[int(node_id)]: ControllerLifelineRoutes(
-                self.client, lifeline_routes
-            )
-            for node_id, lifeline_routes in data["routes"].items()
-        }
+        # The driver adds a node being included to its own node list before
+        # security setup finishes, but emits "node added" only after that.
+        # Until then the node is not in self.nodes, so skip unknown node IDs.
+        routes: dict[Node, ControllerLifelineRoutes] = {}
+        for node_id, lifeline_routes in data["routes"].items():
+            if (node := self.nodes.get(int(node_id))) is None:
+                _LOGGER.debug("Ignoring lifeline routes of unknown node %s", node_id)
+                continue
+            routes[node] = ControllerLifelineRoutes(self.client, lifeline_routes)
+        return routes
 
     async def async_is_any_ota_firmware_update_in_progress(self) -> bool:
         """
